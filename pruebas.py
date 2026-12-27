@@ -1,4 +1,4 @@
-import asyncio, os, queue, sys, tempfile, threading, unittest
+import asyncio, json, os, queue, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest.mock import patch, Mock, call
 from PIL import Image
@@ -8,6 +8,7 @@ import botonera as b
 import datos
 import capas as c
 import bandeja
+import marca
 import nux
 import simbolos
 
@@ -234,7 +235,12 @@ class Test(unittest.TestCase):
         replies,sent,state=[],[],dict(slot=slot,scene=scene,bank=0)
         def send(data):
             sent.append(list(data))
-            if data==nux.ASK and not mute:
+            if data[:7]==[*nux.STORED,0] and not mute:
+                body=nux.unpack(data[7:-1])
+                block=bytearray(71)
+                block[46:57]=b'Clean Suave'
+                replies.append(([*nux.STORED,2,*nux.pack(body+bytes(block)),0xF7],0))
+            elif data==nux.ASK and not mute:
                 replies.append(([*nux.REPLY,2,state['slot']&127,state['slot']>>7,state['scene'],0,0,0,0,0xF7],0))
             elif data[:2]==[0xBF,84]:
                 state['bank']=data[2]
@@ -265,6 +271,62 @@ class Test(unittest.TestCase):
                 midi=self.pedalera(*start)
                 self.assertEqual(nux.Port(midi).run(*job)[0],text)
                 self.assertEqual([m for m in midi.sent if m!=nux.ASK],sent)
+
+    def test_nux_name(self):
+        # Mismo pedido que arma preset_request(3,1,272) en nux-mg50li-mcp.
+        self.assertEqual(nux.unpack(nux.pack(nux.name_header(3)))[:12],nux.name_header(3))
+        midi=self.pedalera()
+        self.assertEqual(nux.Port(midi).name(291),'Clean Suave')
+        self.assertEqual([m[5:7] for m in midi.sent],[[0x0B,0]])
+        self.assertEqual(nux.Port(self.pedalera(mute=True)).name(291,.02),'')
+        out,names=queue.Queue(),queue.Queue()
+        pedal=nux.Pedal(lambda *a:out.put(a),lambda:self.pedalera(268),lambda *a:names.put(a))
+        pedal.send('leer')
+        self.assertEqual(names.get(timeout=5),(268,'Clean Suave'))
+        self.assertEqual(out.get(timeout=5)[1],(268,1))
+        self.assertEqual(nux.describe((268,1),'Clean Suave'),'90B Clean Suave · Escena 1')
+
+    def test_claude_layer(self):
+        self.assertEqual(b.layers.menu('claude.exe')['7'],'Claude')
+        self.assertEqual(b.layers.menu('notepad.exe')['7'],b.FREE)
+
+    def test_routines(self):
+        with patch.object(b.App,'launch') as launch,patch.object(b.acciones,'open_shortcut') as shortcut, \
+                patch.object(b.acciones,'open_terminal') as terminal:
+            a=self.app()
+            actions=b.layers.data['acciones']
+            self.assertEqual(a.run_action(*actions['Programar']),'Rutina lista')
+            launch.assert_called_once_with('VS Code')
+            terminal.assert_called_once()
+            shortcut.assert_called_once_with('Claude')
+            # Si algo falla, abre lo demás y lo dice.
+            launch.side_effect=ValueError('ruta')
+            with self.assertRaisesRegex(ValueError,'No abrió: REAPER$'):
+                a.run_action(*actions['Tocar guitarra'])
+            shortcut.assert_called_with('Focusrite Control 2')
+        for step in ('Enviar','Resumir','Programar','No existe'):
+            data=json.loads(json.dumps(b.layers.data))
+            data['acciones']['Prueba']=['rutina',[step]]
+            self.assertRaises(ValueError,b.layers.check,data)
+
+    def test_own_name(self):
+        info=marca.version_info()
+        self.assertEqual(int.from_bytes(info[:2],'little'),len(info))
+        for text in ('FileDescription','Mini Numpad L99'):
+            self.assertIn(text.encode('utf-16le'),info)
+        group,images=marca.icon_group(marca.ICON.read_bytes(),201)
+        self.assertEqual(len(group),6+14*len(images))
+        with patch.object(marca.sys,'prefix','a'),patch.object(marca.sys,'base_prefix','b'), \
+                patch.object(marca,'build',return_value='x.exe') as build,patch.object(marca.subprocess,'Popen') as popen:
+            popen.return_value.wait.side_effect=marca.subprocess.TimeoutExpired('x',3)
+            self.assertTrue(marca.relaunch('botonera.py',['--mini']))
+            self.assertEqual(popen.call_args[0][0],['x.exe','botonera.py','--mini','--propio'])
+            self.assertFalse(marca.relaunch('botonera.py',['--propio']))
+            # Si el ejecutable no parte o no se puede crear, sigue con Python.
+            popen.return_value.wait.side_effect=[1]
+            self.assertFalse(marca.relaunch('botonera.py',[]))
+            build.side_effect=OSError
+            self.assertFalse(marca.relaunch('botonera.py',[]))
 
     def test_nux_failures(self):
         midi=self.pedalera(mute=True)
@@ -361,7 +423,7 @@ class Test(unittest.TestCase):
                 state.set(aceptado=accepted,inicio=not first)
                 with patch.object(b,'state',state),patch.object(sys,'argv',['botonera.py',*argv]), \
                         patch.object(b,'first_instance',return_value=True),patch.object(b,'set_autostart') as auto, \
-                        patch.object(b.win32api,'GetKeyState',return_value=1),patch.object(b,'autostart'), \
+                        patch.object(b.win32api,'GetKeyState',return_value=1),patch.object(b,'autostart'),patch.object(b,'update_autostart'), \
                         patch.object(b,'Tray'),patch.object(b.tk,'Tk') as Tk,patch.object(b,'App') as App:
                     b.main()
                 self.assertEqual(auto.called,first)

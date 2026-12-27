@@ -32,7 +32,7 @@ def run():
         def command(self,cmd,arg=''):
             if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=200:
                 print('L99:'+json.dumps([cmd,arg]),flush=True)
-    window=webview.create_window('AULA L99  |  Gemelo 3D',str(ROOT/'visor/index.html'),
+    window=webview.create_window('Mini Numpad L99  |  Gemelo 3D',str(ROOT/'visor/index.html'),
         js_api=Controls(),width=900,height=530,min_size=(630,430),background_color='#10161e')
     closed=threading.Event()
     window.events.closed+=closed.set

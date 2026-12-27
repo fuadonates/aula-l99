@@ -11,7 +11,7 @@ LAYERS={
     'Menú':('layout-grid',MINT),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
-    'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),
+    'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),'Claude':('message-square','#e39a7b'),
 }
 ACTIONS={
     'Libre':'dot','Salir':'log-out','Menú':'layout-grid','Cambiar perfil':'repeat',
@@ -29,6 +29,9 @@ ACTIONS={
     'Retroceder':'rewind','Adelantar':'fast-forward','Anterior':'skip-back','Siguiente':'skip-forward','Pausa':'pause',
     'Claude rápido':'message-square','ChatGPT':'bot','Claude web':'globe','Claude voz':'mic','Dictado':'mic','Dictar':'mic',
     'Pegar y enviar':'clipboard-paste','Enviar':'send','Resumir':'file-text','Corregir':'spell-check','Explicar':'lightbulb',
+    'Sesión ←':'chevrons-left','Sesión →':'chevrons-right','Nuevo chat':'square-pen','Buscar chat':'search',
+    'Modelo':'cpu','Detener':'circle-stop','Claude app':'message-square','Focusrite':'headphones',
+    'Tocar guitarra':'guitar','Programar':'code',
     'Micrófono':'mic','Cámara':'video','Compartir':'screen-share','Levantar mano':'hand','Chat reunión':'message-circle',
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
     'PowerShell':'square-terminal','GitHub':'folder-git-2','Pull requests':'git-pull-request',
@@ -38,7 +41,7 @@ ACTIONS={
 }
 # Teclas y capas de una herramienta: su logo, con sus colores y proporciones.
 LOGOS={
-    'Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
+    'Claude':'claude.png','Claude app':'claude.png','Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
     'VS Code':'vscode.png','REAPER':'reaper.png','GitHub':'github.png','PowerShell':'powershell.png',
     'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png',
 }

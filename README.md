@@ -39,7 +39,10 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 - Después de un `git pull`, `Iniciar.cmd` cierra la copia abierta, suelta sus teclas y arranca la versión nueva. También reinicia si cambió capas.json. **Pendiente**: comprobarlo en Windows.
 - Si no hay cambios, abrir la app cuando ya está en marcha muestra el gemelo 3D. `botonera.py --gemelo` lo abre desde el arranque.
 
-**Pendiente**: probar la bandeja y el inicio automático en Windows.
+- La app aparece como **Mini Numpad L99**. Windows toma ese nombre del ejecutable, así que `marca.py` copia el `pythonw.exe` instalado como `.venv\Scripts\MiniNumpadL99.exe` y le cambia la ficha y el ícono. Queda fuera de Git y no descarga nada. La copia pierde la firma digital de Python: si el antivirus la bloquea, la app sigue con `pythonw.exe` y el nombre anterior.
+- La entrada de inicio con Windows pasa sola al nombre nuevo y conserva si estaba activada.
+
+**Prueba del nombre, 27 de diciembre de 2026**. Con Python para Windows bajo Wine funcionaron la copia, el arranque de la app con ella y el cambio de la entrada de inicio. **Pendiente** en el PC: el nombre en la bandeja y los avisos, el gemelo 3D con el ejecutable nuevo y el inicio automático.
 
 ### Capas
 
@@ -47,7 +50,7 @@ Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las dem
 
 | Num | Capa |
 | --- | --- |
-| 7 | La de la aplicación al frente: VS Code, REAPER o Navegador. En otra aplicación queda libre |
+| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador o Claude. En otra aplicación queda libre |
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
@@ -67,7 +70,15 @@ El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva
 | 2 | Barra lateral | Rehacer | Buscar | Silenciar |
 | 3 | Panel | Guardar | Barra de dirección | Subir volumen |
 
-- La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas y Multimedia, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
+Capa **Claude**, con su app de escritorio al frente:
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Sesión anterior / Nuevo chat / Sesión siguiente | Dictado de Windows / Buscar chat / Enviar | Modelo / Detener / Pegar y enviar |
+
+Los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. **Pendiente**: probar esta capa en Windows.
+
+- La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas, Multimedia y Claude, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
 - Cada capa tiene su color. Los íconos y colores están en `simbolos.py`. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
@@ -102,11 +113,19 @@ El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva
 | 7 / 8 / 9 | VS Code / Antigravity / Codex |
 | 4 / 5 / 6 | DSH (DeepSeek Harness) / PowerShell / GitHub |
 | 1 | REAPER |
-| 2 / 3 | Libre |
+| 2 / 3 | Rutinas Tocar guitarra / Programar |
 
-Antigravity y DSH abren el acceso directo con ese nombre, del escritorio o del menú Inicio. Codex abre un chat nuevo con el enlace [codex://threads/new](https://learn.chatgpt.com/docs/reference/commands) de su app. **Pendiente**: probar esta capa en Windows y confirmar que la app de Codex está instalada.
+Antigravity y DSH abren el acceso directo con ese nombre, del escritorio o del menú Inicio. Si no hay acceso, se busca la app con ese nombre en el menú Inicio. Codex abre un chat nuevo con el enlace [codex://threads/new](https://learn.chatgpt.com/docs/reference/commands) de su app. **Pendiente**: probar esta capa en Windows y confirmar que la app de Codex está instalada.
 
-La sección `acciones` admite `enlace` (https o codex), `acceso` (nombre de un acceso directo), `terminal`, `texto` (una línea), `pasos` (varios atajos seguidos) y `reunion`. Se asignan desde **Editar capas**.
+Una **rutina** abre varias cosas con un toque. **Tocar guitarra** abre REAPER y Focusrite Control 2. **Programar** abre VS Code, PowerShell y Claude. Si algo no abre, sigue con lo demás y el aviso dice qué faltó. Se cambian en la sección `acciones` de capas.json:
+
+```json
+"Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]]
+```
+
+Cada paso es un programa de perfiles.json, una acción de la sección `nux` o una acción `acceso`, `enlace` o `terminal`. No admite atajos, porque irían a la aplicación que quede al frente. Para sumar un preset de la NUX, creá primero su línea en la sección `nux`. **Pendiente**: probar las rutinas en Windows.
+
+La sección `acciones` admite `enlace` (https o codex), `acceso` (nombre de un acceso directo), `terminal`, `texto` (una línea), `pasos` (varios atajos seguidos), `reunion` y `rutina`. Se asignan desde **Editar capas**.
 
 **Pendiente**: probar en Windows estas cinco capas. Fuad confirmó que el menú abre.
 
@@ -123,7 +142,7 @@ Tocá el 0 dos veces y después el 2. Controla la NUX MG-50Li por USB, sin impor
 | 2 | Libre |
 
 - La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 vuelve al menú.
-- El aviso muestra el preset y la escena que informa la pedalera después de cada cambio.
+- El aviso muestra el preset, su nombre y la escena que informa la pedalera después de cada cambio. El nombre se lee del preset guardado, sin escribir nada. Si no llega, queda solo el número. **Pendiente**: probar la lectura del nombre con la pedalera.
 - Windows entrega el puerto MIDI a un solo programa. Cerrá NUX Audio antes de usarla. La app lo suelta 3 segundos después del último cambio.
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
 - Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.

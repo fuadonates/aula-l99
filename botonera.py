@@ -7,8 +7,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import acciones, nux, simbolos
-from bandeja import State, Tray, autostart, first_instance, set_autostart
+import acciones, marca, nux, simbolos
+from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
 from capas import FREE, MENU, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
@@ -20,7 +20,8 @@ user=ct.windll.user32
 events=queue.Queue()
 stop=threading.Event()
 stop.set()
-pedal=nux.Pedal(lambda text,state:events.put(('nux',(text,state))))
+pedal=nux.Pedal(lambda text,state:events.put(('nux',(text,state))),
+                named=lambda slot,name:events.put(('nombre',(slot,name))))
 
 def mapping(equipo,perfil):
     return cfg['base'] | cfg['equipos'][equipo] | cfg['perfiles'][perfil]
@@ -136,13 +137,15 @@ class App:
     pending=None
     hud=None
     pedal_state=None
+    pedal_name=None
+    viewer_exe=sys.executable
     notice=None
     flash=None
     tray=None
 
     def __init__(self,r):
         self.r=r
-        r.title('AULA L99  |  Mini 1.6')
+        r.title(marca.NAME)
         r.configure(bg=BG)
         r.resizable(False,False)
         self.held=[]
@@ -216,14 +219,17 @@ class App:
         self.previous=None
         self.inbox=queue.Queue()
         self.outbox=queue.Queue(maxsize=8)
-        self.viewer=subprocess.Popen([sys.executable,str(ROOT/'gemelo.py')],
+        self.viewer=subprocess.Popen([self.viewer_exe,str(ROOT/'gemelo.py')],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
             text=True,encoding='utf-8',creationflags=subprocess.CREATE_NO_WINDOW)
         proc=self.viewer
+        started,own=time.monotonic(),Path(self.viewer_exe).name==marca.EXE
         def read(inbox):
             for line in proc.stdout:
                 if line.startswith('L99:'):
                     inbox.put(json.loads(line[4:]))
+            if proc.wait() and time.monotonic()-started<20 and own:
+                events.put(('visor',None))
         def write(outbox):
             try:
                 while proc.poll() is None:
@@ -311,7 +317,7 @@ class App:
     def probe(self):
         self.disable()
         window=tk.Toplevel(self.r)
-        window.title('AULA L99 | Prueba local')
+        window.title(marca.NAME+' | Prueba local')
         tk.Label(window,text='Con Bloq Num encendido, tocá 7 en el Mini Numpad.\nSolo se muestran números y teclas de navegación.\nSin atajos globales ni activación de voz.',padx=22,pady=14).pack()
         result=tk.StringVar(value='Esperando una tecla…')
         tk.Label(window,textvariable=result,font=('Segoe UI',13,'bold'),pady=16).pack()
@@ -399,6 +405,7 @@ class App:
         self.layer_until=time.monotonic()+layers.seconds(name)
         if name=='NUX' and not self.layer_sim:
             self.pedal_state=None
+            self.pedal_name=None
             pedal.send('leer')
         self.redraw(self.profile)
         self.info.config(text='Capa cerrada' if not name else 'Elige una capa con un número. El 0 sale.' if name==MENU
@@ -482,7 +489,9 @@ class App:
         elif self.layer:
             title=simbolos.MENU_TITLE if self.layer==MENU else f'Capa {self.layer}'
             if self.layer=='NUX' and self.pedal_state:
-                title='NUX · '+nux.describe(self.pedal_state)
+                slot,name=self.pedal_name or (None,'')
+                title=('' if name and slot==self.pedal_state[0] else 'NUX · ')+nux.describe(
+                    self.pedal_state,name if slot==self.pedal_state[0] else '')
             icon,color=simbolos.LAYERS.get(self.layer,(simbolos.DEFAULT,simbolos.MINT))
             active=self.flash[0] if self.flash and now<self.flash[1] else None
             self.hud.show(title,'',self.actions,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer))
@@ -511,6 +520,21 @@ class App:
         if kind=='acceso':
             acciones.open_shortcut(value)
             return 'Abierto'
+        if kind=='rutina':
+            failed=[]
+            for step in value:
+                try:
+                    if step in layers.data['nux']:
+                        pedal.send(*layers.data['nux'][step])
+                    elif step in cfg['programas']:
+                        self.launch(step)
+                    else:
+                        self.run_action(*layers.data['acciones'][step])
+                except (OSError,ValueError,RuntimeError):
+                    failed.append(step)
+            if failed:
+                raise ValueError('No abrió: '+', '.join(failed))
+            return 'Rutina lista'
         if kind=='terminal':
             acciones.open_terminal(layers.data['carpeta'],value)
             return 'PowerShell abierto'
@@ -530,6 +554,12 @@ class App:
             raise ValueError(f'{name} no tiene este atajo')
         self.chord(value[name])
         return f'Enviado a {name}'
+
+    def launch(self,name):
+        exe=Path(os.path.expandvars(cfg['programas'][name]))
+        if not exe.is_file() or exe.suffix.lower()!='.exe':
+            raise ValueError('Revisa la ruta de '+name+' en perfiles.json')
+        subprocess.Popen([str(exe)])
 
     def act(self,key,simulate=False,action=None):
         self.sequence=getattr(self,'sequence',0)+1
@@ -573,10 +603,7 @@ class App:
                 self.update_hud()
             self.info.config(text=f'Num {key} · {action} · {result}')
         elif action in cfg['programas']:
-            exe=Path(os.path.expandvars(cfg['programas'][action]))
-            if not exe.is_file() or exe.suffix.lower()!='.exe':
-                raise ValueError('Revisa la ruta de '+action+' en perfiles.json')
-            subprocess.Popen([str(exe)])
+            self.launch(action)
 
     def tray_command(self,name):
         if name=='alternar':
@@ -620,6 +647,12 @@ class App:
                     text,state=value
                     self.pedal_state=state or self.pedal_state
                     self.info.config(text='NUX   /   '+text)
+                elif kind=='nombre':
+                    self.pedal_name=value
+                elif kind=='visor':
+                    # No abrió con el ejecutable propio. Se usa el de Python.
+                    self.viewer_exe=str(Path(sys.executable).with_name('pythonw.exe'))
+                    self.open_viewer()
                 elif kind=='ok':
                     self.info.config(text='Activo · Los clics siguen siendo de prueba.')
                 elif not stop.is_set():
@@ -677,6 +710,7 @@ def main():
             app.tray.notify('Se abrirá con Windows. Clic en el ícono: apagar o activar. Clic derecho: opciones.')
         except OSError:
             app.tray.notify('No se pudo configurar el inicio con Windows.')
+    update_autostart()
     app.tray.start_on=autostart()
     accepted=state['aceptado']
     if '--gemelo' in sys.argv or not app.tray.window or not (accepted or hidden):
@@ -696,8 +730,9 @@ def main():
 
 if __name__=='__main__':
     try:
-        main()
+        if '--prueba' in sys.argv or not marca.relaunch(ROOT/'botonera.py',sys.argv[1:]):
+            main()
     except Exception as exc:
         # pythonw no tiene consola donde mostrar el error.
-        user.MessageBoxW(None,str(exc),'AULA L99',0x10)
+        user.MessageBoxW(None,str(exc),marca.NAME,0x10)
         raise

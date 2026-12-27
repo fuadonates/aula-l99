@@ -36,6 +36,11 @@ class Layers:
             if name in self.reserved() or name in data['atajos'] or name in data['nux']:
                 raise ValueError(f'acción {name}')
             acciones.check(action)
+            for step in action[1] if action[0]=='rutina' else ():
+                # Sin atajos: irían a la app que quede al frente. Tampoco otra rutina.
+                if (step not in self.cfg['programas'] and step not in data['nux'] and
+                        data['acciones'].get(step,[''])[0] not in ('acceso','enlace','terminal')):
+                    raise ValueError(f'{name}: {step} no se puede usar en una rutina')
         if not isinstance(data['carpeta'],str):
             raise ValueError('carpeta')
         for key,name in data['menu'].items():
