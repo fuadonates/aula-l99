@@ -25,7 +25,7 @@ Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Ac
 | 2 | Calculadora en Trabajo, pista anterior en Música |
 | 3 | Explorador en Trabajo, REAPER en Música |
 | 0 | Alternar Trabajo y Música. Elegí Auto para volver al cambio por ventana |
-| 0 dos veces | Abrir las capas |
+| 0 dos veces | Abrir el menú de capas |
 
 ### Bandeja e inicio con Windows
 
@@ -42,7 +42,17 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre primero la capa de la aplicación al frente. Otro 0 pasa a la capa siguiente y después cierra.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra.
+
+| Num | Capa |
+| --- | --- |
+| 7 | La de la aplicación al frente: VS Code, REAPER o Navegador. En otra aplicación queda libre |
+| 8 / 9 | Windows / Ventanas |
+| 4 / 5 / 6 | IA / Multimedia / Reuniones |
+| 1 / 2 | Git / NUX |
+| 3 | Libre |
+
+El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva sin número asignado toma la primera tecla libre.
 
 | Num | VS Code | REAPER | Navegador (Chrome, Edge y Brave) | Windows |
 | --- | --- | --- | --- | --- |
@@ -56,16 +66,39 @@ Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre pri
 | 2 | Barra lateral | Rehacer | Buscar | Silenciar |
 | 3 | Panel | Guardar | Barra de dirección | Subir volumen |
 
-- La capa se cierra al usar una tecla o a los 6 segundos. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
+- La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas y Multimedia, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
 - Un aviso en la esquina de la pantalla muestra la capa y sus teclas, o el tiempo restante de la voz. No recibe foco ni clics.
 - **Editar capas**, en el gemelo 3D, cambia la acción de cada tecla y crea atajos nuevos. Se guarda en [capas.json](capas.json) sin tocar perfiles.json. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
 - El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
 
+### IA, Ventanas, Multimedia, Reuniones y Git
+
+| Num | IA | Ventanas | Multimedia | Reuniones | Git |
+| --- | --- | --- | --- | --- | --- |
+| 7 | Claude rápido | Escritorio anterior | Retroceder | Micrófono | Estado |
+| 8 | ChatGPT | Maximizar | Subir volumen | Cámara | Actualizar (`git pull --ff-only`) |
+| 9 | Claude web | Escritorio siguiente | Adelantar | Compartir pantalla | Historial |
+| 4 | Dictado de Windows | A la izquierda | Anterior | Levantar la mano | Diferencias |
+| 5 | Pegar y enviar | Ventana previa | Pausa | Chat | PowerShell |
+| 6 | Enviar | A la derecha | Siguiente | Libre | Ramas |
+| 1 | Resumir | Al monitor izquierdo | Silenciar | Bajar volumen | VS Code |
+| 2 | Corregir | Achicar | Bajar volumen | Silenciar | GitHub |
+| 3 | Explicar | Al monitor derecho | Libre | Subir volumen | Pull requests |
+
+- **IA**: Resumir, Corregir y Explicar escriben el comienzo de un pedido donde esté el cursor, sin enviarlo. Los textos se cambian en la sección `acciones` de capas.json. Pegar y enviar pega lo copiado y pulsa Enter en la ventana al frente. Revisá cuál es antes de tocarlo.
+- **Multimedia**: Retroceder y Adelantar envían las flechas a la ventana al frente.
+- **Reuniones**: solo envía con Zoom, Teams o una pestaña de Meet al frente. Si falta la reunión o la aplicación no tiene ese atajo, el aviso lo dice. Compartir no funciona en Meet, y en Zoom solo con el foco en la barra de la reunión. Chat no funciona en Teams.
+- **Git**: abre PowerShell en la `carpeta` de capas.json y deja la ventana abierta.
+
+La sección `acciones` admite `enlace` (https), `terminal`, `texto` (una línea), `pasos` (varios atajos seguidos) y `reunion`. Se asignan desde **Editar capas**.
+
+**Pendiente**: probar en Windows el menú y estas cinco capas.
+
 ### Capa NUX
 
-Tocá el 0 dos veces y seguí tocándolo hasta llegar a **Capa NUX**. Controla la NUX MG-50Li por USB, sin importar qué aplicación esté al frente.
+Tocá el 0 dos veces y después el 2. Controla la NUX MG-50Li por USB, sin importar qué aplicación esté al frente.
 
 | Num | Acción |
 | --- | --- |
@@ -75,7 +108,7 @@ Tocá el 0 dos veces y seguí tocándolo hasta llegar a **Capa NUX**. Controla l
 | 5 | Abrir o cerrar el afinador |
 | 2 | Libre |
 
-- La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 la cierra.
+- La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 vuelve al menú.
 - El aviso muestra el preset y la escena que informa la pedalera después de cada cambio.
 - Windows entrega el puerto MIDI a un solo programa. Cerrá NUX Audio antes de usarla. La app lo suelta 3 segundos después del último cambio.
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.

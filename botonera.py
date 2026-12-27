@@ -7,9 +7,9 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import nux
+import acciones, nux
 from bandeja import State, Tray, autostart, first_instance, set_autostart
-from capas import FREE, Hud, Layers
+from capas import FREE, MENU, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
@@ -30,6 +30,12 @@ def foreground():
         pid=win32process.GetWindowThreadProcessId(win32gui.GetForegroundWindow())[1]
         return psutil.Process(pid).name().lower()
     except (psutil.Error,OSError,win32gui.error):
+        return ''
+
+def front_title():
+    try:
+        return win32gui.GetWindowText(win32gui.GetForegroundWindow())
+    except win32gui.error:
         return ''
 
 def home_keys(ids,enable,api):
@@ -130,11 +136,12 @@ class App:
     pending=None
     hud=None
     pedal_state=None
+    notice=None
     tray=None
 
     def __init__(self,r):
         self.r=r
-        r.title('AULA L99  |  Mini 1.5')
+        r.title('AULA L99  |  Mini 1.6')
         r.configure(bg=BG)
         r.resizable(False,False)
         self.held=[]
@@ -393,7 +400,8 @@ class App:
             self.pedal_state=None
             pedal.send('leer')
         self.redraw(self.profile)
-        self.info.config(text=f'Capa {name} · Elegí una tecla. El 0 sigue.' if name else 'Capa cerrada')
+        self.info.config(text='Capa cerrada' if not name else 'Elegí una capa con un número. El 0 sale.' if name==MENU
+                         else f'Capa {name} · Elegí una tecla. El 0 vuelve al menú.')
         self.update_hud()
 
     def flush(self):
@@ -418,8 +426,7 @@ class App:
                 self.mark(key,simulate)
                 self.layer_sim=simulate
                 self.layer_app=None if simulate else foreground()
-                names=layers.available(self.layer_app)
-                self.set_layer(names[0] if names else None)
+                self.set_layer(MENU)
             else:
                 self.flush()
                 self.pending=(when,simulate,now+limit+slack)
@@ -431,17 +438,22 @@ class App:
         if not self.layer_sim:
             # Un atajo de REAPER en otra app podría escribir letras o recargar una página.
             self.layer_app=foreground()
-            if self.layer not in layers.available(self.layer_app):
+            if self.layer==MENU:
+                self.actions=layers.actions(MENU,self.layer_app)
+            elif self.layer not in layers.available(self.layer_app):
                 self.set_layer(None)
                 self.info.config(text='Cambió la app al frente. Capa cerrada sin enviar.')
                 return
         if key=='0':
-            names=layers.available(self.layer_app)
-            following=names[names.index(self.layer)+1:]
             self.mark(key,simulate)
-            self.set_layer(following[0] if following else None)
+            self.set_layer(None if self.layer==MENU else MENU)
             return
         action=self.actions.get(key,FREE)
+        if self.layer==MENU:
+            self.mark(key,simulate)
+            if action!=FREE:
+                self.set_layer(action)
+            return
         if action in layers.data['repetir'] or action==FREE:
             self.layer_until=time.monotonic()+layers.seconds(self.layer)
             self.act(key,simulate,action)
@@ -460,8 +472,11 @@ class App:
             name=self.actions.get(self.last,'')
             self.hud.show(f'{LABELS.get(name,name)} · {max(0,int(self.until-now)+1)} s',
                           f'Repetí Num {self.last} para soltar las teclas')
+        elif self.notice and now<self.notice[2]:
+            # La ventana mini suele estar oculta: el motivo se ve en el aviso.
+            self.hud.show(*self.notice[:2])
         elif self.layer:
-            title=f'Capa {self.layer}'
+            title='Elegí una capa' if self.layer==MENU else f'Capa {self.layer}'
             if self.layer=='NUX' and self.pedal_state:
                 title='NUX · '+nux.describe(self.pedal_state)
             self.hud.show(title,f'{max(0,int(self.layer_until-now)+1)} s',self.actions)
@@ -472,10 +487,45 @@ class App:
         self.sequence=getattr(self,'sequence',0)+1
         self.simulated=simulate
         self.last=key
+        self.notice=None
+
+    def chord(self,keys):
+        try:
+            for v in keys:
+                self.held.append(v)
+                keyevent(v)
+        finally:
+            self.release()
+
+    def run_action(self,kind,value):
+        """Ejecuta una acción de capa y devuelve el resultado para mostrar."""
+        if kind=='enlace':
+            acciones.open_link(value)
+            return 'Abierto en el navegador'
+        if kind=='terminal':
+            acciones.open_terminal(layers.data['carpeta'],value)
+            return 'PowerShell abierto'
+        if kind=='texto':
+            acciones.type_text(value,user)
+            return 'Texto escrito'
+        if kind=='pasos':
+            for i,keys in enumerate(value):
+                if i:
+                    time.sleep(.15)
+                self.chord(keys)
+            return 'Atajos enviados'
+        name=acciones.meeting(foreground(),front_title())
+        if not name:
+            raise ValueError('Poné la reunión al frente')
+        if name not in value:
+            raise ValueError(f'{name} no tiene este atajo')
+        self.chord(value[name])
+        return f'Enviado a {name}'
 
     def act(self,key,simulate=False,action=None):
         self.sequence=getattr(self,'sequence',0)+1
         self.simulated=simulate
+        self.notice=None
         if self.held:
             self.release()
             return
@@ -501,15 +551,18 @@ class App:
                 keyevent(v)
             self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Repetí para soltar (45 s)')
         elif action in cfg['atajos'] or action in layers.data['atajos']:
-            try:
-                for v in cfg['atajos'].get(action) or layers.data['atajos'][action]:
-                    self.held.append(v)
-                    keyevent(v)
-            finally:
-                self.release()
+            self.chord(cfg['atajos'].get(action) or layers.data['atajos'][action])
             self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Atajo enviado')
         elif action in layers.data['nux']:
             pedal.send(*layers.data['nux'][action])
+        elif action in layers.data['acciones']:
+            try:
+                result=self.run_action(*layers.data['acciones'][action])
+            except (OSError,ValueError,RuntimeError) as e:
+                result=f'No enviado: {e}'
+                self.notice=(f'{action} · No enviado',str(e),time.monotonic()+4)
+                self.update_hud()
+            self.info.config(text=f'Num {key} · {action} · {result}')
         elif action in cfg['programas']:
             exe=Path(os.path.expandvars(cfg['programas'][action]))
             if not exe.is_file() or exe.suffix.lower()!='.exe':
