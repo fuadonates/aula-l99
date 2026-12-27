@@ -34,7 +34,7 @@ Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre pri
 | Num | VS Code | REAPER | Navegador (Chrome y Edge) | Windows |
 | --- | --- | --- | --- | --- |
 | 7 | Paleta | Grabar | Pestaña anterior | Recorte |
-| 8 | Ir a archivo | Reproducir o detener | Nueva pestaña | Portapapeles |
+| 8 | Ir a archivo | Reproducir o detener | Nueva pestaña | Explorador de archivos |
 | 9 | Buscar en todo | Marcador | Pestaña siguiente | Vista de tareas |
 | 4 | Volver | Ir al inicio | Volver | Escritorio anterior |
 | 5 | Depurar | Repetición | Recargar | Mostrar escritorio |
