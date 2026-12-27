@@ -96,13 +96,13 @@ const digits='7894561230'
 function display(){
  ctx.fillStyle='#0c1520';ctx.fillRect(0,0,320,480)
  ctx.fillStyle='#7ce5cd';ctx.font='bold 22px Segoe UI';ctx.textAlign='left'
- ctx.fillText('Mini Numpad',14,35)
+ ctx.fillText(state.layer?'Capa':'Mini Numpad',14,35)
  ctx.textAlign='right';ctx.fillStyle='#adbed3';ctx.font='18px Segoe UI'
- ctx.fillText(state.profile||'Virtual',305,34)
+ ctx.fillText(state.layer||state.profile||'Virtual',305,34)
  ctx.textAlign='center'
  for(let i=0;i<10;i++){
   const k=digits[i],x=10+(i%3)*102,y=56+Math.floor(i/3)*105,w=i===9?300:96
-  ctx.fillStyle=k===active?'#58e1bd':'#23364c'
+  ctx.fillStyle=k===active?'#58e1bd':state.layer?'#1d4a4a':'#23364c'
   ctx.beginPath();ctx.roundRect(x,y,w,98,11);ctx.fill()
   ctx.fillStyle=k===active?'#09211d':'#edf5ff';ctx.font='bold 44px Segoe UI'
   ctx.fillText(k,x+w/2,y+52);ctx.font='600 17px Segoe UI'
@@ -174,7 +174,7 @@ canvas.onpointerup=e=>{
   if(y<315&&x%102>96)return
   const key=y>=315?'0':digits[Math.floor(y/105)*3+Math.floor(x/102)]
   num(key,'Simulación')
-  if(window.current)send('simulate',key)
+  if(window.current)send('tap',JSON.stringify([key,e.timeStamp]))
  }else{
   const data=hit.object.parent.userData
   pulse(data.code);el('event').textContent='Simulación · '+data.label

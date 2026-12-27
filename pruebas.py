@@ -5,6 +5,7 @@ from PIL import Image
 import server as s
 import botonera as b
 import datos
+import capas as c
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -95,6 +96,139 @@ class Test(unittest.TestCase):
                 self.assertFalse(result['enviado'])
         hid.assert_not_called()
         serial.assert_not_called()
+
+    def layered(self,app='reaper.exe'):
+        a=self.app()
+        fg=patch.object(b,'foreground',return_value=app)
+        send=patch.object(b,'keyevent')
+        self.fg,self.send=fg.start(),send.start()
+        self.addCleanup(send.stop)
+        self.addCleanup(fg.stop)
+        a.press('0')
+        a.press('0')
+        return a
+
+    def test_zero_keeps_profile(self):
+        a=self.app()
+        with patch.object(b,'foreground',return_value=''),patch.object(b.time,'monotonic') as now:
+            now.return_value=10
+            a.press('0')
+            a.tick()
+            a.mode.set.assert_not_called()
+            now.return_value=10.45
+            a.tick()
+            a.mode.set.assert_called_once_with('Música')
+            self.assertIsNone(a.layer)
+
+    def test_double_zero_processed_late(self):
+        a=self.app()
+        b.stop.clear()
+        try:
+            with patch.object(b,'foreground',return_value=''),patch.object(b.time,'monotonic',return_value=10) as now:
+                a.press('0',False,10)
+                now.return_value=12
+                b.events.put(('key',('0',0),10.3))
+                a.tick()
+                self.assertEqual(a.layer,'Windows')
+                a.set_layer(None)
+                a.press('0',False,12)
+                a.press('0',False,12.6)
+                self.assertIsNone(a.layer)
+                a.mode.set.assert_called_once()
+        finally:
+            b.stop.set()
+
+    def test_viewer_double_click(self):
+        a=self.app()
+        with patch.object(b.time,'monotonic',return_value=10) as now:
+            a.handle_view('tap','["0",5000]')
+            now.return_value=10.6
+            a.handle_view('tap','["0",5200.5]')
+        self.assertEqual(a.layer,'VS Code')
+
+    @patch.object(b,'keyevent')
+    def test_zero_then_key(self,send):
+        a=self.app()
+        with patch.object(b,'foreground',return_value=''):
+            a.press('0')
+            a.press('5')
+        a.mode.set.assert_called_once_with('Música')
+        self.assertEqual(send.call_args_list,[call(179),call(179,True)])
+
+    def test_layer_by_app(self):
+        a=self.layered()
+        self.assertEqual(a.layer,'REAPER')
+        a.press('0')
+        self.assertEqual(a.layer,'Windows')
+        a.press('0')
+        self.assertIsNone(a.layer)
+        self.assertEqual(self.layered('notepad.exe').layer,'Windows')
+        self.assertEqual(self.layered('msedge.exe').layer,'Navegador')
+
+    def test_layer_action(self):
+        a=self.layered()
+        a.press('7')
+        self.assertEqual(self.send.call_args_list,[call(17),call(82),call(82,True),call(17,True)])
+        self.assertIsNone(a.layer)
+        self.assertEqual(a.actions['7'],'Claude voz')
+
+    def test_layer_repeat_and_timeout(self):
+        a=self.layered('')
+        a.press('3')
+        a.press('3')
+        self.assertEqual(self.send.call_args_list,[call(175),call(175,True)]*2)
+        self.assertEqual(a.layer,'Windows')
+        with patch.object(b.time,'monotonic',return_value=a.layer_until):
+            a.tick()
+        self.assertIsNone(a.layer)
+
+    def test_layer_other_app(self):
+        a=self.layered()
+        self.fg.return_value='chrome.exe'
+        a.press('7')
+        self.send.assert_not_called()
+        self.assertIsNone(a.layer)
+
+    def test_layer_simulated(self):
+        with patch.object(b,'keyevent') as send:
+            a=self.app()
+            a.press('0',True)
+            a.press('0',True)
+            self.assertEqual(a.layer,'VS Code')
+            a.press('1',True)
+            send.assert_not_called()
+
+    @patch.object(b.App,'reserve_home')
+    def test_voice_before_layers(self,reserve):
+        with patch.object(b,'keyevent'),patch.object(b,'foreground',return_value=''):
+            a=self.app()
+            a.press('7')
+            self.assertEqual(a.held,[163,161])
+            a.press('0')
+            self.assertFalse(a.held)
+            self.assertIsNone(a.pending)
+
+    def test_layer_editor(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_text((b.ROOT/'capas.json').read_text(encoding='utf8'),encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            self.assertIsNone(l.error)
+            l.add('Zoom',[17,187])
+            l.assign('Windows','7','Zoom')
+            self.assertEqual(c.Layers(path,b.cfg).actions('Windows')['7'],'Zoom')
+            before=path.read_text(encoding='utf8')
+            for bad in ([],[17],[17,103],[65,17],[True],[17,17,65]):
+                self.assertRaises(ValueError,l.add,'Otro',bad)
+            for args in [('Windows','0','Zoom'),('Windows','7','Claude voz'),('Nada','7','Zoom')]:
+                self.assertRaises(ValueError,l.assign,*args)
+            self.assertRaises(ValueError,l.add,'Pausa',[65])
+            self.assertEqual(path.read_text(encoding='utf8'),before)
+            path.write_text('{',encoding='utf8')
+            broken=c.Layers(path,b.cfg)
+            self.assertFalse(broken.available())
+            self.assertRaises(ValueError,broken.add,'Otro',[65])
+            self.assertEqual(path.read_text(encoding='utf8'),'{')
 
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])
