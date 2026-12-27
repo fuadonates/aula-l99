@@ -8,7 +8,7 @@ MINT,AMBER='#72e4c3','#ffc070'
 DEFAULT='keyboard'
 # Capa: ícono y color.
 LAYERS={
-    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
+    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Práctica':('music','#f2a7d8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
     'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),'Claude':('message-square','#e39a7b'),
@@ -35,6 +35,8 @@ ACTIONS={
     'Panel lateral':'panel-right','Aceptar paso':'list-checks','Rechazar paso':'undo-2',
     'Abrir pestaña':'plus','Comando previo':'history','Buscar texto':'text-search','Dividir panel':'panels-top-left',
     'Copiar':'copy','Pegar':'clipboard-paste',
+    'Tempo −':'chevrons-left','Tempo +':'chevrons-right','Metrónomo':'drum','Compás':'music-2','Marcar tempo':'target',
+    'Parar tiempo':'circle-stop',
     'Tocar guitarra':'guitar','Programar':'code',
     'Micrófono':'mic','Cámara':'video','Compartir':'screen-share','Levantar mano':'hand','Chat reunión':'message-circle',
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
@@ -51,7 +53,7 @@ LOGOS={
     'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png','Hub':'hub.png',
 }
 # Las escenas se distinguen mejor por su número.
-TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3'}
+TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3','5 min':'5','25 min':'25'}
 # Colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras.
 BG,DARK,INK,CREAM='#cbb594','#15171c','#27242a','#fbf0dc'
 FONTS=Path(__file__).resolve().parent/'visor'/'fuentes'
