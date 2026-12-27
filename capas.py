@@ -307,7 +307,7 @@ class Hud:
         height=362 if cells else 76
         c=self.canvas
         scale,edges=self.place()
-        # Al cambiar la escala o el monitor principal se dibuja de nuevo, sin estirar la imagen.
+        # Al cambiar de escala o de monitor se dibuja de nuevo, sin estirar la imagen.
         state+=(scale,edges)
         if state!=self.shown:
             fresh=self.shown is None
@@ -328,7 +328,7 @@ class Hud:
 
     def place(self):
         if self.api:
-            return pantalla.primary()
+            return pantalla.front()
         return 1,(0,0,self.top.winfo_screenwidth(),self.top.winfo_screenheight())
 
     def hide(self):

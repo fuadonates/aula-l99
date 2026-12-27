@@ -13,6 +13,8 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- El aviso sale en el monitor donde está la ventana en uso, no solo en el
+  principal (PR 19).
 - El aviso muestra el motivo si la NUX no responde (PR 18).
 - El menú muestra nombres legibles de los programas, como Bloc de notas (PR 18).
 - El 7 del menú ya no queda vacío: vuelve a la última aplicación con capa, o

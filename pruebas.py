@@ -700,9 +700,9 @@ class Test(unittest.TestCase):
         hud=c.Hud(root,None)
         hud.api=Mock()
         cells=b.layers.actions('IA')
-        # Monitor principal al 150 % y después al 100 %, con el mismo contenido.
-        for scale,edges,box in [(1.5,(0,0,2560,1440),(570,543,1954,783)),(1,(0,0,1920,1080),(380,362,1516,642))]:
-            with patch.object(pantalla,'primary',return_value=(scale,edges)):
+        # Un monitor al 150 %, otro al 100 % y otro a la izquierda del principal, con el mismo contenido.
+        for scale,edges,box in [(1.5,(0,0,2560,1440),(570,543,1954,783)),(1,(0,0,1920,1080),(380,362,1516,642)),(1,(-1920,-200,0,880),(380,362,-404,442))]:
+            with patch.object(pantalla,'front',return_value=(scale,edges)):
                 hud.show('IA','',cells,left=.5)
             root.update()
             top=hud.top
