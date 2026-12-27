@@ -146,7 +146,9 @@ class Layers:
         """Capa que abre cada número. App es la capa de la aplicación al frente."""
         names=self.available(app)
         own=[n for n in names if self.data['capas'][n]['app']]
-        first,second=(*own,FREE,FREE)[:2]
+        first=own[0] if own else FREE
+        # En simulación están todas: la segunda es la otra capa de la misma aplicación.
+        second=next((n for n in own[1:] if app is not None or set(self.apps(n))&set(self.apps(first))),FREE)
         pages={p:{k:{APP:first,APP2:second}.get(v,v) for k,v in self.data[p].items()} for p in PAGES.values()}
         # Una capa nueva sin lugar asignado usa la primera tecla libre, de la primera página o de la segunda.
         placed={*own,*pages['menu'].values(),*pages['menu2'].values()}

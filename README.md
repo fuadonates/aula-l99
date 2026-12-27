@@ -94,6 +94,14 @@ El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Ad
 - En `capas.json`, la `app` de una capa admite `#youtube` y `#carpeta` además de nombres de programas.
 - **Pendiente**: probar las cuatro en el PC.
 
+Capa **Sistema**, en el 5 de Más capas:
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Ajustes rápidos / Salida de audio / Bluetooth | Proyectar / Notificaciones / Grabar un área de la pantalla | Emojis / Copiar texto de una imagen / Configuración |
+
+Son [atajos de Windows 11](https://support.microsoft.com/en-us/help/12445/windows-keyboard-shortcuts.). Salida de audio sirve para pasar de la Focusrite a otro equipo. Cada tecla solo abre el panel: la elección se hace ahí. **Pendiente**: probarla en el PC.
+
 Capa **Claude**, con su app de escritorio al frente:
 
 | 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
