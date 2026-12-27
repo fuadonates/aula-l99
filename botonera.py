@@ -65,7 +65,7 @@ def listen(keys,commands):
                     done.set_result(None)
             while user.PeekMessageW(ct.byref(msg),None,0x312,0x312,1):
                 if msg.wParam in ids:
-                    events.put(('key',ids[msg.wParam]))
+                    events.put(('key',ids[msg.wParam],time.monotonic()))
     finally:
         for ident in ids:
             user.UnregisterHotKey(None,ident)
@@ -240,6 +240,10 @@ class App:
             self.switch(confirmed=True)
         elif cmd=='simulate' and arg in self.actions:
             self.press(arg,True)
+        elif cmd=='tap':
+            key,when=json.loads(arg)
+            if key in self.actions:
+                self.press(key,True,when/1000,.3)
         elif cmd in ('capa','atajo'):
             try:
                 if cmd=='capa':
@@ -388,15 +392,17 @@ class App:
             self.pending=None
             self.act('0',simulate)
 
-    def press(self,key,simulate=False):
+    def press(self,key,simulate=False,when=None,slack=.05):
+        # El doble toque se mide con la hora del toque. La app puede procesarlo tarde.
         now=time.monotonic()
+        when=now if when is None else when
         if self.held:
             self.act(key,simulate)
         elif self.layer:
             self.press_layer(key,simulate)
         elif key=='0' and layers.available(None if simulate else foreground()):
             limit=layers.data['doble_ms']/1000
-            if self.pending and self.pending[1]==simulate and now-self.pending[0]<=limit:
+            if self.pending and self.pending[1]==simulate and when-self.pending[0]<=limit:
                 self.pending=None
                 self.mark(key,simulate)
                 self.layer_sim=simulate
@@ -405,7 +411,7 @@ class App:
                 self.set_layer(names[0] if names else None)
             else:
                 self.flush()
-                self.pending=(now,simulate)
+                self.pending=(when,simulate,now+limit+slack)
         else:
             self.flush()
             self.act(key,simulate)
@@ -498,17 +504,12 @@ class App:
         try:
             if self.held and time.monotonic()>=self.until:
                 self.release()
-            now=time.monotonic()
-            if self.layer and now>=self.layer_until:
-                self.set_layer(None)
-            if self.pending and now-self.pending[0]>layers.data['doble_ms']/1000:
-                self.flush()
             if self.mode.get()=='Auto':
                 profile=cfg['ventanas'].get(foreground(),'Trabajo')
                 if profile!=self.profile:
                     self.redraw(profile)
             while not events.empty():
-                kind,value=events.get_nowait()
+                kind,value,*when=events.get_nowait()
                 if kind=='error':
                     self.disable()
                     self.info.config(text=value)
@@ -517,7 +518,12 @@ class App:
                 elif not stop.is_set():
                     key,mods=value
                     if self.held or not mods:
-                        self.press(key)
+                        self.press(key,False,*when)
+            now=time.monotonic()
+            if self.layer and now>=self.layer_until:
+                self.set_layer(None)
+            if self.pending and now>=self.pending[2]:
+                self.flush()
             self.update_hud()
         except Exception as exc:
             self.release()

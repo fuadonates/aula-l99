@@ -174,7 +174,7 @@ canvas.onpointerup=e=>{
   if(y<315&&x%102>96)return
   const key=y>=315?'0':digits[Math.floor(y/105)*3+Math.floor(x/102)]
   num(key,'Simulación')
-  if(window.current)send('simulate',key)
+  if(window.current)send('tap',JSON.stringify([key,e.timeStamp]))
  }else{
   const data=hit.object.parent.userData
   pulse(data.code);el('event').textContent='Simulación · '+data.label

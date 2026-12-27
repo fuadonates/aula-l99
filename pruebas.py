@@ -114,10 +114,36 @@ class Test(unittest.TestCase):
             a.press('0')
             a.tick()
             a.mode.set.assert_not_called()
-            now.return_value=10.4
+            now.return_value=10.45
             a.tick()
             a.mode.set.assert_called_once_with('Música')
             self.assertIsNone(a.layer)
+
+    def test_double_zero_processed_late(self):
+        a=self.app()
+        b.stop.clear()
+        try:
+            with patch.object(b,'foreground',return_value=''),patch.object(b.time,'monotonic',return_value=10) as now:
+                a.press('0',False,10)
+                now.return_value=12
+                b.events.put(('key',('0',0),10.3))
+                a.tick()
+                self.assertEqual(a.layer,'Windows')
+                a.set_layer(None)
+                a.press('0',False,12)
+                a.press('0',False,12.6)
+                self.assertIsNone(a.layer)
+                a.mode.set.assert_called_once()
+        finally:
+            b.stop.set()
+
+    def test_viewer_double_click(self):
+        a=self.app()
+        with patch.object(b.time,'monotonic',return_value=10) as now:
+            a.handle_view('tap','["0",5000]')
+            now.return_value=10.6
+            a.handle_view('tap','["0",5200.5]')
+        self.assertEqual(a.layer,'VS Code')
 
     @patch.object(b,'keyevent')
     def test_zero_then_key(self,send):

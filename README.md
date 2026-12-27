@@ -47,7 +47,7 @@ Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre pri
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
 - Un aviso en la esquina de la pantalla muestra la capa y sus teclas, o el tiempo restante de la voz. No recibe foco ni clics.
 - **Editar capas**, en el gemelo 3D, cambia la acción de cada tecla y crea atajos nuevos. Se guarda en [capas.json](capas.json) sin tocar perfiles.json. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
-- El 0 simple conserva su función y responde 0,35 segundos después, el tiempo de espera del segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
+- El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
 
 Si capas.json tiene un error, las capas se desactivan y los atajos directos siguen funcionando.
