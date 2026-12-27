@@ -264,12 +264,28 @@ class App:
             key,when=json.loads(arg)
             if key in self.actions:
                 self.press(key,True,when/1000,.3)
-        elif cmd in ('capa','atajo'):
+        elif cmd in ('capa','atajo','menu','estilo','rutina','restaurar'):
             try:
                 if cmd=='capa':
                     name,key,action=json.loads(arg)
                     layers.assign(name,key,action)
                     text=f'Capa {name} · Num {key}   /   {action} · Guardado'
+                elif cmd=='menu':
+                    key,name=json.loads(arg)
+                    layers.place(key,name)
+                    text=f'Menú · Num {key}   /   {name} · Guardado'
+                elif cmd=='estilo':
+                    name,key,icon,color=json.loads(arg)
+                    layers.style(name,key,icon,color)
+                    text=f'Capa {name}'+(f' · Num {key}' if key else '')+' · Aspecto guardado'
+                elif cmd=='rutina':
+                    name,steps=json.loads(arg)
+                    layers.routine(name,steps)
+                    text=f'Rutina {name} guardada'
+                elif cmd=='restaurar':
+                    name,key=json.loads(arg)
+                    layers.restore(name,key)
+                    text=(name if name==MENU else f'Capa {name}')+(f' · Num {key}' if key else '')+' · Original restaurado'
                 else:
                     name,keys=json.loads(arg)
                     layers.add(name,keys)
@@ -309,6 +325,8 @@ class App:
             mode=self.mode.get(),teams=list(cfg['equipos']),modes=['Auto',*cfg['perfiles']],
             info=self.info.cget('text'),seq=self.sequence,key=self.last,sim=self.simulated,
             layer=self.layer,layers={n:c['teclas'] for n,c in layers.data['capas'].items()},
+            menu=layers.data['menu'],style=layers.data['estilo'],steps=layers.steps(),
+            routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
             options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
         if data!=self.previous and not self.outbox.full():
             self.outbox.put_nowait(data)
@@ -492,9 +510,10 @@ class App:
                 slot,name=self.pedal_name or (None,'')
                 title=('' if name and slot==self.pedal_state[0] else 'NUX · ')+nux.describe(
                     self.pedal_state,name if slot==self.pedal_state[0] else '')
-            icon,color=simbolos.LAYERS.get(self.layer,(simbolos.DEFAULT,simbolos.MINT))
+            icon,color=layers.look(self.layer)
+            looks=layers.looks(self.layer,self.actions)
             active=self.flash[0] if self.flash and now<self.flash[1] else None
-            self.hud.show(title,'',self.actions,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer))
+            self.hud.show(title,'',self.actions,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
         else:
             self.hud.hide()
 

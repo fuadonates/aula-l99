@@ -20,10 +20,25 @@ details{position:relative}summary{list-style:none;padding:7px 12px}
 dialog{color:#ebf5ff;background:#16222e;border:1px solid #425567;border-radius:12px;max-width:380px;padding:22px;line-height:1.55}
 dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:#102323}
 @media(max-width:780px){#tools{gap:4px;padding:6px}#tools button,#tools select{font-size:12px;padding:6px}#tag{display:none}footer{padding:7px}}
-#layers{max-width:560px;width:calc(100% - 24px)}#layers label{font-size:12px;color:#a9bbd0}
-#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#slots label{display:grid;gap:3px;background:#1c2938;border-radius:8px;padding:7px;min-width:0}#slots b{font-size:16px}#slots select{width:100%;padding:5px}
+#layers{max-width:800px;width:calc(100% - 24px);max-height:calc(100% - 16px);padding:16px 18px}#layers[open]{display:grid;gap:10px}
+#layers .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#layers .head h3{margin-right:auto}
+.split{display:grid;grid-template-columns:minmax(300px,1fr) minmax(250px,320px);gap:16px;align-items:start}
+#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cell{position:relative;height:74px;padding:6px 4px;background:#1b2532;border:1px solid #2b3a4b;border-radius:10px;color:#eef3fa;font:12px "Segoe UI";display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:2px;min-width:0}
+.cell:hover{background:#243245;border-color:#4a6078;color:#fff}.cell[aria-pressed=true]{background:#243245;border-color:var(--tint);box-shadow:0 0 0 1px var(--tint);color:#fff}
+.cell b{position:absolute;left:9px;top:5px;font-size:12px;color:#93a4b8}.cell span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.free{color:#8292a5}.glyph{display:grid;place-items:center;width:28px;height:28px;font:26px/1 Simbolos;color:var(--tint)}.glyph.number{font:600 26px/1 "Segoe UI"}.glyph img{width:26px;height:26px}.free .glyph{color:#52606f}
+#panel{display:grid;gap:10px;min-width:0}#panel h4{margin:0;font-size:15px}#panel label,#panel .field{display:grid;gap:5px;font-size:12px;color:#a9bbd0;min-width:0}#panel select{width:100%}
+#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;max-height:112px;overflow:auto;padding:2px}
+#icons button{padding:0;height:32px;font:18px/1 Simbolos}#colors{display:flex;flex-wrap:wrap;gap:3px}#colors button{width:23px;height:23px;padding:0;border-radius:50%;background:var(--c);border:2px solid #16222e}
+#colors button:hover{border-color:#9fb2c8}#colors button[aria-pressed=true]{border-color:#fff}
+#stepList{display:grid;gap:4px;margin:0;padding:0;list-style:none}#stepList li{display:flex;align-items:center;justify-content:space-between;background:#1c2938;border-radius:7px;padding:3px 4px 3px 10px;color:#eef3fa;font-size:13px}#stepList button{padding:3px 9px}
 #layers input{background:#1c2938;border:1px solid #38495a;border-radius:7px;color:#f1f6ff;padding:7px;font:13px Segoe UI;width:150px}
-#layers h4{margin:14px 0 6px}#layers p{margin:4px 0;font-size:12px;color:#a9bbd0}#saved{color:#89efd4!important;min-height:18px}
+#layers p{margin:0;font-size:12px;color:#a9bbd0}#saved{color:#89efd4!important;min-height:18px}#layers details>div{display:grid;gap:8px;padding-top:8px}#layers details summary{width:max-content}
+#left{display:grid;gap:12px;min-width:0}#left .row{gap:8px;flex-wrap:wrap}
+#layers .foot{display:flex;align-items:center;gap:10px;position:sticky;bottom:-16px;background:#16222e;padding:8px 0 16px;margin-bottom:-16px}#saved{margin-right:auto!important}#layers [hidden]{display:none!important}
+#layers :focus-visible{outline:2px solid #83efd6;outline-offset:1px}
+@media(max-width:640px){.split{grid-template-columns:1fr}}
 </style>
 <header><div class="row"><h1>AULA <b>L99</b></h1><span id="link" class="signal">Buscando teclado…</span></div>
 <nav><button data-view="perspective" aria-pressed="true">3D</button><button data-view="top">Superior</button><button data-view="display">Panel</button>
@@ -38,11 +53,18 @@ dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:
 <button id="toggle" disabled>Activar Mini Numpad</button></div>
 <footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsa una tecla en esta ventana</span></div></footer>
 <dialog id="ask"><h3>Activar Mini Numpad</h3><p>Toca dos veces el 0 para abrir las capas. Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
-<dialog id="layers"><div class="row" style="justify-content:space-between"><h3>Capas del Mini Numpad</h3><select id="layer" aria-label="Capa"></select></div>
-<p>Toca dos veces el 0 para abrirlas. Tus atajos directos no cambian acá.</p><div id="slots"></div>
-<h4>Nuevo atajo</h4><div class="row"><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsa la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button></div>
-<p>Las combinaciones con la tecla Windows se agregan en capas.json.</p>
-<p id="saved" role="status"></p><button id="done">Cerrar</button></dialog>
+<dialog id="layers" aria-labelledby="layersTitle"><div class="head"><h3 id="layersTitle">Capas del Mini Numpad</h3><select id="layer" aria-label="Capa"></select><button id="whole" aria-pressed="false">Aspecto de la capa</button></div>
+<div class="split"><div id="left"><div id="slots"></div>
+<details><summary>Nuevo atajo</summary><div><div class="row"><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsa la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button></div>
+<p>Después, elígelo como acción de una tecla. Las combinaciones con la tecla Windows se agregan en capas.json.</p></div></details></div>
+<div id="panel"><h4 id="what"></h4>
+<label id="actionField"><span id="actionLabel">Acción</span><select id="action"></select></label>
+<div class="field" id="routine"><span>Abre, en este orden</span><ol id="stepList"></ol><select id="step" aria-label="Agregar a la rutina"></select></div>
+<div class="field" id="iconField"><span>Ícono</span><div id="icons"></div></div>
+<div class="field" id="colorField"><span>Color</span><div id="colors"></div></div>
+<p id="note"></p>
+<button id="restore">Restaurar original</button></div></div>
+<div class="foot"><p id="saved" role="status"></p><button id="done">Cerrar</button></div></dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 const el=id=>document.getElementById(id)
@@ -66,20 +88,105 @@ el('probe').onclick=()=>{
  el('scene').focus()
  el('event').textContent=on?'Toca un número del Mini Numpad':'Prueba finalizada'
 }
-let editable='',combo=[]
-function slots(){
- const s=window.current,name=el('layer').value
- el('slots').replaceChildren(...'789456123'.split('').map(k=>{
-  const box=document.createElement('label'),n=document.createElement('b'),pick=document.createElement('select')
-  n.textContent=k;pick.setAttribute('aria-label','Tecla '+k)
-  for(const v of s.options)pick.add(new Option(v,v))
-  pick.value=s.layers[name][k]||'Libre'
-  pick.onchange=()=>send('capa',JSON.stringify([name,k,pick.value]))
-  box.append(n,pick);return box
- }))
+let editable='',combo=[],chosen='7',art=null
+const MENU='Menú',FREE='Libre',MINT='#72e4c3'
+const COLORS=['#72e4c3','#6cb6ff','#8fd3e8','#c9a4ff','#ff8fb8','#ff9c9c','#ff9d7a','#ffa264','#ffd166','#8be28b','#eef3fa']
+window.symbols=async a=>{
+ art=a
+ const font=new FontFace('Simbolos',`url(data:font/ttf;base64,${a.font})`)
+ document.fonts.add(await font.load())
+ el('icons').replaceChildren(iconButton('','Original'),...Object.keys(a.codes).map(n=>iconButton(n,n)))
+ if(window.current?.layers)editor()
 }
-el('layer').onchange=slots
-el('edit').onclick=()=>{el('saved').textContent='';el('layers').showModal()}
+const code=n=>String.fromCodePoint(art.codes[n]||art.codes[art.default])
+const button=(text,label,run)=>{
+ const b=document.createElement('button')
+ b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onclick=run
+ return b
+}
+const iconButton=(name,label)=>{
+ const b=button(name?code(name):'↺',label,()=>style({icono:name}))
+ b.dataset.icon=name
+ return b
+}
+const layerName=()=>el('layer').value
+const own=(layer,key)=>{const s=window.current.style[layer]||{};return (key?s.teclas?.[key]:s)||{}}
+const layerColor=n=>own(n).color||art?.layers[n]?.[1]||MINT
+function glyph(name,look,isLayer){
+ const g=document.createElement('span');g.className='glyph'
+ if(!art)return g
+ if(!look.icono&&art.logos[name]&&art.files[art.logos[name]]){
+  const i=new Image();i.src='data:image/png;base64,'+art.files[art.logos[name]];i.alt='';g.append(i)
+ }else if(!look.icono&&!isLayer&&art.text[name]){g.classList.add('number');g.textContent=art.text[name]}
+ else g.textContent=code(look.icono||(isLayer?art.layers[name]?.[0]:art.actions[name]))
+ return g
+}
+function editor(){
+ const s=window.current,layer=layerName(),menu=layer===MENU
+ el('slots').replaceChildren(...'789456123'.split('').map(k=>{
+  const name=(menu?s.menu[k]:s.layers[layer][k])||FREE,isLayer=menu&&name in s.layers
+  const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span')
+  const look=isLayer?own(name):menu?{}:own(layer,k)
+  b.className='cell'+(name===FREE?' free':'');b.dataset.key=k
+  b.setAttribute('aria-pressed',chosen===k);b.setAttribute('aria-label',`Tecla ${k}, ${name}`)
+  b.style.setProperty('--tint',isLayer?layerColor(name):look.color||(menu?MINT:layerColor(layer)))
+  n.textContent=k;t.textContent=name==='App'?'App al frente':name;t.title=name
+  b.append(n,glyph(name,look,isLayer),t);b.onclick=()=>{chosen=k;editor()}
+  return b
+ }))
+ if(menu&&!chosen)chosen='7'
+ const whole=!chosen,action=whole?'':(menu?s.menu[chosen]:s.layers[layer][chosen])||FREE
+ el('whole').hidden=menu;el('whole').setAttribute('aria-pressed',whole)
+ el('what').textContent=whole?'Capa '+layer:'Tecla '+chosen
+ el('actionField').hidden=whole;el('actionLabel').textContent=menu?'Capa que abre':'Acción'
+ const list=menu?['App',...Object.keys(s.layers).filter(n=>Object.values(s.menu).includes(n))]:s.options
+ el('action').replaceChildren(...list.map(v=>new Option(v==='App'&&menu?'La de la app al frente':v,v)))
+ el('action').value=action
+ const steps=!whole&&!menu&&s.routines[action]
+ el('routine').hidden=!steps
+ if(steps){
+  el('stepList').replaceChildren(...steps.map((v,i)=>{
+   const li=document.createElement('li')
+   li.append(v,button('Quitar','Quitar '+v,()=>send('rutina',JSON.stringify([action,steps.filter((_,j)=>j!==i)]))))
+   li.lastChild.disabled=steps.length===1
+   return li
+  }))
+  el('step').replaceChildren(new Option('Agregar…',''),...s.steps.filter(v=>!steps.includes(v)).map(v=>new Option(v,v)))
+  el('step').disabled=steps.length>7
+ }
+ const styled=!menu&&(whole||action!==FREE),look=menu?{}:own(layer,chosen)
+ el('iconField').hidden=el('colorField').hidden=!styled
+ for(const b of el('icons').children)b.setAttribute('aria-pressed',b.dataset.icon===(look.icono||''))
+ const original=whole?art?.layers[layer]?.[1]||MINT:layerColor(layer)
+ el('colors').replaceChildren(...[...new Set([original,...COLORS])].map(c=>{
+  const b=button('',c===original?'Color original':'Color '+c,()=>style({color:c===original?'':c}))
+  b.style.setProperty('--c',c);b.setAttribute('aria-pressed',c===(look.color||original))
+  return b
+ }))
+ el('note').textContent=menu?'La capa que elijas cambia de lugar con la que estaba. Su ícono y color se eligen en la capa.':
+  whole?'El color se aplica a todas las teclas que no tengan uno propio.':''
+ el('note').hidden=!el('note').textContent
+ el('restore').textContent=menu?'Restaurar el menú':whole?'Restaurar toda la capa':'Restaurar tecla'
+}
+const style=change=>{
+ const look={...own(layerName(),chosen),...change}
+ send('estilo',JSON.stringify([layerName(),chosen,look.icono||null,look.color||null]))
+}
+el('layer').onchange=()=>{chosen='7';editor()}
+el('whole').onclick=()=>{chosen=chosen?'':'7';editor()}
+el('action').onchange=()=>layerName()===MENU?send('menu',JSON.stringify([chosen,el('action').value])):send('capa',JSON.stringify([layerName(),chosen,el('action').value]))
+el('step').onchange=()=>{
+ const name=el('action').value
+ if(el('step').value)send('rutina',JSON.stringify([name,[...window.current.routines[name],el('step').value]]))
+}
+let sure=0
+el('restore').onclick=()=>{
+ // Restaurar todo borra varios cambios a la vez: pide un segundo clic.
+ const all=!chosen||layerName()===MENU
+ if(all&&Date.now()-sure>4000){sure=Date.now();el('restore').textContent='Pulsa otra vez para confirmar';return}
+ sure=0;send('restaurar',JSON.stringify([layerName(),layerName()===MENU?'':chosen]))
+}
+el('edit').onclick=()=>{el('saved').textContent='';editor();el('layers').showModal()}
 el('done').onclick=()=>el('layers').close()
 el('combo').onkeydown=e=>{
  if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey)return
@@ -109,16 +216,16 @@ window.panelState=s=>{
  el('toggle').classList.toggle('live',s.active)
  el('toggle').textContent=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
  el('profile').textContent=(s.layer?'Capa '+s.layer:s.profile)+' · '+(s.active?'Activo':'Simulación')
- const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options])
+ const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.style,s.routines])
  el('edit').disabled=!names.length
  if(names.length&&fresh!==editable){
   editable=fresh
-  if(!el('layer').options.length)for(const v of names)el('layer').add(new Option(v,v))
-  slots()
+  if(!el('layer').options.length)for(const v of [MENU,...names])el('layer').add(new Option(v,v))
+  editor()
  }
  if(old&&old.info!==s.info){
   el('saved').textContent=s.info
-  if(s.info.startsWith('Sin guardar'))slots()
+  if(s.info.startsWith('Sin guardar'))editor()
  }
  window.refresh?.(s)
  if(old?.info!==s.info||old?.seq!==s.seq)el('event').textContent=s.info

@@ -604,6 +604,45 @@ class Test(unittest.TestCase):
             self.assertRaises(ValueError,broken.add,'Otro',[65])
             self.assertEqual(path.read_text(encoding='utf8'),'{')
 
+    def test_visual_editor(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            original=(b.ROOT/'capas.json').read_text(encoding='utf8')
+            path.write_text(original,encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            l.style('Apps','2','music','#c9a4ff')
+            l.style('Claude','','star')
+            l.place('8','Git')
+            l.routine('Programar',['VS Code'])
+            l=c.Layers(path,b.cfg)
+            self.assertEqual(l.looks('Apps',{}),{'2':dict(icono='music',color='#c9a4ff')})
+            self.assertEqual((l.menu()['8'],l.menu()['1']),('Git','Windows'))
+            self.assertEqual(l.look('Claude'),('star',simbolos.LAYERS['Claude'][1]))
+            self.assertEqual(l.look('REAPER')[0],None)
+            self.assertEqual(l.looks(c.MENU,l.actions(c.MENU))['8']['color'],simbolos.LAYERS['Git'][1])
+            self.assertEqual(l.data['acciones']['Programar'][1],['VS Code'])
+            simbolos.render((380,366),'Capa Apps','',*l.look('Apps'),l.actions('Apps'),None,l.looks('Apps',{}))
+            # Lo propio va aparte: un git pull no choca con capas.json.
+            self.assertEqual(path.read_text(encoding='utf8'),original)
+            # Al cambiar la acción, el ícono anterior ya no corresponde.
+            l.assign('Apps','2','Buscar')
+            self.assertEqual(l.looks('Apps',{}),{})
+            l.restore('Apps','2')
+            self.assertEqual(l.actions('Apps')['2'],'Tocar guitarra')
+            l.restore('Claude')
+            l.restore(c.MENU)
+            self.assertEqual((l.look('Claude')[0],l.menu()['8']),(None,'Windows'))
+            for bad in ((l.style,'Apps','2','../x'),(l.style,'Apps','2',None,'red'),(l.style,'Nada'),(l.place,'8','Nada'),
+                    (l.routine,'Programar',[]),(l.routine,'Programar',['Enviar']),(l.routine,'Codex',['VS Code'])):
+                self.assertRaises(ValueError,*bad)
+            own=l.own_path
+            own.write_text('{"menu":{"8":"Nada"}}',encoding='utf8')
+            broken=c.Layers(path,b.cfg)
+            self.assertIn('capas.propias.json',broken.error)
+            self.assertEqual(broken.menu()['8'],'Windows')
+            self.assertRaises(ValueError,broken.style,'Apps','2','star')
+            self.assertIn('Nada',own.read_text(encoding='utf8'))
+
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])
         self.assertEqual(b.mapping("Vivobook","Música")["2"],"Anterior")

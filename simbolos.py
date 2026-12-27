@@ -66,6 +66,7 @@ def mix(a,b,t):
     return '#'+''.join(f'{round(x+(y-x)*t):02x}' for x,y in zip(a,b))
 
 def symbol(d,x,y,name,size,color):
+    name=name if name in CODES else DEFAULT
     if name in CODES:
         try:
             f=ImageFont.truetype(str(FOLDER/'simbolos.ttf'),size*S)
@@ -90,17 +91,20 @@ def label(d,x,y,text,name,size,color,width,anchor='mm'):
         f=font(name,size)
     d.text((x*S,y*S),text,font=f,fill=color,anchor=anchor)
 
-def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None):
-    """Imagen del aviso. Sin celdas muestra un título y una línea de detalle."""
+def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,looks=None):
+    """Imagen del aviso. Sin celdas muestra un título y una línea de detalle.
+
+    Sin icon usa el logo del título. looks trae el ícono o el color propio de cada tecla.
+    """
     w,h=size
     im=Image.new('RGB',(w*S,h*S),BG)
     d=ImageDraw.Draw(im)
     def box(x,y,bw,bh,r,**style):
         d.rounded_rectangle((x*S,y*S,(x+bw)*S-1,(y+bh)*S-1),r*S,**style)
     box(16,12,34,34,10,fill=mix(BG,color,.2))
-    own=LOGOS.get(title.removeprefix('Capa '))
+    own=LOGOS.get(title.removeprefix('Capa ')) if icon is None else None
     if not own or not logo(im,33,29,own,22):
-        symbol(d,33,29,icon,20,color)
+        symbol(d,33,29,icon or DEFAULT,20,color)
     if not cells:
         label(d,62,21,title,'seguisb.ttf',16,INK,w-78,'lm')
         label(d,62,42,detail,'segoeui.ttf',13,MUTED,w-78,'lm')
@@ -112,8 +116,10 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None):
         zero,on,free=key=='0',key==active,action=='Libre'
         x,y=16+i%3*(cw+gap),64+i//3*(ch+gap)
         bw,bh=(w-32,40) if zero else (cw,ch)
-        name,tint=LAYERS.get(action,(None,color)) if title==MENU_TITLE else (None,color)
-        name=name or ACTIONS.get(action,DEFAULT)
+        look=(looks or {}).get(key,{})
+        custom=look.get('icono')
+        tint=look.get('color') or color
+        name=custom or ACTIONS.get(action,DEFAULT)
         ink=OFF if free else tint
         fill=mix(CELL,tint,.38) if on else mix(BG,CELL,.5) if free else CELL
         box(x,y,bw,bh,10,fill=fill,outline=tint if on else mix(BG,EDGE,.5) if free else EDGE,width=S)
@@ -125,9 +131,9 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None):
             label(d,x+bw/2+8,y+20,action,'segoeui.ttf',14,INK,bw-90)
             continue
         label(d,x+13,y+14,key,'seguisb.ttf',13,OFF if free else MUTED,20)
-        if action in TEXT:
+        if action in TEXT and not custom:
             label(d,x+bw/2,y+30,TEXT[action],'seguisb.ttf',26,ink,40)
-        elif action not in LOGOS or not logo(im,x+bw/2,y+31,LOGOS[action],26):
+        elif custom or action not in LOGOS or not logo(im,x+bw/2,y+31,LOGOS[action],26):
             symbol(d,x+bw/2,y+31,name,26,ink)
         label(d,x+bw/2,y+60,action,'segoeui.ttf',13,OFF if free else INK,bw-10)
     return im.resize(size,Image.LANCZOS)

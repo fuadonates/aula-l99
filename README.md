@@ -83,7 +83,8 @@ Los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en e
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
 - Cada capa tiene su color. Los íconos y colores están en `simbolos.py`. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
 - Las herramientas usan sus logos, en `iconos/logos/`. Claude, ChatGPT, Codex, Antigravity, DeepSeek y GitHub salen de [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.107.0 (MIT), VS Code de [Devicon](https://github.com/devicons/devicon) (MIT), PowerShell de [su repositorio](https://github.com/PowerShell/PowerShell) (MIT) y REAPER del tema [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL v3). Son marcas de sus dueños.
-- **Editar capas**, en el gemelo 3D, cambia la acción de cada tecla y crea atajos nuevos. Se guarda en [capas.json](capas.json) sin tocar perfiles.json. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
+- **Editar capas**, en el gemelo 3D, muestra las teclas como en el aviso. Al elegir una se cambia su acción, su ícono y su color. También ordena el menú, cambia el aspecto de una capa entera, edita los pasos de una rutina, crea atajos y restaura lo original.
+- Esos cambios se guardan al momento en `capas.propias.json`, fuera de Git, y se suman a [capas.json](capas.json). Así un `git pull` no los pisa ni choca con ellos. No tocan perfiles.json. Si el archivo tiene un error, se usan las capas originales y el editor no guarda encima. **Pendiente**: probar el editor nuevo en Windows. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
 - El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
 
@@ -117,7 +118,7 @@ Los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en e
 
 Antigravity y DSH abren el acceso directo con ese nombre, del escritorio o del menú Inicio. Si no hay acceso, se busca la app con ese nombre en el menú Inicio. Codex abre un chat nuevo con el enlace [codex://threads/new](https://learn.chatgpt.com/docs/reference/commands) de su app. **Pendiente**: probar esta capa en Windows y confirmar que la app de Codex está instalada.
 
-Una **rutina** abre varias cosas con un toque. **Tocar guitarra** abre REAPER y Focusrite Control 2. **Programar** abre VS Code, PowerShell y Claude. Si algo no abre, sigue con lo demás y el aviso dice qué faltó. Se cambian en la sección `acciones` de capas.json:
+Una **rutina** abre varias cosas con un toque. **Tocar guitarra** abre REAPER y Focusrite Control 2. **Programar** abre VS Code, PowerShell y Claude. Si algo no abre, sigue con lo demás y el aviso dice qué faltó. Se cambian desde **Editar capas**, al elegir su tecla. También se pueden escribir en la sección `acciones`:
 
 ```json
 "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]]

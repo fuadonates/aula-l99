@@ -11,6 +11,7 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 | `botonera.py`, `gemelo.py`, `visor/` | Gemelo 3D y atajos del Mini Numpad |
 | `bandeja.py`, `iconos/` | Ícono junto al reloj, inicio con Windows y confirmación guardada en `estado.json`, fuera de Git |
 | `perfiles.json` | Equipos, perfiles, programas y teclas |
+| `capas.propias.json` | Cambios de Fuad desde el editor. Fuera de Git. No borrarlo |
 | `capas.py`, `capas.json` | Capas del doble 0, aviso flotante y atajos de cada capa |
 | `simbolos.py`, `iconos/simbolos.*` | Dibujo, íconos y colores del aviso. Conservar la licencia de Lucide |
 | `acciones.py` | Enlaces, terminal, texto, pasos, reuniones y rutinas de las capas |

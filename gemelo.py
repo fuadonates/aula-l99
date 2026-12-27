@@ -26,14 +26,26 @@ async def connection():
     ports=[p.device for p in comports() if (p.vid,p.pid)==(0xeeef,0x268a)]
     return dict(bt=names,usb=usb,ports=ports)
 
+def symbols():
+    """Fuente de íconos y logos para el editor. La página no puede leer la carpeta iconos."""
+    import base64
+    import simbolos as s
+    def encode(path):
+        try:
+            return base64.b64encode(path.read_bytes()).decode()
+        except OSError:
+            return ''
+    return dict(font=encode(s.FOLDER/'simbolos.ttf'),codes=s.CODES,actions=s.ACTIONS,layers=s.LAYERS,text=s.TEXT,
+        logos=s.LOGOS,files={n:encode(s.FOLDER/'logos'/n) for n in set(s.LOGOS.values())},default=s.DEFAULT)
+
 def run():
     import webview
     class Controls:
         def command(self,cmd,arg=''):
-            if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=200:
+            if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=1000:
                 print('L99:'+json.dumps([cmd,arg]),flush=True)
     window=webview.create_window('Mini Numpad L99  |  Gemelo 3D',str(ROOT/'visor/index.html'),
-        js_api=Controls(),width=900,height=530,min_size=(630,430),background_color='#10161e')
+        js_api=Controls(),width=920,height=660,min_size=(630,430),background_color='#10161e')
     closed=threading.Event()
     window.events.closed+=closed.set
 
@@ -56,6 +68,7 @@ def run():
         while not window.events.loaded.wait(.25):
             if closed.is_set():
                 return
+        window.evaluate_js('window.symbols('+json.dumps(symbols())+')')
         threading.Thread(target=monitor,daemon=True).start()
         if '--demo' in sys.argv:
             return
