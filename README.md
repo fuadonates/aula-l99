@@ -50,7 +50,7 @@ Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las dem
 
 | Num | Capa |
 | --- | --- |
-| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude o Antigravity. En otra aplicación queda libre |
+| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude o Antigravity. Cambia si pasás a otra ventana con el menú abierto. En otra aplicación queda libre, y al tocarlo el aviso dice qué programa está al frente |
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
@@ -84,7 +84,7 @@ Capa **Antigravity**, con su app al frente:
 
 Son los atajos de la [app Antigravity](https://antigravity.google/docs/cheatsheet/). El editor Antigravity IDE es otro programa y usa los suyos. Aceptar paso y Rechazar paso se pueden asignar desde **Editar capas**: responden a lo que el agente pide permiso para hacer. **Pendiente**: confirmar en Windows que el proceso se llama `antigravity.exe` y probar sus teclas.
 
-En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. **Pendiente**: probar esta capa en Windows.
+En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. Las capturas de Fuad del 27 de diciembre de 2026 muestran que la capa aparece y abre. **Pendiente**: probar cada tecla.
 
 - La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas, Multimedia y Claude, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
@@ -159,7 +159,7 @@ Tocá el 0 dos veces y después el 2. Controla la NUX MG-50Li por USB, sin impor
 | 2 | Libre |
 
 - La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 vuelve al menú.
-- El aviso muestra el preset, su nombre y la escena que informa la pedalera después de cada cambio. El nombre se lee del preset guardado, sin escribir nada. Si no llega, queda solo el número. **Pendiente**: probar la lectura del nombre con la pedalera.
+- El aviso muestra el preset, su nombre y la escena que informa la pedalera después de cada cambio. El nombre se lee del preset guardado, sin escribir nada. Si no llega, queda solo el número. Comprobado con la pedalera el 27 de diciembre de 2026.
 - Windows entrega el puerto MIDI a un solo programa. Cerrá NUX Audio antes de usarla. La app lo suelta 3 segundos después del último cambio.
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
 - Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.

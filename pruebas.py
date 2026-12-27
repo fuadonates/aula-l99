@@ -181,11 +181,17 @@ class Test(unittest.TestCase):
         self.assertEqual(a.actions['7'],c.FREE)
         a.press('7')
         self.assertEqual(a.layer,c.MENU)
+        self.assertEqual(a.notice[1],'Al frente: notepad.exe')
         a.press('8')
+        self.assertIsNone(a.notice)
         self.assertEqual(a.layer,'Windows')
         self.send.assert_not_called()
         for browser in ('chrome.exe','msedge.exe','brave.exe'):
             self.assertEqual(self.layered(browser,'7').layer,'Navegador')
+        a=self.layered('notepad.exe')
+        self.fg.return_value='claude.exe'
+        a.tick()
+        self.assertEqual(a.actions['7'],'Claude')
 
     def test_layer_action(self):
         a=self.layered(number='7')

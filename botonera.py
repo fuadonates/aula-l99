@@ -9,7 +9,7 @@ from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, marca, nux, pantalla, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
-from capas import FREE, MENU, MORE, PAGES, Hud, Layers
+from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
@@ -513,6 +513,11 @@ class App:
             self.mark(key,simulate)
             if action!=FREE:
                 self.set_layer(action)
+            elif not simulate and layers.data[PAGES[self.layer]].get(key)==APP:
+                # Con el nombre a la vista se sabe qué ventana está al frente y qué poner en capas.json.
+                self.layer_until=time.monotonic()+layers.seconds(self.layer)
+                self.notice=('Sin capa para esta app','Al frente: '+(self.layer_app or 'ninguna ventana'),time.monotonic()+4)
+                self.info.config(text=f'{self.notice[0]}. {self.notice[1]}')
             return
         if action in layers.data['repetir'] or action==FREE:
             if action!=FREE:
@@ -718,6 +723,12 @@ class App:
             now=time.monotonic()
             if self.layer and now>=self.layer_until:
                 self.set_layer(None)
+            elif self.layer in PAGES and not self.layer_sim:
+                # El menú sigue a la ventana al frente aunque cambie con el menú abierto.
+                app=foreground()
+                if app!=self.layer_app:
+                    self.layer_app=app
+                    self.actions=layers.actions(self.layer,app)
             if self.pending and now>=self.pending[2]:
                 self.flush()
             self.update_hud()
