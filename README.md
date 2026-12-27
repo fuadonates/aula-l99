@@ -68,7 +68,7 @@ Tocá el 0 dos veces y seguí tocándolo hasta llegar a **Capa NUX**. Controla l
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
 - Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.
 
-**Prueba del 27 de diciembre de 2026**. Fuad confirmó que la capa funciona con la pedalera conectada. Pendiente confirmar el afinador: su mensaje sale de la lista MIDI oficial.
+**Prueba del 27 de diciembre de 2026**. Fuad confirmó que la capa funciona con la pedalera conectada y que el 5 abre el afinador.
 
 Si capas.json tiene un error, las capas se desactivan y los atajos directos siguen funcionando.
 
