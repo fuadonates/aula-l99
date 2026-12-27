@@ -76,10 +76,11 @@ dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-w
 <details id="phraseBox"><summary>Nueva frase</summary><div><input id="phraseName" maxlength="20" placeholder="Nombre corto" aria-label="Nombre de la frase"><textarea id="phraseText" maxlength="500" rows="3" placeholder="Texto que se escribirá" aria-label="Texto de la frase"></textarea>
 <button id="phraseAdd" disabled>Guardar en la tecla</button>
 <p>Se escribe donde esté el cursor, sin enviarlo. Se guarda sin cifrar en este PC: no la uses para claves.</p></div></details></div></div>
-<div id="panel"><div class="head"><h2 id="what"></h2><button id="whole" aria-pressed="false">Aspecto de la capa</button></div>
+<div id="panel"><div class="head"><h2 id="what"></h2><button id="whole" aria-pressed="false">Toda la capa</button></div>
 <label id="actionField"><span id="actionLabel">Acción</span><select id="action"></select></label>
 <div class="field" id="routine"><span>Abre, en este orden</span><ol id="stepList"></ol><select id="step" aria-label="Agregar a la rutina"></select></div>
 <div class="field" id="textField"><label for="text">Texto que escribe</label><textarea id="text" maxlength="500" rows="4"></textarea><div class="row"><button id="textSave">Guardar texto</button><button id="textForget">Eliminar frase</button></div></div>
+<label id="closeField"><span>Al abrirla</span><select id="close"></select></label>
 <div class="field" id="iconField"><span>Ícono</span><div id="icons"></div></div>
 <div class="field" id="colorField"><span>Color</span><div id="colors"></div></div>
 <p id="note"></p>
@@ -197,6 +198,12 @@ function editor(){
  const list=menu?[...(action===FREE?[FREE]:[]),'App',...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&n!=='App'&&n!==FREE)]:s.options
  el('action').replaceChildren(...list.map(v=>new Option(v==='App'&&menu?'La de la app al frente':v,v)))
  el('action').value=action
+ el('closeField').hidden=!whole||menu
+ if(whole&&!menu){
+  const now=s.close[layer],times=[...new Set([6,10,20,40,60,...(now?[now]:[])])].sort((a,b)=>a-b)
+  el('close').replaceChildren(...times.map(n=>new Option(`Se cierra a los ${n} segundos`,n)),new Option('Queda fija hasta tocar el 0',0))
+  el('close').value=now
+ }
  const steps=!whole&&!menu&&s.routines[action]
  el('routine').hidden=!steps
  if(steps){
@@ -234,6 +241,7 @@ const style=change=>{
 }
 el('whole').onclick=()=>{chosen=chosen?'':'7';editor()}
 el('action').onchange=()=>layerName() in PAGES?send('menu',JSON.stringify([layerName(),chosen,el('action').value])):send('capa',JSON.stringify([layerName(),chosen,el('action').value]))
+el('close').onchange=()=>send('cierre',JSON.stringify([layerName(),+el('close').value]))
 el('step').onchange=()=>{
  const name=el('action').value
  if(el('step').value)send('rutina',JSON.stringify([name,[...window.current.routines[name],el('step').value]]))
@@ -293,7 +301,7 @@ window.panelState=s=>{
  el('toggle').title=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
  el('toggle').setAttribute('aria-label',el('toggle').title)
  el('profile').textContent=(s.layer?'Capa '+s.layer:s.profile)+' · '+(s.active?'Activo':'Simulación')
- const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.menu2,s.style,s.routines,s.texts])
+ const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.menu2,s.style,s.routines,s.texts,s.close])
  el('edit').disabled=!names.length
  if(names.length&&fresh!==editable){
   editable=fresh

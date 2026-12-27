@@ -7,6 +7,8 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Una capa puede quedar fija hasta tocar el 0, por ejemplo la de REAPER para
+  grabar. El editor también cambia cuánto tarda en cerrarse (PR 23).
 - **Ver todas las capas**, en el ícono junto al reloj, abre una hoja para
   consultar o imprimir (PR 22).
 - **Revisar accesos**, en el mismo menú, muestra qué programas y accesos

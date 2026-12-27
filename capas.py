@@ -90,6 +90,8 @@ class Layers:
                 raise ValueError(f'nombre de capa {name}')
             if not 2<=layer.get('cierre_s',data['cierre_s'])<=60:
                 raise ValueError(f'cierre_s de {name}')
+            if type(layer.get('fija',False)) is not bool:
+                raise ValueError(f'fija de {name}')
             for key,action in layer['teclas'].items():
                 if key not in list('123456789') or action not in options:
                     raise ValueError(f'{name}, tecla {key}')
@@ -113,6 +115,22 @@ class Layers:
 
     def seconds(self,name):
         return self.data['capas'].get(name,{}).get('cierre_s',self.data['cierre_s'])
+
+    def pinned(self,name):
+        """La capa queda abierta hasta salir con el 0."""
+        return self.data['capas'].get(name,{}).get('fija',False)
+
+    def hold(self,name,seconds):
+        """Cuánto queda abierta una capa. 0 la deja fija."""
+        self.known(name)
+        if type(seconds) is not int:
+            raise ValueError('Elige un tiempo')
+        def edit(own):
+            layer=branch(own,'capas',name)
+            layer['fija']=not seconds
+            if seconds:
+                layer['cierre_s']=seconds
+        self.change(edit)
 
     def apps(self,name):
         return [a.strip() for a in self.data['capas'][name]['app'].lower().split(',') if a.strip()]
