@@ -42,7 +42,7 @@ def run():
     import webview
     class Controls:
         def command(self,cmd,arg=''):
-            if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=1000:
+            if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=2000:
                 print('L99:'+json.dumps([cmd,arg]),flush=True)
     window=webview.create_window('Mini Numpad L99  |  Gemelo 3D',str(ROOT/'visor/index.html'),
         js_api=Controls(),width=920,height=660,min_size=(630,430),background_color='#10161e')

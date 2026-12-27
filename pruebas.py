@@ -288,6 +288,7 @@ class Test(unittest.TestCase):
 
     def test_claude_layer(self):
         self.assertEqual(b.layers.menu('claude.exe')['7'],'Claude')
+        self.assertEqual(b.layers.menu('antigravity.exe')['7'],'Antigravity')
         self.assertEqual(b.layers.menu('notepad.exe')['7'],b.FREE)
 
     def test_routines(self):
@@ -568,7 +569,7 @@ class Test(unittest.TestCase):
     def test_symbols(self):
         names={*b.layers.options(),*b.cfg['mantener'],'Menú','Salir'}-set(simbolos.TEXT)
         self.assertEqual(names-set(simbolos.ACTIONS),set())
-        self.assertEqual({*b.layers.data['capas'],c.MENU}-set(simbolos.LAYERS),set())
+        self.assertEqual({*b.layers.data['capas'],*c.PAGES}-set(simbolos.LAYERS),set())
         used={*simbolos.ACTIONS.values(),*[v[0] for v in simbolos.LAYERS.values()],simbolos.DEFAULT,'triangle-alert'}
         self.assertEqual(used-set(simbolos.CODES),set())
         self.assertTrue((simbolos.FOLDER/'simbolos.ttf').is_file())
@@ -612,7 +613,7 @@ class Test(unittest.TestCase):
             l=c.Layers(path,b.cfg)
             l.style('Apps','2','music','#c9a4ff')
             l.style('Claude','','star')
-            l.place('8','Git')
+            l.place(c.MENU,'8','Git')
             l.routine('Programar',['VS Code'])
             l=c.Layers(path,b.cfg)
             self.assertEqual(l.looks('Apps',{}),{'2':dict(icono='music',color='#c9a4ff')})
@@ -632,7 +633,7 @@ class Test(unittest.TestCase):
             l.restore('Claude')
             l.restore(c.MENU)
             self.assertEqual((l.look('Claude')[0],l.menu()['8']),(None,'Windows'))
-            for bad in ((l.style,'Apps','2','../x'),(l.style,'Apps','2',None,'red'),(l.style,'Nada'),(l.place,'8','Nada'),
+            for bad in ((l.style,'Apps','2','../x'),(l.style,'Apps','2',None,'red'),(l.style,'Nada'),(l.place,c.MENU,'8','Nada'),
                     (l.routine,'Programar',[]),(l.routine,'Programar',['Enviar']),(l.routine,'Codex',['VS Code'])):
                 self.assertRaises(ValueError,*bad)
             own=l.own_path
@@ -642,6 +643,52 @@ class Test(unittest.TestCase):
             self.assertEqual(broken.menu()['8'],'Windows')
             self.assertRaises(ValueError,broken.style,'Apps','2','star')
             self.assertIn('Nada',own.read_text(encoding='utf8'))
+
+    def test_second_page(self):
+        with patch.object(b,'foreground',return_value='notepad.exe'),patch.object(b.time,'monotonic',return_value=10) as now:
+            a=self.app()
+            def tap(key,after=.1):
+                now.return_value+=after
+                a.press(key)
+                return a.layer
+            self.assertEqual([tap('0'),tap('0'),tap('0'),tap('0')],[None,c.MENU,None,c.MORE])
+            self.assertEqual((a.actions['7'],a.actions['0']),('Textos',c.MENU))
+            self.assertEqual(tap('7',1),'Textos')
+            self.assertIn('vacía',a.notice[0])
+            self.assertEqual(tap('0',1),c.MENU)
+            # Un 0 suelto sigue cerrando el menú, y uno tardío vuelve a ser simple.
+            self.assertIsNone(tap('0',1))
+            self.assertIsNone(tap('0',1))
+            self.assertTrue(a.pending)
+
+    def test_phrases(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_text((b.ROOT/'capas.json').read_text(encoding='utf8'),encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            l.phrase('Saludo ','Hola, ¿cómo estás?','Textos','7')
+            l.phrase('Resumir','En tres puntos: ','IA','1')
+            l=c.Layers(path,b.cfg)
+            self.assertEqual(l.actions('Textos')['7'],'Saludo')
+            self.assertEqual(l.data['acciones']['Saludo'],['texto','Hola, ¿cómo estás?'])
+            self.assertEqual(l.data['acciones']['Resumir'][1],'En tres puntos: ')
+            self.assertEqual(l.looks('Textos',l.actions('Textos')),{'7':dict(icono='file-text')})
+            for bad in (('Pausa','x','Textos','8'),('Otra',' ','Textos','8'),('Otra','a\nb','Textos','8'),
+                    ('Otra','x'*501,'Textos','8'),('','x','Textos','8'),('Otra','x','Nada','8')):
+                self.assertRaises(ValueError,l.phrase,*bad)
+            self.assertRaises(ValueError,l.forget,'Resumir')
+            l.restore('IA','1')
+            self.assertEqual(l.data['acciones']['Resumir'],l.base['acciones']['Resumir'])
+            l.forget('Saludo')
+            self.assertEqual(l.actions('Textos')['7'],c.FREE)
+            self.assertNotIn('Saludo',l.options())
+            # Una capa puede pasar de una página a otra.
+            l.place(c.MORE,'8','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['8']),(c.FREE,'Git'))
+            l.place(c.MENU,'1','Textos')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
+            l.restore(c.MORE)
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos'}))
 
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])

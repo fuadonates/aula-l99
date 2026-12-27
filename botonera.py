@@ -9,7 +9,7 @@ from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, marca, nux, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
-from capas import FREE, MENU, Hud, Layers
+from capas import FREE, MENU, MORE, PAGES, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
@@ -138,6 +138,7 @@ class App:
     hud=None
     pedal_state=None
     pedal_name=None
+    closed=None
     viewer_exe=sys.executable
     notice=None
     flash=None
@@ -264,16 +265,23 @@ class App:
             key,when=json.loads(arg)
             if key in self.actions:
                 self.press(key,True,when/1000,.3)
-        elif cmd in ('capa','atajo','menu','estilo','rutina','restaurar'):
+        elif cmd in ('capa','atajo','menu','estilo','rutina','restaurar','frase','olvidar'):
             try:
                 if cmd=='capa':
                     name,key,action=json.loads(arg)
                     layers.assign(name,key,action)
                     text=f'Capa {name} · Num {key}   /   {action} · Guardado'
                 elif cmd=='menu':
-                    key,name=json.loads(arg)
-                    layers.place(key,name)
-                    text=f'Menú · Num {key}   /   {name} · Guardado'
+                    page,key,name=json.loads(arg)
+                    layers.place(page,key,name)
+                    text=f'{page} · Num {key}   /   {name} · Guardado'
+                elif cmd=='frase':
+                    name,phrase,layer,key=json.loads(arg)
+                    layers.phrase(name,phrase,layer,key)
+                    text=f'Capa {layer} · Num {key}   /   {name.strip()} · Texto guardado'
+                elif cmd=='olvidar':
+                    layers.forget(arg)
+                    text=f'{arg} · Eliminado'
                 elif cmd=='estilo':
                     name,key,icon,color=json.loads(arg)
                     layers.style(name,key,icon,color)
@@ -285,7 +293,7 @@ class App:
                 elif cmd=='restaurar':
                     name,key=json.loads(arg)
                     layers.restore(name,key)
-                    text=(name if name==MENU else f'Capa {name}')+(f' · Num {key}' if key else '')+' · Original restaurado'
+                    text=('Menú' if name in PAGES else f'Capa {name}')+(f' · Num {key}' if key else '')+' · Original restaurado'
                 else:
                     name,keys=json.loads(arg)
                     layers.add(name,keys)
@@ -325,8 +333,9 @@ class App:
             mode=self.mode.get(),teams=list(cfg['equipos']),modes=['Auto',*cfg['perfiles']],
             info=self.info.cget('text'),seq=self.sequence,key=self.last,sim=self.simulated,
             layer=self.layer,layers={n:c['teclas'] for n,c in layers.data['capas'].items()},
-            menu=layers.data['menu'],style=layers.data['estilo'],steps=layers.steps(),
+            menu=layers.data['menu'],menu2=layers.data['menu2'],style=layers.data['estilo'],steps=layers.steps(),
             routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
+            texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='texto'},mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
             options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
         if data!=self.previous and not self.outbox.full():
             self.outbox.put_nowait(data)
@@ -426,8 +435,11 @@ class App:
             self.pedal_name=None
             pedal.send('leer')
         self.redraw(self.profile)
-        self.info.config(text='Capa cerrada' if not name else 'Elige una capa con un número. El 0 sale.' if name==MENU
+        self.info.config(text='Capa cerrada' if not name else 'Elige una capa con un número. El 0 sale y dos veces muestra más capas.' if name==MENU
+                         else 'Elige una capa con un número. El 0 vuelve al menú.' if name==MORE
                          else f'Capa {name} · Elige una tecla. El 0 vuelve al menú.')
+        if name and name not in PAGES and not any(v!=FREE for k,v in self.actions.items() if k!='0'):
+            self.notice=(f'Capa {name} vacía','Agrega teclas desde Editar capas',time.monotonic()+4)
         self.update_hud()
 
     def flush(self):
@@ -437,22 +449,31 @@ class App:
             self.pending=None
             self.act('0',simulate)
 
+    def open_menu(self,simulate,page=MENU):
+        self.mark('0',simulate)
+        self.layer_sim=simulate
+        self.layer_app=None if simulate else foreground()
+        self.set_layer(page)
+
     def press(self,key,simulate=False,when=None,slack=.05):
         # El doble toque se mide con la hora del toque. La app puede procesarlo tarde.
         now=time.monotonic()
         when=now if when is None else when
+        closed,self.closed=self.closed,None
         if self.held:
             self.act(key,simulate)
         elif self.layer:
+            if key=='0' and self.layer==MENU:
+                self.closed=(when,simulate)
             self.press_layer(key,simulate)
+        elif key=='0' and closed and closed[1]==simulate and when-closed[0]<=layers.data['doble_ms']/1000:
+            # El menú se cierra con un 0. Otro seguido abre la segunda página.
+            self.open_menu(simulate,MORE)
         elif key=='0' and layers.available(None if simulate else foreground()):
             limit=layers.data['doble_ms']/1000
             if self.pending and self.pending[1]==simulate and when-self.pending[0]<=limit:
                 self.pending=None
-                self.mark(key,simulate)
-                self.layer_sim=simulate
-                self.layer_app=None if simulate else foreground()
-                self.set_layer(MENU)
+                self.open_menu(simulate)
             else:
                 self.flush()
                 self.pending=(when,simulate,now+limit+slack)
@@ -464,8 +485,8 @@ class App:
         if not self.layer_sim:
             # Un atajo de REAPER en otra app podría escribir letras o recargar una página.
             self.layer_app=foreground()
-            if self.layer==MENU:
-                self.actions=layers.actions(MENU,self.layer_app)
+            if self.layer in PAGES:
+                self.actions=layers.actions(self.layer,self.layer_app)
             elif self.layer not in layers.available(self.layer_app):
                 self.set_layer(None)
                 self.info.config(text='Cambió la app al frente. Capa cerrada sin enviar.')
@@ -475,7 +496,7 @@ class App:
             self.set_layer(None if self.layer==MENU else MENU)
             return
         action=self.actions.get(key,FREE)
-        if self.layer==MENU:
+        if self.layer in PAGES:
             self.mark(key,simulate)
             if action!=FREE:
                 self.set_layer(action)
@@ -505,7 +526,7 @@ class App:
             # La ventana mini suele estar oculta: el motivo se ve en el aviso.
             self.hud.show(*self.notice[:2],icon='triangle-alert',color=simbolos.AMBER,left=(self.notice[2]-now)/4)
         elif self.layer:
-            title=simbolos.MENU_TITLE if self.layer==MENU else f'Capa {self.layer}'
+            title={MENU:simbolos.MENU_TITLE,MORE:MORE}.get(self.layer) or f'Capa {self.layer}'
             if self.layer=='NUX' and self.pedal_state:
                 slot,name=self.pedal_name or (None,'')
                 title=('' if name and slot==self.pedal_state[0] else 'NUX · ')+nux.describe(
