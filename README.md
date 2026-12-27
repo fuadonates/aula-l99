@@ -31,7 +31,7 @@ Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Ac
 
 Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre primero la capa de la aplicación al frente. Otro 0 pasa a la capa siguiente y después cierra.
 
-| Num | VS Code | REAPER | Navegador (Chrome y Edge) | Windows |
+| Num | VS Code | REAPER | Navegador (Chrome, Edge y Brave) | Windows |
 | --- | --- | --- | --- | --- |
 | 7 | Paleta | Grabar | Pestaña anterior | Recorte |
 | 8 | Ir a archivo | Reproducir o detener | Nueva pestaña | Explorador de archivos |

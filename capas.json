@@ -31,7 +31,7 @@
       }
     },
     "Navegador": {
-      "app": "chrome.exe, msedge.exe",
+      "app": "chrome.exe, msedge.exe, brave.exe",
       "teclas": {
         "7": "Pestaña ←",
         "8": "Nueva pestaña",

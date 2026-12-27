@@ -166,7 +166,8 @@ class Test(unittest.TestCase):
         a.press('0')
         self.assertIsNone(a.layer)
         self.assertEqual(self.layered('notepad.exe').layer,'Windows')
-        self.assertEqual(self.layered('msedge.exe').layer,'Navegador')
+        for browser in ('chrome.exe','msedge.exe','brave.exe'):
+            self.assertEqual(self.layered(browser).layer,'Navegador')
 
     def test_layer_action(self):
         a=self.layered()
