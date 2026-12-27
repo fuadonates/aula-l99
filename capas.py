@@ -1,24 +1,18 @@
 """Capas del Mini Numpad: datos, validación y aviso flotante."""
 import json, os
 import tkinter as tk
-import nux
+import acciones, nux
+from acciones import valid_keys
 
-MODIFIERS={16,17,18,91,92,160,161,162,163,164,165}
-FREE='Libre'
+FREE,MENU,APP='Libre','Menú','App'
 BG,CELL,MINT,INK,MUTED='#10161e','#202c3a','#72e4c3','#eef3fa','#afbed0'
-
-def valid_keys(keys):
-    # Un número del numpad volvería a disparar los atajos de la botonera.
-    return (isinstance(keys,list) and 1<=len(keys)<=4 and len(set(keys))==len(keys)
-            and all(type(v) is int and 1<=v<=254 and not 96<=v<=105 for v in keys)
-            and keys[-1] not in MODIFIERS and all(v in MODIFIERS for v in keys[:-1]))
 
 class Layers:
     def __init__(self,path,cfg):
         self.path=path
         self.cfg=cfg
         self.error=None
-        self.data=dict(doble_ms=350,cierre_s=6,capas={},atajos={},nux={},repetir=[])
+        self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},atajos={},nux={},acciones={},carpeta='',repetir=[])
         try:
             data=self.data|json.loads(path.read_text(encoding='utf-8-sig'))
             self.check(data)
@@ -36,10 +30,21 @@ class Layers:
             if name in self.reserved() or name in data['atajos']:
                 raise ValueError(f'acción {name}')
             nux.check(action)
+        for name,action in data['acciones'].items():
+            if name in self.reserved() or name in data['atajos'] or name in data['nux']:
+                raise ValueError(f'acción {name}')
+            acciones.check(action)
+        if not isinstance(data['carpeta'],str):
+            raise ValueError('carpeta')
+        for key,name in data['menu'].items():
+            if key not in list('123456789') or name!=APP and (name not in data['capas'] or data['capas'][name]['app']):
+                raise ValueError(f'menú, tecla {key}')
         options=self.options(data)
         for name,layer in data['capas'].items():
             if not isinstance(layer['app'],str):
                 raise ValueError(f'app de {name}')
+            if name in (MENU,APP):
+                raise ValueError(f'nombre de capa {name}')
             if not 2<=layer.get('cierre_s',data['cierre_s'])<=60:
                 raise ValueError(f'cierre_s de {name}')
             for key,action in layer['teclas'].items():
@@ -52,7 +57,7 @@ class Layers:
     def options(self,data=None):
         # Las acciones sostenidas quedan fuera: soltarlas depende de su tecla original.
         data=data or self.data
-        return [FREE,*sorted({*self.cfg['atajos'],*self.cfg['programas'],*data['atajos'],*data['nux']},key=str.casefold)]
+        return [FREE,*sorted({*self.cfg['atajos'],*self.cfg['programas'],*data['atajos'],*data['nux'],*data['acciones']},key=str.casefold)]
 
     def available(self,app=None):
         """Capas para la app al frente. Sin app devuelve todas (simulación)."""
@@ -65,11 +70,18 @@ class Layers:
     def apps(self,name):
         return [a.strip() for a in self.data['capas'][name]['app'].lower().split(',') if a.strip()]
 
-    def actions(self,name,app=None):
+    def menu(self,app=None):
+        """Capa que abre cada número. App es la capa de la aplicación al frente."""
         names=self.available(app)
-        following=names[names.index(name)+1:] if name in names else []
-        keys=self.data['capas'][name]['teclas']
-        return {k:keys.get(k,FREE) for k in '789456123'}|{'0':'Capa '+following[0] if following else 'Salir'}
+        own=[n for n in names if self.data['capas'][n]['app']]
+        keys={k:(own[0] if own else FREE) if v==APP else v for k,v in self.data['menu'].items()}
+        # Una capa nueva sin lugar asignado usa la primera tecla libre.
+        rest=[n for n in names if n not in own and n not in keys.values()]
+        return keys|dict(zip([k for k in '789456123' if k not in keys],rest))
+
+    def actions(self,name,app=None):
+        keys=self.menu(app) if name==MENU else self.data['capas'][name]['teclas']
+        return {k:keys.get(k,FREE) for k in '789456123'}|{'0':'Salir' if name==MENU else MENU}
 
     def save(self,data):
         self.check(data)
@@ -93,7 +105,7 @@ class Layers:
         name=name.strip()
         if not 1<=len(name)<=20:
             raise ValueError('El nombre debe tener entre 1 y 20 caracteres')
-        if name in self.reserved() or name in self.data['atajos'] or name in self.data['nux']:
+        if name in self.reserved() or name in self.data['atajos'] or name in self.data['nux'] or name in self.data['acciones']:
             raise ValueError(f'Ya existe {name}')
         if not valid_keys(keys):
             raise ValueError('Combinación no válida')

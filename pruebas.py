@@ -2,6 +2,7 @@ import asyncio, os, queue, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest.mock import patch, Mock, call
 from PIL import Image
+import acciones
 import server as s
 import botonera as b
 import datos
@@ -102,7 +103,7 @@ class Test(unittest.TestCase):
         hid.assert_not_called()
         serial.assert_not_called()
 
-    def layered(self,app='reaper.exe'):
+    def layered(self,app='reaper.exe',number=None):
         a=self.app()
         fg=patch.object(b,'foreground',return_value=app)
         send=patch.object(b,'keyevent')
@@ -111,6 +112,8 @@ class Test(unittest.TestCase):
         self.addCleanup(fg.stop)
         a.press('0')
         a.press('0')
+        if number:
+            a.press(number)
         return a
 
     def test_zero_keeps_profile(self):
@@ -134,7 +137,7 @@ class Test(unittest.TestCase):
                 now.return_value=12
                 b.events.put(('key',('0',0),10.3))
                 a.tick()
-                self.assertEqual(a.layer,'Windows')
+                self.assertEqual(a.layer,c.MENU)
                 a.set_layer(None)
                 a.press('0',False,12)
                 a.press('0',False,12.6)
@@ -149,7 +152,7 @@ class Test(unittest.TestCase):
             a.handle_view('tap','["0",5000]')
             now.return_value=10.6
             a.handle_view('tap','["0",5200.5]')
-        self.assertEqual(a.layer,'VS Code')
+        self.assertEqual(a.layer,c.MENU)
 
     @patch.object(b,'keyevent')
     def test_zero_then_key(self,send):
@@ -162,26 +165,36 @@ class Test(unittest.TestCase):
 
     def test_layer_by_app(self):
         a=self.layered()
+        self.assertEqual(a.layer,c.MENU)
+        self.assertEqual([a.actions[k] for k in '7894561230'],
+                         ['REAPER','Windows','Ventanas','IA','Multimedia','Reuniones','Git','NUX','Libre','Salir'])
+        a.press('3')
+        self.assertEqual(a.layer,c.MENU)
+        a.press('7')
         self.assertEqual(a.layer,'REAPER')
         a.press('0')
-        self.assertEqual(a.layer,'Windows')
-        a.press('0')
-        self.assertEqual(a.layer,'NUX')
+        self.assertEqual(a.layer,c.MENU)
         a.press('0')
         self.assertIsNone(a.layer)
-        self.assertEqual(self.layered('notepad.exe').layer,'Windows')
+        a=self.layered('notepad.exe')
+        self.assertEqual(a.actions['7'],c.FREE)
+        a.press('7')
+        self.assertEqual(a.layer,c.MENU)
+        a.press('8')
+        self.assertEqual(a.layer,'Windows')
+        self.send.assert_not_called()
         for browser in ('chrome.exe','msedge.exe','brave.exe'):
-            self.assertEqual(self.layered(browser).layer,'Navegador')
+            self.assertEqual(self.layered(browser,'7').layer,'Navegador')
 
     def test_layer_action(self):
-        a=self.layered()
+        a=self.layered(number='7')
         a.press('7')
         self.assertEqual(self.send.call_args_list,[call(17),call(82),call(82,True),call(17,True)])
         self.assertIsNone(a.layer)
         self.assertEqual(a.actions['7'],'Claude voz')
 
     def test_layer_repeat_and_timeout(self):
-        a=self.layered('')
+        a=self.layered('',number='8')
         a.press('3')
         a.press('3')
         self.assertEqual(self.send.call_args_list,[call(175),call(175,True)]*2)
@@ -191,7 +204,7 @@ class Test(unittest.TestCase):
         self.assertIsNone(a.layer)
 
     def test_layer_other_app(self):
-        a=self.layered()
+        a=self.layered(number='7')
         self.fg.return_value='chrome.exe'
         a.press('7')
         self.send.assert_not_called()
@@ -202,6 +215,7 @@ class Test(unittest.TestCase):
             a=self.app()
             a.press('0',True)
             a.press('0',True)
+            a.press('7',True)
             self.assertEqual(a.layer,'VS Code')
             a.press('1',True)
             send.assert_not_called()
@@ -284,15 +298,15 @@ class Test(unittest.TestCase):
         with patch.object(b,'foreground',return_value='notepad.exe'):
             a=self.app()
             for simulate in (True,False):
-                for _ in range(6 if simulate else 3):
-                    if a.layer!='NUX':
-                        a.press('0',simulate)
+                for key in '002':
+                    a.press(key,simulate)
                 self.assertEqual(a.layer,'NUX')
                 a.press('8',simulate)
                 a.press('6',simulate)
                 self.assertEqual(a.layer,'NUX')
                 if simulate:
                     pedal.send.assert_not_called()
+                    a.press('0',True)
                     a.press('0',True)
                     self.assertIsNone(a.layer)
             self.assertEqual(pedal.send.call_args_list,[call('leer'),call('escena',2),call('mover',1)])
@@ -307,11 +321,11 @@ class Test(unittest.TestCase):
     def test_state(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'estado.json'
-            for text in ('','{','[]','{"activo":"sí"}'):
+            for text in ('','{','[]','{"aceptado":"sí"}'):
                 path.write_text(text,encoding='utf8')
-                self.assertFalse(bandeja.State(path)['activo'])
-            bandeja.State(path).set(activo=True)
-            self.assertTrue(bandeja.State(path)['activo'])
+                self.assertFalse(bandeja.State(path)['aceptado'])
+            bandeja.State(path).set(aceptado=True)
+            self.assertTrue(bandeja.State(path)['aceptado'])
 
     @patch.object(b.threading,'Thread')
     @patch.object(b,'foreground',return_value='')
@@ -329,7 +343,6 @@ class Test(unittest.TestCase):
                 a.tray.clicks.put('alternar')
                 a.tick()
                 self.assertEqual(b.stop.is_set(),not active)
-                self.assertEqual(b.state['activo'],active)
                 a.tray.show.assert_called_with(active)
             ask.assert_called_once()
             a.hide()
@@ -338,20 +351,23 @@ class Test(unittest.TestCase):
             a.tray.clicks.put('salir')
             a.tick()
             self.assertTrue(b.stop.is_set())
-            self.assertTrue(b.state['activo'])
+            self.assertTrue(b.state['aceptado'])
             a.r.destroy.assert_called_once()
 
     def test_start(self):
-        for argv,accepted,first in [([],True,True),(['--bandeja'],True,False),(['--bandeja'],False,False)]:
+        for argv,accepted,first,viewer in [([],False,True,True),([],True,False,False),(['--gemelo'],True,False,True),
+                (['--bandeja'],True,False,False),(['--bandeja'],False,False,False),(['--mini'],True,False,False)]:
             with self.subTest(argv=argv,accepted=accepted), tempfile.TemporaryDirectory() as folder:
                 state=bandeja.State(Path(folder)/'e.json')
-                state.set(aceptado=accepted,activo=True,inicio=not first)
+                state.set(aceptado=accepted,inicio=not first)
                 with patch.object(b,'state',state),patch.object(sys,'argv',['botonera.py',*argv]), \
                         patch.object(b,'first_instance',return_value=True),patch.object(b,'set_autostart') as auto, \
-                        patch.object(b,'autostart'),patch.object(b,'Tray'),patch.object(b.tk,'Tk'),patch.object(b,'App') as App:
+                        patch.object(b.win32api,'GetKeyState',return_value=1),patch.object(b,'autostart'), \
+                        patch.object(b,'Tray'),patch.object(b.tk,'Tk') as Tk,patch.object(b,'App') as App:
                     b.main()
                 self.assertEqual(auto.called,first)
-                self.assertEqual(App().open_viewer.called,not argv)
+                self.assertEqual(App().open_viewer.called,viewer)
+                self.assertEqual(Tk().withdraw.called,not viewer and argv!=['--mini'])
                 self.assertEqual(App().switch.called,accepted)
         with patch.object(sys,'argv',['botonera.py']),patch.object(b,'first_instance',return_value=False),patch.object(b.tk,'Tk') as Tk:
             b.main()
@@ -381,6 +397,56 @@ class Test(unittest.TestCase):
             t.on_tray(5,0,0,0x205)
             self.assertEqual([t.clicks.get() for _ in range(t.clicks.qsize())],expected)
 
+    def test_layer_actions(self):
+        with (patch.object(b.acciones,'open_link') as link,patch.object(b.acciones,'open_terminal') as terminal,
+              patch.object(b.acciones,'type_text') as text,patch.object(b.time,'sleep')):
+            a=self.app()
+            for key in '00490':
+                a.press(key,True)
+            link.assert_not_called()
+            a=self.layered('claude.exe','4')
+            a.press('5')
+            self.assertEqual(self.send.call_args_list,[call(17),call(86),call(86,True),call(17,True),call(13),call(13,True)])
+            a.press('1')
+            self.assertTrue(text.call_args[0][0].startswith('Resume'))
+            self.assertEqual(a.layer,'IA')
+            a.press('9')
+            link.assert_called_once_with('https://claude.ai/new')
+            self.assertIsNone(a.layer)
+            terminal.side_effect=ValueError('No existe la carpeta')
+            self.layered('',number='1').press('7')
+            terminal.assert_called_once_with(b.layers.data['carpeta'],'git status')
+
+    def test_meeting(self):
+        with patch.object(b,'front_title') as title:
+            for app,name,key,keys in [('zoom.exe','Zoom Meeting','7',[18,65]),('ms-teams.exe','Reunión','8',[17,16,79]),
+                                      ('chrome.exe','Meet - abc','7',[17,68]),('chrome.exe','Correo','7',[]),
+                                      ('chrome.exe','Meet - abc','9',[]),('notepad.exe','Zoom','7',[])]:
+                title.return_value=name
+                a=self.layered(app,'6')
+                a.press(key)
+                self.assertEqual(self.send.call_args_list,[call(v) for v in keys]+[call(v,True) for v in reversed(keys)],(app,key))
+                self.assertEqual(a.layer,'Reuniones')
+                self.assertEqual(bool(a.notice),not keys)
+
+    def test_action_details(self):
+        api=Mock()
+        api.SendInput.side_effect=lambda n,inputs,size:n
+        acciones.type_text('añ',api)
+        n,inputs,_=api.SendInput.call_args[0]
+        self.assertEqual([(i.data.key.vk,i.data.key.scan,i.data.key.flags) for i in inputs],
+                         [(0,97,4),(0,97,6),(0,241,4),(0,241,6)])
+        api.SendInput.side_effect=lambda *_:0
+        self.assertRaises(RuntimeError,acciones.type_text,'a',api)
+        with tempfile.TemporaryDirectory() as folder,patch.object(acciones.subprocess,'Popen') as run:
+            acciones.open_terminal(folder,'git status')
+            self.assertEqual(run.call_args[0][0][-2:],['-Command','git status'])
+            self.assertEqual(run.call_args[1]['cwd'],folder)
+            self.assertRaises(ValueError,acciones.open_terminal,folder+'/nada','git status')
+        for bad in (['enlace','http://x.com'],['enlace','file:///c:/x'],['texto','a\nb'],['texto',''],
+                    ['pasos',[[17]]],['reunion',{'Skype':[65]}],['otro','x']):
+            self.assertRaises(ValueError,acciones.check,bad)
+
     def test_layer_editor(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'capas.json'
@@ -396,6 +462,7 @@ class Test(unittest.TestCase):
             for args in [('Windows','0','Zoom'),('Windows','7','Claude voz'),('Nada','7','Zoom')]:
                 self.assertRaises(ValueError,l.assign,*args)
             self.assertRaises(ValueError,l.add,'Pausa',[65])
+            self.assertRaises(ValueError,l.add,'Pull requests',[65])
             self.assertEqual(path.read_text(encoding='utf8'),before)
             path.write_text('{',encoding='utf8')
             broken=c.Layers(path,b.cfg)

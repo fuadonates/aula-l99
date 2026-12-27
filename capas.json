@@ -1,6 +1,17 @@
 {
   "doble_ms": 350,
   "cierre_s": 6,
+  "menu": {
+    "7": "App",
+    "8": "Windows",
+    "9": "Ventanas",
+    "4": "IA",
+    "5": "Multimedia",
+    "6": "Reuniones",
+    "1": "Git",
+    "2": "NUX"
+  },
+  "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
     "VS Code": {
       "app": "code.exe",
@@ -72,6 +83,80 @@
         "2": "Libre",
         "3": "Banco →"
       }
+    },
+    "IA": {
+      "app": "",
+      "cierre_s": 20,
+      "teclas": {
+        "7": "Claude rápido",
+        "8": "ChatGPT",
+        "9": "Claude web",
+        "4": "Dictar",
+        "5": "Pegar y enviar",
+        "6": "Enviar",
+        "1": "Resumir",
+        "2": "Corregir",
+        "3": "Explicar"
+      }
+    },
+    "Ventanas": {
+      "app": "",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Escritorio ←",
+        "8": "Maximizar",
+        "9": "Escritorio →",
+        "4": "Ventana ←",
+        "5": "Ventana previa",
+        "6": "Ventana →",
+        "1": "Monitor ←",
+        "2": "Achicar",
+        "3": "Monitor →"
+      }
+    },
+    "Multimedia": {
+      "app": "",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Retroceder",
+        "8": "Volumen +",
+        "9": "Adelantar",
+        "4": "Anterior",
+        "5": "Pausa",
+        "6": "Siguiente",
+        "1": "Silenciar",
+        "2": "Volumen −",
+        "3": "Libre"
+      }
+    },
+    "Reuniones": {
+      "app": "",
+      "cierre_s": 20,
+      "teclas": {
+        "7": "Micrófono",
+        "8": "Cámara",
+        "9": "Compartir",
+        "4": "Levantar mano",
+        "5": "Chat reunión",
+        "6": "Libre",
+        "1": "Volumen −",
+        "2": "Silenciar",
+        "3": "Volumen +"
+      }
+    },
+    "Git": {
+      "app": "",
+      "teclas": {
+        "7": "Estado",
+        "8": "Actualizar",
+        "9": "Historial",
+        "4": "Diferencias",
+        "5": "PowerShell",
+        "6": "Ramas",
+        "1": "VS Code",
+        "2": "GitHub",
+        "3": "Pull requests"
+      }
     }
   },
   "atajos": {
@@ -109,7 +194,18 @@
     "Avanzar": [18, 39],
     "Reabrir pestaña": [17, 16, 84],
     "Buscar": [17, 70],
-    "Barra dirección": [17, 76]
+    "Barra dirección": [17, 76],
+    "Maximizar": [91, 38],
+    "Achicar": [91, 40],
+    "Ventana ←": [91, 37],
+    "Ventana →": [91, 39],
+    "Monitor ←": [91, 16, 37],
+    "Monitor →": [91, 16, 39],
+    "Ventana previa": [18, 9],
+    "Retroceder": [37],
+    "Adelantar": [39],
+    "Dictar": [91, 72],
+    "Enviar": [13]
   },
   "nux": {
     "Escena 1": ["escena", 1],
@@ -120,6 +216,26 @@
     "Banco ←": ["mover", -3],
     "Banco →": ["mover", 3],
     "Afinador": ["afinador", 0]
+  },
+  "acciones": {
+    "Claude web": ["enlace", "https://claude.ai/new"],
+    "Pegar y enviar": ["pasos", [[17, 86], [13]]],
+    "Resumir": ["texto", "Resume lo siguiente en pocos puntos, en español: "],
+    "Corregir": ["texto", "Corrige la ortografía y la redacción sin cambiar el sentido: "],
+    "Explicar": ["texto", "Explica lo siguiente de forma simple y con un ejemplo: "],
+    "Micrófono": ["reunion", {"Meet": [17, 68], "Teams": [17, 16, 77], "Zoom": [18, 65]}],
+    "Cámara": ["reunion", {"Meet": [17, 69], "Teams": [17, 16, 79], "Zoom": [18, 86]}],
+    "Compartir": ["reunion", {"Teams": [17, 16, 69], "Zoom": [18, 83]}],
+    "Levantar mano": ["reunion", {"Meet": [17, 18, 72], "Teams": [17, 16, 75], "Zoom": [18, 89]}],
+    "Chat reunión": ["reunion", {"Meet": [17, 18, 67], "Zoom": [18, 72]}],
+    "Estado": ["terminal", "git status"],
+    "Actualizar": ["terminal", "git pull --ff-only"],
+    "Historial": ["terminal", "git log --oneline -20"],
+    "Diferencias": ["terminal", "git diff"],
+    "Ramas": ["terminal", "git branch -vv"],
+    "PowerShell": ["terminal", ""],
+    "GitHub": ["enlace", "https://github.com/fuadonates/aula-l99"],
+    "Pull requests": ["enlace", "https://github.com/fuadonates/aula-l99/pulls"]
   },
   "repetir": [
     "Volver",
@@ -139,6 +255,27 @@
     "Preset →",
     "Banco ←",
     "Banco →",
-    "Afinador"
+    "Afinador",
+    "Maximizar",
+    "Achicar",
+    "Ventana ←",
+    "Ventana →",
+    "Monitor ←",
+    "Monitor →",
+    "Retroceder",
+    "Adelantar",
+    "Pausa",
+    "Siguiente",
+    "Anterior",
+    "Enviar",
+    "Pegar y enviar",
+    "Resumir",
+    "Corregir",
+    "Explicar",
+    "Micrófono",
+    "Cámara",
+    "Compartir",
+    "Levantar mano",
+    "Chat reunión"
   ]
 }

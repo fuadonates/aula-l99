@@ -1,4 +1,4 @@
-"""Ícono junto al reloj, inicio con Windows y estado recordado del Mini Numpad."""
+"""Ícono junto al reloj, inicio con Windows y confirmación guardada del Mini Numpad."""
 import json, os, queue, subprocess, sys, threading
 from pathlib import Path
 
@@ -10,10 +10,10 @@ WM_TRAY,WM_SHOW,WM_NOTE,WM_OPEN=0x8001,0x8002,0x8003,0x8004
 MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir'}
 
 class State:
-    """estado.json queda fuera de Git. Si falta o está dañado, el modo real arranca apagado."""
+    """estado.json queda fuera de Git. Si falta o está dañado, se vuelve a pedir la confirmación."""
     def __init__(self,path):
         self.path=path
-        self.data=dict(aceptado=False,activo=False,inicio=False)
+        self.data=dict(aceptado=False,inicio=False)
         try:
             data=json.loads(path.read_text(encoding='utf8'))
             self.data.update({k:data[k] is True for k in self.data if k in data})

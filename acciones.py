@@ -1,0 +1,65 @@
+"""Acciones de capa que no son un solo atajo: enlaces, terminal, texto, pasos y reuniones."""
+import ctypes as ct
+import shutil, subprocess, webbrowser
+from ctypes import wintypes as w
+from pathlib import Path
+
+MODIFIERS={16,17,18,91,92,160,161,162,163,164,165}
+BROWSERS=('chrome.exe','msedge.exe','brave.exe')
+MEETINGS={'zoom.exe':'Zoom','ms-teams.exe':'Teams','teams.exe':'Teams'}
+
+def valid_keys(keys):
+    # Un número del numpad volvería a disparar los atajos de la botonera.
+    return (isinstance(keys,list) and 1<=len(keys)<=4 and len(set(keys))==len(keys)
+            and all(type(v) is int and 1<=v<=254 and not 96<=v<=105 for v in keys)
+            and keys[-1] not in MODIFIERS and all(v in MODIFIERS for v in keys[:-1]))
+
+def check(action):
+    kind,value=action
+    text=isinstance(value,str) and len(value)<=500 and value.isprintable()
+    if not (kind=='enlace' and text and value.startswith('https://') or
+            kind=='terminal' and text or
+            kind=='texto' and text and value or
+            kind=='pasos' and isinstance(value,list) and 1<=len(value)<=5 and all(map(valid_keys,value)) or
+            kind=='reunion' and isinstance(value,dict) and value and
+            set(value)<={'Zoom','Teams','Meet'} and all(map(valid_keys,value.values()))):
+        raise ValueError(f'{kind} {value}')
+
+def meeting(app,title):
+    # En otra pestaña del navegador, Ctrl + D guardaría un favorito.
+    if app in BROWSERS and title.startswith('Meet'):
+        return 'Meet'
+    return MEETINGS.get(app)
+
+def open_terminal(folder,command):
+    if not Path(folder).is_dir():
+        raise ValueError('No existe la "carpeta" indicada en capas.json')
+    args=[shutil.which('pwsh') or 'powershell.exe','-NoLogo','-NoExit']
+    subprocess.Popen(args+(['-Command',command] if command else []),cwd=folder,creationflags=0x10)
+
+def open_link(url):
+    webbrowser.open(url)
+
+class Key(ct.Structure):
+    _fields_=[('vk',w.WORD),('scan',w.WORD),('flags',w.DWORD),('time',w.DWORD),('extra',ct.c_size_t)]
+
+class Mouse(ct.Structure):
+    _fields_=[('dx',w.LONG),('dy',w.LONG),('data',w.DWORD),('flags',w.DWORD),('time',w.DWORD),('extra',ct.c_size_t)]
+
+class Union(ct.Union):
+    # Mouse es el miembro más grande y fija el tamaño que espera SendInput.
+    _fields_=[('key',Key),('mouse',Mouse)]
+
+class Input(ct.Structure):
+    _fields_=[('kind',w.DWORD),('data',Union)]
+
+def type_text(text,api):
+    """Escribe como teclado Unicode. No toca el portapapeles."""
+    raw=text.encode('utf-16-le')
+    units=[int.from_bytes(raw[i:i+2],'little') for i in range(0,len(raw),2)]
+    inputs=(Input*(2*len(units)))()
+    for i,unit in enumerate(units):
+        for up in (0,1):
+            inputs[2*i+up]=Input(1,Union(key=Key(0,unit,4|2*up,0,0)))
+    if api.SendInput(len(inputs),inputs,ct.sizeof(Input))!=len(inputs):
+        raise RuntimeError('Windows no aceptó el texto en esta app')
