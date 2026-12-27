@@ -114,7 +114,7 @@ el('probe').onclick=()=>{
  el('event').textContent=on?'Toca un número del Mini Numpad':'Prueba finalizada'
 }
 let editable='',combo=[],chosen='7',art=null
-const MENU='Menú',MORE='Más capas',PAGES={[MENU]:'menu',[MORE]:'menu2'},FREE='Libre',MINT='#72e4c3'
+const MENU='Menú',MORE='Más capas',PAGES={[MENU]:'menu',[MORE]:'menu2'},FREE='Libre',APPS={'App':'App al frente','App 2':'Segunda de la app'},MINT='#72e4c3'
 const COLORS=['#72e4c3','#6cb6ff','#8fd3e8','#c9a4ff','#ff8fb8','#ff9c9c','#ff9d7a','#ffa264','#ffd166','#8be28b','#eef3fa']
 window.symbols=async a=>{
  art=a
@@ -185,7 +185,7 @@ function editor(){
   const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span')
   b.className='cell'+(name===FREE?' free':'');b.dataset.key=k
   b.setAttribute('aria-pressed',chosen===k);b.setAttribute('aria-label',`Tecla ${k}, ${name}`)
-  n.textContent=k;t.textContent=name==='App'?'App al frente':name;t.title=name
+  n.textContent=k;t.textContent=APPS[name]||name;t.title=name
   b.append(n,glyph(name,look,isLayer),t);b.onclick=()=>pick(k)
   return paint(b,tint)
  }))
@@ -195,8 +195,8 @@ function editor(){
  el('what').textContent=whole?'Capa '+layer:'Tecla '+chosen
  el('actionField').hidden=whole;el('actionLabel').textContent=menu?'Lo que abre':'Acción'
  const placed=[...Object.values(s.menu),...Object.values(s.menu2)]
- const list=menu?[...(action===FREE?[FREE]:[]),'App',...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&n!=='App'&&n!==FREE)]:s.options
- el('action').replaceChildren(...list.map(v=>new Option(v==='App'&&menu?'La de la app al frente':v,v)))
+ const list=menu?[...(action===FREE?[FREE]:[]),...Object.keys(APPS),...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&!(n in APPS)&&n!==FREE)]:s.options
+ el('action').replaceChildren(...list.map(v=>new Option(menu&&APPS[v]||v,v)))
  el('action').value=action
  el('closeField').hidden=!whole||menu
  if(whole&&!menu){

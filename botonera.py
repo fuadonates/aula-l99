@@ -50,6 +50,16 @@ def front_title():
     except win32gui.error:
         return ''
 
+def front_place():
+    """Programa al frente, con el sitio o la ventana que tiene capa propia: chrome.exe#youtube."""
+    app=foreground()
+    if app in acciones.BROWSERS and acciones.site(app,front_title(),('YouTube',)):
+        return app+'#youtube'
+    # El escritorio y la barra de tareas también son explorer.exe.
+    if app=='explorer.exe' and win32gui.GetClassName(win32gui.GetForegroundWindow())=='CabinetWClass':
+        return app+'#carpeta'
+    return app
+
 def front_window():
     return win32gui.GetForegroundWindow()
 
@@ -544,7 +554,7 @@ class App:
         name,until=self.returning
         if self.layer not in PAGES:
             self.returning=None
-        elif name in layers.available(foreground()):
+        elif name in layers.available(front_place()):
             self.returning=None
             self.set_layer(name)
         elif time.monotonic()>=until:
@@ -565,7 +575,7 @@ class App:
         if self.layer_sim or not layers.pinned(name) or not layers.data['capas'][name]['app']:
             self.kept=None
             return
-        app=foreground()
+        app=front_place()
         if self.layer and app and name not in layers.available(app):
             self.leave()
         elif not self.layer and not self.held and not self.pending and name in layers.available(app):
@@ -584,7 +594,7 @@ class App:
         self.mark('0',simulate)
         self.kept=None
         self.layer_sim=simulate
-        self.layer_app=None if simulate else foreground()
+        self.layer_app=None if simulate else front_place()
         self.set_layer(page)
 
     def press(self,key,simulate=False,when=None,slack=.05):
@@ -602,7 +612,7 @@ class App:
         elif key=='0' and closed and closed[1]==simulate and when-closed[0]<=layers.data['doble_ms']/1000:
             # El menú se cierra con un 0. Otro seguido abre la segunda página.
             self.open_menu(simulate,MORE)
-        elif key=='0' and layers.available(None if simulate else foreground()):
+        elif key=='0' and layers.available(None if simulate else front_place()):
             limit=layers.data['doble_ms']/1000
             if self.pending and self.pending[1]==simulate and when-self.pending[0]<=limit:
                 self.pending=None
@@ -618,7 +628,7 @@ class App:
         self.returning=None
         if not self.layer_sim:
             # Un atajo de REAPER en otra app podría escribir letras o recargar una página.
-            self.layer_app=foreground()
+            self.layer_app=front_place()
             if self.layer in PAGES:
                 self.actions=layers.actions(self.layer,self.layer_app)
             elif self.layer not in layers.available(self.layer_app):
@@ -956,7 +966,7 @@ class App:
                 self.set_layer(None)
             elif self.layer in PAGES and not self.layer_sim:
                 # El menú sigue a la ventana al frente aunque cambie con el menú abierto.
-                app=foreground()
+                app=front_place()
                 if app!=self.layer_app:
                     self.layer_app=app
                     self.actions=layers.actions(self.layer,app)

@@ -15,7 +15,8 @@
   "menu2": {
     "7": "Textos",
     "8": "Hub",
-    "9": "Práctica"
+    "9": "Práctica",
+    "4": "App 2"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -245,6 +246,66 @@
         "2": "Tocar guitarra",
         "3": "Programar"
       }
+    },
+    "YouTube": {
+      "app": "#youtube",
+      "cierre_s": 20,
+      "teclas": {
+        "7": "Más lento",
+        "8": "Pausar video",
+        "9": "Más rápido",
+        "4": "Atrás 10 s",
+        "5": "Desde el inicio",
+        "6": "Adelante 10 s",
+        "1": "Subtítulos",
+        "2": "Pantalla completa",
+        "3": "Capítulo →"
+      }
+    },
+    "Código": {
+      "app": "code.exe",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Error ←",
+        "8": "Renombrar",
+        "9": "Error →",
+        "4": "Comentar",
+        "5": "Arreglo rápido",
+        "6": "Descomentar",
+        "1": "Referencias",
+        "2": "Dar formato",
+        "3": "Panel de Git"
+      }
+    },
+    "Edición": {
+      "app": "reaper.exe",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Nueva pista",
+        "8": "Otra toma",
+        "9": "Cruzar",
+        "4": "Zoom selección",
+        "5": "Ver todo",
+        "6": "Región",
+        "1": "Mezclador",
+        "2": "Quitar selección",
+        "3": "Exportar"
+      }
+    },
+    "Carpetas": {
+      "app": "#carpeta",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Subir nivel",
+        "8": "Nueva carpeta",
+        "9": "Nueva pestaña",
+        "4": "Volver",
+        "5": "Vista previa",
+        "6": "Avanzar",
+        "1": "Renombrar",
+        "2": "Copiar ruta",
+        "3": "Propiedades"
+      }
     }
   },
   "atajos": {
@@ -312,7 +373,37 @@
     "Buscar texto": [17, 16, 70],
     "Dividir panel": [18, 16, 187],
     "Copiar": [17, 16, 67],
-    "Pegar": [17, 16, 86]
+    "Pegar": [17, 16, 86],
+    "Más lento": [16, 188],
+    "Pausar video": [75],
+    "Más rápido": [16, 190],
+    "Atrás 10 s": [74],
+    "Desde el inicio": [48],
+    "Adelante 10 s": [76],
+    "Subtítulos": [67],
+    "Pantalla completa": [70],
+    "Capítulo →": [17, 39],
+    "Error ←": [16, 119],
+    "Renombrar": [113],
+    "Error →": [119],
+    "Arreglo rápido": [17, 190],
+    "Referencias": [16, 123],
+    "Dar formato": [16, 18, 70],
+    "Panel de Git": [17, 16, 71],
+    "Nueva pista": [17, 84],
+    "Otra toma": [84],
+    "Cruzar": [88],
+    "Zoom selección": [17, 33],
+    "Ver todo": [17, 34],
+    "Región": [16, 82],
+    "Mezclador": [17, 77],
+    "Quitar selección": [27],
+    "Exportar": [17, 18, 82],
+    "Subir nivel": [18, 38],
+    "Nueva carpeta": [17, 16, 78],
+    "Vista previa": [18, 80],
+    "Copiar ruta": [17, 16, 67],
+    "Propiedades": [18, 13]
   },
   "nux": {
     "Escena 1": ["escena", 1],
@@ -364,7 +455,9 @@
     "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],
     "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],
-    "Programar": ["rutina", ["VS Code"]]
+    "Programar": ["rutina", ["VS Code"]],
+    "Comentar": ["pasos", [[17, 75], [17, 67]]],
+    "Descomentar": ["pasos", [[17, 75], [17, 85]]]
   },
   "repetir": [
     "Volver",
@@ -419,6 +512,20 @@
     "Cámara",
     "Compartir",
     "Levantar mano",
-    "Chat reunión"
+    "Chat reunión",
+    "Más lento",
+    "Pausar video",
+    "Más rápido",
+    "Atrás 10 s",
+    "Desde el inicio",
+    "Adelante 10 s",
+    "Subtítulos",
+    "Capítulo →",
+    "Error ←",
+    "Error →",
+    "Otra toma",
+    "Zoom selección",
+    "Ver todo",
+    "Subir nivel"
   ]
 }

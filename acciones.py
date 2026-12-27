@@ -21,7 +21,7 @@ def valid_keys(keys):
 def check(action):
     kind,value=action
     text=isinstance(value,str) and len(value)<=500 and value.isprintable()
-    if not (kind=='enlace' and text and value.startswith(('https://','codex://')) or
+    if not (kind=='enlace' and text and value.startswith(('https://','codex://','ms-settings:')) or
             kind=='acceso' and text and value and not set(value)&set('\\/:*?"<>|') or
             kind=='terminal' and text or
             kind in WRITES and text and value or
@@ -40,17 +40,19 @@ def meeting(app,title):
         return 'Meet'
     return MEETINGS.get(app)
 
-def assistant(app,title):
-    """Nombre de la IA que está al frente, o None. En la web se reconoce por el título de la pestaña."""
-    if app not in BROWSERS:
-        return AI_APPS.get(app)
+def site(app,title,names):
+    """Cuál de esos sitios web está al frente, o None. Se reconoce por el final del título de la pestaña."""
     title=re.sub(r' (y|and) \d+ (página|more page|pestaña|more tab).*?(?= - |$)','',title.replace('\u200b',''))
     parts=re.split(r'\s[-–—|\\]\s',title)
     if parts[-1] in ('Google Chrome','Brave','Microsoft Edge'):
         parts.pop()
     # El sitio va al final. Edge agrega después el nombre del perfil.
     ends=parts[-2:] if app=='msedge.exe' else parts[-1:]
-    return next((p for p in reversed(ends) if p in AI_SITES),None)
+    return next((p for p in reversed(ends) if p in names),None)
+
+def assistant(app,title):
+    """Nombre de la IA que está al frente, o None."""
+    return site(app,title,AI_SITES) if app in BROWSERS else AI_APPS.get(app)
 
 def open_terminal(folder,command):
     if not Path(folder).is_dir():

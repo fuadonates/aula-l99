@@ -51,11 +51,11 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7 el Hub Trabajo Compartido en el 8 y Práctica en el 9.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7, el Hub Trabajo Compartido en el 8 y Práctica en el 9. El 4 abre la segunda capa de la aplicación al frente, si tiene: Código en VS Code, Edición en REAPER y Navegador en YouTube.
 
 | Num | Capa |
 | --- | --- |
-| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude, Antigravity o Terminal. Cambia si pasás a otra ventana con el menú abierto. En una aplicación sin capa muestra **Ir a** y la última que sí tenía: al tocarlo trae esa ventana al frente y abre su capa. Si no hay ninguna abierta, muestra el nombre del programa al frente. Los nombres legibles están en `PROGRAMS`, en `capas.py` |
+| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, YouTube, Carpetas, Claude, Antigravity o Terminal. Cambia si pasás a otra ventana con el menú abierto. En una aplicación sin capa muestra **Ir a** y la última que sí tenía: al tocarlo trae esa ventana al frente y abre su capa. Si no hay ninguna abierta, muestra el nombre del programa al frente. Los nombres legibles están en `PROGRAMS`, en `capas.py` |
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
@@ -74,6 +74,25 @@ El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Ad
 | 1 | Guardar | Deshacer | Reabrir pestaña | Bajar volumen |
 | 2 | Barra lateral | Rehacer | Buscar | Silenciar |
 | 3 | Panel | Guardar | Barra de dirección | Subir volumen |
+
+| Num | YouTube | Código (VS Code) | Edición (REAPER) | Carpetas (Explorador) |
+| --- | --- | --- | --- | --- |
+| 7 | Más lento | Error anterior | Nueva pista | Subir nivel |
+| 8 | Pausar | Renombrar símbolo | Otra toma | Nueva carpeta |
+| 9 | Más rápido | Error siguiente | Cruzar elementos | Nueva pestaña |
+| 4 | Atrás 10 s | Comentar | Zoom a la selección | Volver |
+| 5 | Desde el inicio | Arreglo rápido | Ver todo el proyecto | Vista previa |
+| 6 | Adelante 10 s | Descomentar | Crear región | Avanzar |
+| 1 | Subtítulos | Referencias | Mezclador | Renombrar |
+| 2 | Pantalla completa | Dar formato | Quitar selección | Copiar ruta |
+| 3 | Capítulo siguiente | Panel de Git | Exportar (abre la ventana) | Propiedades |
+
+- **YouTube** aparece con una pestaña de YouTube al frente en Chrome, Edge o Brave, reconocida por su título. Usa los [atajos de YouTube](https://support.google.com/youtube/answer/7631406), que son letras sueltas: hacé clic en el video antes. Si el cursor está en el buscador o en un comentario, las letras se escriben ahí.
+- **Carpetas** aparece solo con una ventana del Explorador, no con el escritorio ni la barra de tareas.
+- **Código** usa los [atajos de VS Code](https://code.visualstudio.com/docs/reference/default-keybindings). No hay una tecla para subir cambios: VS Code no trae un atajo y buscarlo en la paleta podría elegir otra orden.
+- **Edición** usa los atajos de la [guía rápida de REAPER](https://www.reaper.fm/guides/REAPER%20Quick%20Start.pdf).
+- En `capas.json`, la `app` de una capa admite `#youtube` y `#carpeta` además de nombres de programas.
+- **Pendiente**: probar las cuatro en el PC.
 
 Capa **Claude**, con su app de escritorio al frente:
 

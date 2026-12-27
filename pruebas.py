@@ -241,6 +241,41 @@ class Test(unittest.TestCase):
             self.assertIsNone(a.last_app)
             self.send.assert_not_called()
 
+    def test_second_app_layer(self):
+        for app,first,second in [('code.exe','VS Code','Código'),('reaper.exe','REAPER','Edición'),
+                ('claude.exe','Claude',c.FREE),('notepad.exe',c.FREE,c.FREE),('explorer.exe',c.FREE,c.FREE),
+                ('explorer.exe#carpeta','Carpetas',c.FREE),('chrome.exe','Navegador',c.FREE),('chrome.exe#youtube','YouTube','Navegador')]:
+            self.assertEqual((b.layers.menu(app)['7'],b.layers.menu(app,c.MORE)['4']),(first,second),app)
+        self.assertEqual(c.program_name('explorer.exe#carpeta'),'Explorador')
+        a=self.layered('code.exe')
+        a.press('0')
+        a.press('0')
+        a.press('4')
+        self.assertEqual(a.layer,'Código')
+        a.press('4')
+        self.assertEqual(self.send.call_args_list,[call(17),call(75),call(75,True),call(17,True),call(17),call(67),call(67,True),call(17,True)])
+
+    def test_places(self):
+        with patch.object(b,'front_title') as title,patch.object(b.win32gui,'GetClassName',create=True) as kind:
+            title.return_value='(2) Blues en La - YouTube - Google Chrome'
+            a=self.layered('chrome.exe','7')
+            self.assertEqual(a.layer,'YouTube')
+            a.press('7')
+            self.assertEqual(self.send.call_args_list,[call(16),call(188),call(188,True),call(16,True)])
+            # En otra pestaña las letras sueltas no se envían.
+            self.send.reset_mock()
+            title.return_value='Correo - Google Chrome'
+            a.press('8')
+            self.send.assert_not_called()
+            self.assertIsNone(a.layer)
+            for text in ('Cómo usar YouTube - Blog - Google Chrome','YouTube Music - Google Chrome'):
+                title.return_value=text
+                self.assertEqual(b.front_place(),'chrome.exe')
+            self.fg.return_value='explorer.exe'
+            for name,place in (('CabinetWClass','explorer.exe#carpeta'),('Progman','explorer.exe'),('Shell_TrayWnd','explorer.exe')):
+                kind.return_value=name
+                self.assertEqual(b.front_place(),place)
+
     def test_menu_shortcut(self):
         a=self.layered('')
         with patch.object(b.acciones,'open_shortcut') as shortcut:
@@ -1143,12 +1178,12 @@ class Test(unittest.TestCase):
             self.assertEqual(l.actions('Textos')['7'],c.FREE)
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
-            l.place(c.MORE,'4','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['4']),(c.FREE,'Git'))
+            l.place(c.MORE,'6','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['6']),(c.FREE,'Git'))
             l.place(c.MENU,'1','Textos')
             self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
             l.restore(c.MORE)
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos','8':'Hub','9':'Práctica'}))
+            self.assertEqual((l.menu()['1'],l.data['menu2']),('Git',l.base['menu2']))
 
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])
