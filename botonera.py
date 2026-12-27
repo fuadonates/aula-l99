@@ -11,7 +11,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, hoja, marca, nux, pantalla, practica, revision, simbolos
-from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
+from bandeja import State, Tray, autostart, blocked, first_instance, set_autostart, update_autostart
 from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
 ROOT=Path(__file__).resolve().parent
@@ -876,11 +876,17 @@ class App:
             # Tarda unos segundos: en otro hilo no frena el numpad.
             threading.Thread(target=self.open_sheet,daemon=True).start()
         elif name=='revisar':
-            items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load)
+            items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load,autostart())
             messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items))
         elif name=='inicio':
-            set_autostart(not autostart())
-            self.tray.start_on=autostart()
+            on=not autostart()
+            try:
+                set_autostart(on)
+            except OSError as exc:
+                registro.write(exc)
+            done=autostart()==on
+            self.tray.notify(('Se abrirá con Windows.' if on else 'Ya no se abrirá con Windows.') if done else
+                             'Windows no permitió el cambio. Revisa Configuración > Aplicaciones > Inicio.')
 
     def failed(self,error):
         """Suelta las teclas y muestra el error. Si se repite, avisa una vez por minuto."""
@@ -1001,13 +1007,15 @@ def main():
     if not state['inicio']:
         # Solo la primera vez. Después manda la opción del menú.
         try:
-            set_autostart(True)
+            # Si se desactivó en Windows y se perdió estado.json, se respeta.
+            allowed=not blocked()
+            if allowed:
+                set_autostart(True)
             state.set(inicio=True)
-            app.tray.notify('Se abrirá con Windows. Clic en el ícono: apagar o activar. Clic derecho: opciones.')
+            app.tray.notify(('Se abrirá con Windows. ' if allowed else '')+'Clic en el ícono: apagar o activar. Clic derecho: opciones.')
         except OSError:
             app.tray.notify('No se pudo configurar el inicio con Windows.')
     update_autostart()
-    app.tray.start_on=autostart()
     accepted=state['aceptado']
     if '--gemelo' in sys.argv or not app.tray.window or not (accepted or hidden):
         if '--mini' not in sys.argv:

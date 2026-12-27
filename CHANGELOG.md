@@ -21,6 +21,9 @@ parte después de la 1.0.0.
 
 ### Correcciones
 
+- **Iniciar con Windows** aparecía marcado aunque estuviera desactivado en el
+  Administrador de tareas. Ahora muestra el estado real, lo corrige al marcarlo
+  y avisa el resultado (PR 30).
 - Un programa sin instalar o con otra ruta fallaba sin avisar (PR 29).
 - Un corte al cambiar de equipo ya no puede dañar `perfiles.json` (PR 29).
 

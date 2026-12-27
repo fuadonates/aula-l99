@@ -20,9 +20,10 @@ def pedal(load):
     except Exception:
         return False
 
-def collect(cfg,data,numlock,load):
+def collect(cfg,data,numlock,load,start):
     """Lista de (está bien, nombre, qué hacer si falta)."""
-    items=[(numlock,'Bloq Num','Enciéndelo para usar el Mini Numpad')]
+    items=[(numlock,'Bloq Num','Enciéndelo para usar el Mini Numpad'),
+           (start,'Inicio con Windows','Actívalo con clic derecho en el ícono junto al reloj')]
     for name,path in cfg['programas'].items():
         items.append((Path(os.path.expandvars(path)).is_file(),name,'Revisa la ruta en perfiles.json'))
     for name,(kind,value) in data['acciones'].items():

@@ -1,6 +1,6 @@
 import asyncio, json, os, queue, sys, tempfile, threading, unittest
 from pathlib import Path
-from unittest.mock import patch, Mock, call
+from unittest.mock import patch, MagicMock, Mock, call
 from PIL import Image
 import acciones
 import server as s
@@ -360,13 +360,14 @@ class Test(unittest.TestCase):
                 patch.object(revision,'protocol',return_value=False),patch.object(revision.Path,'is_file',return_value=True), \
                 patch.object(revision.Path,'is_dir',return_value=True),patch.object(revision.shutil,'which',return_value='git'), \
                 patch.object(acciones.os,'startfile',create=True) as start:
-            items=revision.collect(b.cfg,b.layers.data,True,load)
+            items=revision.collect(b.cfg,b.layers.data,True,load,True)
             text=revision.report(items)
             self.assertEqual([n for ok,n,_ in items if not ok],['DSH','Codex'])
             self.assertIn('✗ DSH: No hay un acceso llamado DeepSeek Harness',text)
             self.assertIn('NUX MG-50Li',text.splitlines()[-1])
             with patch.object(b.messagebox,'showinfo') as show:
-                self.app().tray_command('revisar')
+                with patch.object(b,'autostart',return_value=True):
+                    self.app().tray_command('revisar')
             self.assertIn('Falta revisar',show.call_args.args[1])
             start.assert_not_called()
         load().MidiIn().open_port.assert_not_called()
@@ -735,6 +736,39 @@ class Test(unittest.TestCase):
             self.assertTrue(b.state['aceptado'])
             a.r.destroy.assert_called_once()
 
+    def test_windows_startup(self):
+        store={bandeja.RUN:{},bandeja.APPROVED:{}}
+        reg=Mock(REG_SZ=1)
+        for opener in ('OpenKey','CreateKey'):
+            getattr(reg,opener).side_effect=lambda root,path,*a:MagicMock(__enter__=lambda self:store[path],__exit__=lambda *a:False)
+        def read(key,name):
+            if name not in key:
+                raise FileNotFoundError
+            return key[name],1
+        reg.QueryValueEx.side_effect=read
+        reg.SetValueEx.side_effect=lambda key,name,_,kind,value:key.update({name:value})
+        reg.DeleteValue.side_effect=lambda key,name:key.pop(name)
+        with patch.dict(sys.modules,winreg=reg),patch.object(bandeja,'command',return_value='app'):
+            self.assertFalse(bandeja.autostart())
+            bandeja.set_autostart(True)
+            self.assertTrue(bandeja.autostart())
+            # Desactivada en el Administrador de tareas: la entrada sigue, pero no abre.
+            store[bandeja.APPROVED][bandeja.NAME]=bytes([3]+[0]*11)
+            self.assertFalse(bandeja.autostart())
+            bandeja.set_autostart(True)
+            self.assertTrue(bandeja.autostart())
+            store[bandeja.APPROVED][bandeja.NAME]=bytes([2]+[0]*11)
+            self.assertTrue(bandeja.autostart())
+            bandeja.set_autostart(False)
+            self.assertFalse(bandeja.autostart())
+        a=self.app()
+        a.tray=Mock()
+        for before,after,text in ((False,True,'Se abrirá'),(True,False,'Ya no'),(False,False,'no permitió')):
+            with patch.object(b,'autostart',side_effect=[before,after]),patch.object(b,'set_autostart') as change:
+                a.tray_command('inicio')
+                change.assert_called_once_with(not before)
+                self.assertIn(text,a.tray.notify.call_args.args[0])
+
     def test_start(self):
         for argv,accepted,first,viewer in [([],False,True,True),([],True,False,False),(['--gemelo'],True,False,True),
                 (['--bandeja'],True,False,False),(['--bandeja'],False,False,False),(['--mini'],True,False,False)]:
@@ -742,7 +776,7 @@ class Test(unittest.TestCase):
                 state=bandeja.State(Path(folder)/'e.json')
                 state.set(aceptado=accepted,inicio=not first)
                 with patch.object(b,'state',state),patch.object(sys,'argv',['botonera.py',*argv]), \
-                        patch.object(b,'first_instance',return_value=True),patch.object(b,'set_autostart') as auto, \
+                        patch.object(b,'first_instance',return_value=True),patch.object(b,'blocked',return_value=False),patch.object(b,'set_autostart') as auto, \
                         patch.object(b.win32api,'GetKeyState',return_value=1),patch.object(b,'autostart'),patch.object(b,'update_autostart'), \
                         patch.object(b,'Tray'),patch.object(b.tk,'Tk') as Tk,patch.object(b,'App') as App:
                     b.main()
@@ -811,7 +845,10 @@ class Test(unittest.TestCase):
         t.gui.GetCursorPos.return_value=(1,2)
         for chosen,expected in [(5,['salir']),(6,['revisar']),(0,[])]:
             t.gui.TrackPopupMenu.return_value=chosen
-            t.on_tray(5,0,0,0x205)
+            with patch.object(bandeja,'autostart',return_value=False):
+                t.on_tray(5,0,0,0x205)
+            # La marca se lee al abrir el menú: pudo cambiar en Windows.
+            self.assertFalse(t.start_on)
             self.assertEqual([t.clicks.get() for _ in range(t.clicks.qsize())],expected)
 
     def test_layer_actions(self):

@@ -44,6 +44,7 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 - Si no hay cambios, abrir la app cuando ya está en marcha muestra el gemelo 3D. `botonera.py --gemelo` lo abre desde el arranque.
 
 - La app aparece como **Mini Numpad L99**. Windows toma ese nombre del ejecutable, así que `marca.py` copia el `pythonw.exe` instalado como `.venv\Scripts\MiniNumpadL99.exe` y le cambia la ficha y el ícono. Queda fuera de Git y no descarga nada. La copia pierde la firma digital de Python: si el antivirus la bloquea, la app sigue con `pythonw.exe` y el nombre anterior.
+- La marca de **Iniciar con Windows** muestra el estado real, también si se desactivó en el Administrador de tareas. Volver a marcarla la activa otra vez. **Revisar accesos** también lo muestra. **Pendiente**: probarlo en el PC.
 - La entrada de inicio con Windows pasa sola al nombre nuevo y conserva si estaba activada.
 
 **Prueba del nombre, 27 de diciembre de 2026**. Con Python para Windows bajo Wine funcionaron la copia, el arranque de la app con ella y el cambio de la entrada de inicio. **Pendiente** en el PC: el nombre en la bandeja y los avisos, el gemelo 3D con el ejecutable nuevo y el inicio automático.
