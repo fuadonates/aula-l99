@@ -294,6 +294,30 @@ class Test(unittest.TestCase):
             l.restore('REAPER')
             self.assertFalse(l.pinned('REAPER'))
 
+    def test_undo_and_backup(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_text(b.layers.path.read_text(encoding='utf8'),encoding='utf8')
+            for day in range(1,10):
+                (path.parent/f'capas.propias.2026-01-0{day}.json').write_text('{}')
+            l=c.Layers(path,b.cfg)
+            self.assertRaises(ValueError,l.undo)
+            l.assign('REAPER','1','Buscar')
+            first=l.own_path.read_text(encoding='utf8')
+            l.place(c.MENU,'1','Apps')
+            l.place(c.MENU,'1','Apps')
+            l.undo()
+            self.assertEqual((l.menu()['1'],l.own_path.read_text(encoding='utf8')),('Git',first))
+            with patch.object(b,'layers',l):
+                a=self.app()
+                a.handle_view('deshacer','')
+                self.assertEqual(l.actions('REAPER')['1'],'Deshacer')
+                a.handle_view('deshacer','')
+                a.info.config.assert_called_with(text='Sin guardar. No hay cambios para deshacer')
+            copies=sorted(path.parent.glob('capas.propias.????-??-??.json'))
+            self.assertEqual(len(copies),7)
+            self.assertEqual(copies[-1].read_text(encoding='utf8'),first)
+
     def test_sheet(self):
         names=hoja.pages(b.layers)
         self.assertEqual(sorted(names),sorted([c.MENU,c.MORE,*b.layers.data['capas']]))

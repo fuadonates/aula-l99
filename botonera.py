@@ -300,12 +300,15 @@ class App:
             key,when=json.loads(arg)
             if key in self.actions:
                 self.press(key,True,when/1000,.3)
-        elif cmd in ('capa','cierre','atajo','menu','estilo','rutina','restaurar','frase','olvidar'):
+        elif cmd in ('capa','cierre','atajo','menu','estilo','rutina','restaurar','frase','olvidar','deshacer'):
             try:
                 if cmd=='capa':
                     name,key,action=json.loads(arg)
                     layers.assign(name,key,action)
                     text=f'Capa {name} · Num {key}   /   {action} · Guardado'
+                elif cmd=='deshacer':
+                    layers.undo()
+                    text='Último cambio deshecho'
                 elif cmd=='cierre':
                     name,seconds=json.loads(arg)
                     layers.hold(name,seconds)
@@ -375,7 +378,7 @@ class App:
             menu=layers.data['menu'],menu2=layers.data['menu2'],close={n:0 if layers.pinned(n) else layers.seconds(n) for n in layers.data['capas']},style=layers.data['estilo'],steps=layers.steps(),
             routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
             texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='texto'},mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
-            options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
+            undo=len(layers.past),options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
         if data!=self.previous and not self.outbox.full():
             self.outbox.put_nowait(data)
             self.previous=data

@@ -20,6 +20,7 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- El editor de capas suma **Deshacer** y una copia diaria de tus cambios (PR 24).
 - El aviso sale en el monitor donde está la ventana en uso, no solo en el
   principal (PR 19).
 - El aviso muestra el motivo si la NUX no responde (PR 18).

@@ -1,6 +1,6 @@
 """Capas del Mini Numpad: datos, validación y aviso flotante."""
 import ctypes as ct
-import json, os, re
+import json, os, re, time
 import tkinter as tk
 from PIL import ImageTk
 import acciones, nux, pantalla, simbolos
@@ -30,6 +30,7 @@ class Layers:
         self.own_path=path.with_name('capas.propias.json')
         self.error=None
         self.own={}
+        self.past=[]
         self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},menu2={},atajos={},nux={},acciones={},estilo={},carpeta='',repetir=[])
         bad=(OSError,ValueError,TypeError,KeyError,AttributeError)
         try:
@@ -179,9 +180,39 @@ class Layers:
         edit(own)
         data=merge(self.base,own)
         self.check(data)
+        if own==self.own:
+            return
+        self.backup()
+        self.save(own)
+        self.past=[*self.past,self.own][-30:]
+        self.own,self.data=own,data
+
+    def save(self,own):
         temp=self.own_path.with_suffix('.tmp')
         temp.write_text(json.dumps(own,ensure_ascii=False,indent=2),encoding='utf8')
         os.replace(temp,self.own_path)
+
+    def backup(self):
+        """Una copia por día, de antes del primer cambio. Conserva las 7 últimas."""
+        copy=self.own_path.with_name(f'capas.propias.{time.strftime("%Y-%m-%d")}.json')
+        if not self.own_path.exists() or copy.exists():
+            return
+        try:
+            copy.write_bytes(self.own_path.read_bytes())
+            for old in sorted(copy.parent.glob('capas.propias.????-??-??.json'))[:-7]:
+                old.unlink()
+        except OSError:
+            pass
+
+    def undo(self):
+        """Vuelve al estado anterior al último cambio de esta sesión."""
+        if not self.past:
+            raise ValueError('No hay cambios para deshacer')
+        own=self.past[-1]
+        data=merge(self.base,own)
+        self.check(data)
+        self.save(own)
+        self.past.pop()
         self.own,self.data=own,data
 
     def known(self,name,key=''):
