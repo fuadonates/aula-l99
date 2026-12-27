@@ -1,4 +1,7 @@
 """Botonera local. Solo registra las teclas asignadas al activar el modo real."""
+import registro
+if __name__=='__main__':
+    registro.install()
 import ctypes as ct
 from concurrent.futures import Future
 from ctypes import wintypes as w
@@ -190,9 +193,11 @@ class App:
     flash=None
     tray=None
     body=None
+    fault=None,0
 
     def __init__(self,r):
         self.r=r
+        r.report_callback_exception=lambda kind,error,trace:self.failed(error)
         r.title(marca.NAME)
         r.configure(bg=BG)
         r.resizable(False,False)
@@ -424,7 +429,10 @@ class App:
     def changed(self,event):
         self.disable()
         cfg['equipo']=self.team.get()
-        config.write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf8')
+        # Un corte a mitad de camino no debe dejar perfiles.json dañado.
+        temp=config.with_suffix('.tmp')
+        temp.write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf8')
+        os.replace(temp,config)
         self.redraw()
 
     def redraw(self,profile=None):
@@ -829,7 +837,12 @@ class App:
                 self.update_hud()
             self.info.config(text=f'Num {key} · {action} · {result}')
         elif action in cfg['programas']:
-            self.launch(action)
+            try:
+                self.launch(action)
+            except (OSError,ValueError) as e:
+                self.info.config(text=f'Num {key} · {e}')
+                self.notice=(f'{action} · No abrió','Revisa su ruta en perfiles.json',time.monotonic()+4)
+                self.update_hud()
 
     def resize_hud(self):
         if self.hud:
@@ -868,6 +881,16 @@ class App:
         elif name=='inicio':
             set_autostart(not autostart())
             self.tray.start_on=autostart()
+
+    def failed(self,error):
+        """Suelta las teclas y muestra el error. Si se repite, avisa una vez por minuto."""
+        text,now=registro.explain(error),time.monotonic()
+        if text!=self.fault[0] or now-self.fault[1]>=60:
+            self.fault=text,now
+            registro.write(error)
+            self.notice=('Algo falló',text,now+6)
+        self.release()
+        self.info.config(text=text)
 
     def tick(self):
         try:
@@ -938,15 +961,13 @@ class App:
                 # Pasó a un monitor con otra escala.
                 self.build()
         except Exception as exc:
-            self.release()
-            self.info.config(text=str(exc))
+            self.failed(exc)
         # Con una capa abierta o un 0 en espera se responde antes. En reposo se consulta menos.
         self.r.after(25 if self.layer or self.pending or self.returning else 65,self.tick)
         try:
             self.update_viewer()
         except Exception as exc:
-            self.release()
-            self.info.config(text=str(exc))
+            self.failed(exc)
 
     def hide(self):
         """Cerrar la ventana deja la app en la bandeja. Sin bandeja, termina."""
@@ -1004,10 +1025,5 @@ def main():
     root.mainloop()
 
 if __name__=='__main__':
-    try:
-        if '--prueba' in sys.argv or not marca.relaunch(ROOT/'botonera.py',sys.argv[1:]):
-            main()
-    except Exception as exc:
-        # pythonw no tiene consola donde mostrar el error.
-        user.MessageBoxW(None,str(exc),marca.NAME,0x10)
-        raise
+    if '--prueba' in sys.argv or not marca.relaunch(ROOT/'botonera.py',sys.argv[1:]):
+        main()

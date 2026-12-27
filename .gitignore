@@ -6,6 +6,7 @@ mcp.local.json
 datos.local.json
 estado.json
 estado.tmp
+perfiles.tmp
 docs/fotos/
 *.pyc
 

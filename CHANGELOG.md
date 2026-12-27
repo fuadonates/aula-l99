@@ -13,9 +13,16 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- Un fallo se ve en el aviso y queda anotado en `preview/botonera.log`. Si la app
+  no puede abrir, dice qué falta (PR 29).
 - La rutina Programar abre solo VS Code (PR 28).
 - El aviso se dibuja más rápido, y volver a un menú reciente no lo dibuja otra
   vez. Los atajos se atienden al llegar, sin consultar 55 veces por segundo (PR 27).
+
+### Correcciones
+
+- Un programa sin instalar o con otra ruta fallaba sin avisar (PR 29).
+- Un corte al cambiar de equipo ya no puede dañar `perfiles.json` (PR 29).
 
 ## 1.0.1 (27-12-2026)
 

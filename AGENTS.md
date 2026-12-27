@@ -20,6 +20,7 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 | `nux.py` | Preset, escena y afinador de la NUX MG-50Li por USB MIDI |
 | `practica.py` | Metrónomo y temporizador de la capa Práctica |
 | `revision.py` | Comprueba programas, accesos y pedalera sin abrirlos |
+| `registro.py` | Errores en `preview/botonera.log` y ventana si la app no abre |
 | `hoja.py` | Imagen con todas las capas |
 | `server.py` | Servidor MCP local con 6 herramientas |
 | `datos.py`, `Datos.cmd` | Datos en vivo del PC. Simula si no recibe `--enviar` |
