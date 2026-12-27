@@ -8,7 +8,7 @@ MINT,AMBER='#72e4c3','#ffc070'
 DEFAULT='keyboard'
 # Capa: ícono y color.
 LAYERS={
-    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
+    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
     'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),'Claude':('message-square','#e39a7b'),
@@ -33,20 +33,22 @@ ACTIONS={
     'Modelo':'cpu','Detener':'circle-stop','Claude app':'message-square','Focusrite':'headphones',
     'Conversación ←':'arrow-left','Conversación →':'arrow-right','Hablar':'mic','Terminal':'square-terminal',
     'Panel lateral':'panel-right','Aceptar paso':'list-checks','Rechazar paso':'undo-2',
+    'Abrir pestaña':'plus','Comando previo':'history','Buscar texto':'text-search','Dividir panel':'panels-top-left',
+    'Copiar':'copy','Pegar':'clipboard-paste',
     'Tocar guitarra':'guitar','Programar':'code',
     'Micrófono':'mic','Cámara':'video','Compartir':'screen-share','Levantar mano':'hand','Chat reunión':'message-circle',
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
     'PowerShell':'square-terminal','GitHub':'folder-git-2','Pull requests':'git-pull-request',
     'VS Code':'code-xml','REAPER':'audio-lines','Calculadora':'calculator',
     'Voz Claude':'mic','Chat Claude':'message-square',
-    'Antigravity':'rocket','Codex':'terminal','DSH':'bot',
-    'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge',
+    'Antigravity':'rocket','Codex':'terminal','DSH':'bot','Hub':'layers',
+    'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge','Último preset':'undo-2',
 }
 # Teclas y capas de una herramienta: su logo, con sus colores y proporciones.
 LOGOS={
     'Claude':'claude.png','Chat Claude':'claude.png','Claude app':'claude.png','Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
     'VS Code':'vscode.png','REAPER':'reaper.png','GitHub':'github.png','PowerShell':'powershell.png',
-    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png',
+    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png','Hub':'hub.png',
 }
 # Las escenas se distinguen mejor por su número.
 TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3'}

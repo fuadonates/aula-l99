@@ -13,7 +13,8 @@
     "3": "Apps"
   },
   "menu2": {
-    "7": "Textos"
+    "7": "Textos",
+    "8": "Hub"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -103,6 +104,21 @@
         "3": "Ir a archivo"
       }
     },
+    "Terminal": {
+      "app": "windowsterminal.exe",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Pestaña ←",
+        "8": "Abrir pestaña",
+        "9": "Pestaña →",
+        "4": "Comando previo",
+        "5": "Buscar texto",
+        "6": "Dividir panel",
+        "1": "Copiar",
+        "2": "Paleta",
+        "3": "Pegar"
+      }
+    },
     "Textos": {
       "app": "",
       "cierre_s": 20,
@@ -119,7 +135,7 @@
         "5": "Afinador",
         "6": "Preset →",
         "1": "Banco ←",
-        "2": "Libre",
+        "2": "Último preset",
         "3": "Banco →"
       }
     },
@@ -271,7 +287,13 @@
     "Terminal": [17, 74],
     "Panel lateral": [17, 16, 66],
     "Aceptar paso": [18, 13],
-    "Rechazar paso": [18, 16, 8]
+    "Rechazar paso": [18, 16, 8],
+    "Abrir pestaña": [17, 16, 84],
+    "Comando previo": [38],
+    "Buscar texto": [17, 16, 70],
+    "Dividir panel": [18, 16, 187],
+    "Copiar": [17, 16, 67],
+    "Pegar": [17, 16, 86]
   },
   "nux": {
     "Escena 1": ["escena", 1],
@@ -281,7 +303,8 @@
     "Preset →": ["mover", 1],
     "Banco ←": ["mover", -3],
     "Banco →": ["mover", 3],
-    "Afinador": ["afinador", 0]
+    "Afinador": ["afinador", 0],
+    "Último preset": ["volver", 0]
   },
   "acciones": {
     "Antigravity": ["acceso", "Antigravity"],
@@ -306,6 +329,7 @@
     "GitHub": ["enlace", "https://github.com/fuadonates/aula-l99"],
     "Pull requests": ["enlace", "https://github.com/fuadonates/aula-l99/pulls"],
     "Claude app": ["acceso", "Claude"],
+    "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],
     "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],
     "Programar": ["rutina", ["VS Code", "PowerShell", "Claude app"]]
@@ -320,6 +344,7 @@
     "Volumen +",
     "Pestaña ←",
     "Pestaña →",
+    "Comando previo",
     "Sesión ←",
     "Sesión →",
     "Conversación ←",
@@ -333,6 +358,7 @@
     "Banco ←",
     "Banco →",
     "Afinador",
+    "Último preset",
     "Maximizar",
     "Achicar",
     "Ventana ←",

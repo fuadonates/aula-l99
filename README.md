@@ -46,17 +46,17 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7 y el Hub Trabajo Compartido en el 8.
 
 | Num | Capa |
 | --- | --- |
-| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude o Antigravity. Cambia si pasás a otra ventana con el menú abierto. En una aplicación sin capa muestra **Ir a** y la última que sí tenía: al tocarlo trae esa ventana al frente y abre su capa. Si no hay ninguna abierta, muestra el nombre del programa al frente |
+| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude, Antigravity o Terminal. Cambia si pasás a otra ventana con el menú abierto. En una aplicación sin capa muestra **Ir a** y la última que sí tenía: al tocarlo trae esa ventana al frente y abre su capa. Si no hay ninguna abierta, muestra el nombre del programa al frente. Los nombres legibles están en `PROGRAMS`, en `capas.py` |
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
 | 3 | Apps |
 
-El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Una capa nueva sin número asignado toma la primera tecla libre de las dos páginas.
+El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Además de capas admiten un acceso directo o un enlace de la sección `acciones`, como `Hub`, que abre el acceso **Hub Trabajo Compartido** del escritorio o del menú Inicio y también arranca su servidor (**pendiente** de probar en el PC). Una capa nueva sin número asignado toma la primera tecla libre de las dos páginas.
 
 | Num | VS Code | REAPER | Navegador (Chrome, Edge y Brave) | Windows |
 | --- | --- | --- | --- | --- |
@@ -84,12 +84,20 @@ Capa **Antigravity**, con su app al frente:
 
 Son los atajos de la [app Antigravity](https://antigravity.google/docs/cheatsheet/). El editor Antigravity IDE es otro programa y usa los suyos. Aceptar paso y Rechazar paso se pueden asignar desde **Editar capas**: responden a lo que el agente pide permiso para hacer. **Pendiente**: confirmar en Windows que el proceso se llama `antigravity.exe` y probar sus teclas.
 
+Capa **Terminal**, con Windows Terminal al frente:
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Pestaña anterior / Abrir pestaña / Pestaña siguiente | Comando previo / Buscar texto / Dividir panel | Copiar / Paleta / Pegar |
+
+Son los [atajos de fábrica de Windows Terminal](https://github.com/microsoft/terminal/blob/main/src/cascadia/TerminalSettingsModel/defaults.json). Ninguna tecla ejecuta un comando: Comando previo solo lo escribe y falta pulsar Enter. Al pegar varias líneas, Windows Terminal pide confirmar si conserva su configuración de fábrica. Una terminal abierta como administrador no recibe los atajos, porque la app no tiene ese permiso. **Pendiente**: probarla en el PC.
+
 En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. Las capturas de Fuad del 27 de diciembre de 2026 muestran que la capa aparece y abre. **Pendiente**: probar cada tecla.
 
 - La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas, Multimedia y Claude, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
-- Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar. **Ir a** abre la capa cuando la ventana ya está al frente; si Windows no la trae en 1 segundo, avisa y no envía nada. **Pendiente**: probarlo en el PC.
+- Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar. **Ir a** abre la capa cuando la ventana ya está al frente; si Windows no la trae en 1 segundo, avisa y no envía nada. Las capturas de Fuad del 27 de diciembre de 2026 muestran **Ir a Claude** y el nombre del programa en el 7. **Pendiente**: confirmar que trae la ventana.
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
-- El diseño usa los colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras. La letra es [Barlow Semi Condensed](https://github.com/jpt/barlow), con licencia OFL, en `visor/fuentes/`. En la capa NUX queda marcada la escena en uso.
+- El diseño usa los colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras. El logo del Hub sale de su propio repositorio. La letra es [Barlow Semi Condensed](https://github.com/jpt/barlow), con licencia OFL, en `visor/fuentes/`. En la capa NUX queda marcada la escena en uso.
 - El aviso sale en el monitor principal y se dibuja a su escala real (`pantalla.py`), así no se ve borroso al 125 % o 150 %. Si cambia la escala o el monitor principal, se vuelve a dibujar. La ventana mini se ajusta al pasar a un monitor con otra escala. **Pendiente**: probarlo en el PC con los dos monitores. Con Python para Windows bajo Wine se comprobaron el tamaño y la posición al 100 % y 150 %, con un solo monitor.
 - Cada capa tiene su color. Los íconos y colores están en `simbolos.py`, que los oscurece para que se lean sobre las teclas crema. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
 - Las herramientas usan sus logos, en `iconos/logos/`. Claude, ChatGPT, Codex, Antigravity, DeepSeek y GitHub salen de [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.107.0 (MIT), VS Code de [Devicon](https://github.com/devicons/devicon) (MIT), PowerShell de [su repositorio](https://github.com/PowerShell/PowerShell) (MIT) y REAPER del tema [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL v3). Son marcas de sus dueños.
@@ -156,12 +164,14 @@ Tocá el 0 dos veces y después el 2. Controla la NUX MG-50Li por USB, sin impor
 | 4 / 6 | Preset anterior / siguiente |
 | 1 / 3 | Banco anterior / siguiente, con la misma letra |
 | 5 | Abrir o cerrar el afinador |
-| 2 | Libre |
+| 2 | Volver al último preset usado |
 
 - La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 vuelve al menú.
 - El aviso muestra el preset, su nombre y la escena que informa la pedalera después de cada cambio. El nombre se lee del preset guardado, sin escribir nada. Si no llega, queda solo el número. Comprobado con la pedalera el 27 de diciembre de 2026.
 - Windows entrega el puerto MIDI a un solo programa. Cerrá NUX Audio antes de usarla. La app lo suelta 3 segundos después del último cambio.
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
+- El 2 alterna entre dos presets. Cuenta como usado el que estuvo 5 segundos o más, así no vuelve a los que pasaste de largo. La tecla muestra a cuál vuelve, por ejemplo **Volver a 41B**. Empieza sin historial cada vez que se abre la app, y lo que cambies con los pulsadores lo nota al abrir la capa. **Pendiente**: probarlo con la pedalera.
+- Si la pedalera no responde, el aviso muestra el motivo.
 - Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.
 
 **Prueba del 27 de diciembre de 2026**. Fuad confirmó que la capa funciona con la pedalera conectada y que el 5 abre el afinador.

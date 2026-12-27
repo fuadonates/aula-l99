@@ -5,8 +5,16 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Nuevo
+
+- Capa Terminal, para Windows Terminal. Ninguna tecla ejecuta comandos (PR 18).
+- Más capas abre el Hub Trabajo Compartido con el 8 (PR 18).
+- En la capa NUX, el 2 vuelve al último preset usado (PR 18).
+
 ### Mejoras
 
+- El aviso muestra el motivo si la NUX no responde (PR 18).
+- El menú muestra nombres legibles de los programas, como Bloc de notas (PR 18).
 - El 7 del menú ya no queda vacío: vuelve a la última aplicación con capa, o
   muestra el nombre del programa al frente (PR 17).
 

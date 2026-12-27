@@ -181,7 +181,7 @@ class Test(unittest.TestCase):
         self.assertEqual(a.actions['7'],c.FREE)
         a.press('7')
         self.assertEqual(a.layer,c.MENU)
-        self.assertEqual(a.notice[1],'Al frente: notepad.exe')
+        self.assertEqual(a.notice[1],'Al frente: Bloc de notas (notepad.exe)')
         a.press('8')
         self.assertIsNone(a.notice)
         self.assertEqual(a.layer,'Windows')
@@ -233,9 +233,34 @@ class Test(unittest.TestCase):
             leave()
             a.notice=None
             a.update_hud()
-            self.assertEqual(a.hud.show.call_args.args[7]['7'],{'texto':'notepad'})
+            self.assertEqual(a.hud.show.call_args.args[7]['7'],{'texto':'Bloc de notas'})
             self.assertIsNone(a.last_app)
             self.send.assert_not_called()
+
+    def test_menu_shortcut(self):
+        a=self.layered('')
+        with patch.object(b.acciones,'open_shortcut') as shortcut:
+            a.set_layer(c.MORE)
+            self.assertEqual((a.actions['7'],a.actions['8']),('Textos','Hub'))
+            a.press('8')
+            shortcut.assert_called_once_with('Hub Trabajo Compartido')
+        self.assertIsNone(a.layer)
+        data=json.loads(json.dumps(b.layers.data))
+        for bad in ('Enviar','Estado','Nada','Claude'):
+            data['menu2']['9']=bad
+            self.assertRaises(ValueError,b.layers.check,data)
+
+    def test_terminal_layer(self):
+        self.assertEqual(c.program_name('miapp.exe'),'Miapp')
+        a=self.layered('windowsterminal.exe','7')
+        self.assertEqual(a.layer,'Terminal')
+        a.press('4')
+        self.assertEqual(self.send.call_args_list,[call(38),call(38,True)])
+        self.assertEqual(a.layer,'Terminal')
+        # Ninguna tecla ejecuta un comando ni interrumpe el que está en marcha.
+        for name in b.layers.data['capas']['Terminal']['teclas'].values():
+            self.assertNotEqual(b.layers.data['atajos'][name][-1],13)
+            self.assertNotEqual(b.layers.data['atajos'][name],[17,67])
 
     def test_layer_action(self):
         a=self.layered(number='7')
@@ -393,6 +418,29 @@ class Test(unittest.TestCase):
         self.assertRaisesRegex(RuntimeError,'No encuentro',nux.Port,midi)
         for bad in (['preset','00A'],['preset','9A'],['preset',5],['escena',4],['mover',0],['mover',True],['otro',1]):
             self.assertRaises(ValueError,nux.check,bad)
+
+    def test_nux_back(self):
+        pedal=nux.Pedal(None)
+        with patch.object(nux.time,'monotonic') as now:
+            # Usa 41B, pasa rápido por otros y se queda en 45A. Vuelve a 41B, no al de paso.
+            for at,slot in ((0,121),(10,122),(11,123),(12,132)):
+                now.return_value=at
+                pedal.note(slot)
+            self.assertEqual(nux.label(pedal.last()),'41B')
+            # Alterna entre los dos, aunque la vuelta sea inmediata.
+            for at,slot,back in ((20,121,132),(21,132,121),(30,121,132)):
+                now.return_value=at
+                pedal.note(slot)
+                self.assertEqual(pedal.last(),back)
+        midi,out=self.pedalera(121),queue.Queue()
+        pedal=nux.Pedal(lambda *a:out.put(a),lambda:midi)
+        with patch.object(nux,'STAY',0):
+            pedal.send('volver')
+            self.assertEqual(out.get(timeout=5),('Todavía no hay un preset anterior',None))
+            self.assertEqual([m for m in midi.sent if m!=nux.ASK],[])
+            pedal.send('mover',5)
+            pedal.send('volver')
+            self.assertEqual([out.get(timeout=5)[1] for _ in range(2)],[(126,1),(121,1)])
 
     def test_nux_thread(self):
         midi,out=self.pedalera(),queue.Queue()
@@ -778,12 +826,12 @@ class Test(unittest.TestCase):
             self.assertEqual(l.actions('Textos')['7'],c.FREE)
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
-            l.place(c.MORE,'8','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['8']),(c.FREE,'Git'))
+            l.place(c.MORE,'9','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['9']),(c.FREE,'Git'))
             l.place(c.MENU,'1','Textos')
             self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
             l.restore(c.MORE)
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos'}))
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos','8':'Hub'}))
 
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])

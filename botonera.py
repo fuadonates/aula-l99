@@ -9,7 +9,7 @@ from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, marca, nux, pantalla, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
-from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers
+from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
@@ -566,8 +566,11 @@ class App:
         action=self.actions.get(key,FREE)
         if self.layer in PAGES:
             self.mark(key,simulate)
-            if action!=FREE:
+            if action in layers.data['capas']:
                 self.set_layer(action)
+            elif action!=FREE:
+                self.set_layer(None)
+                self.act(key,simulate,action)
             elif not simulate and key==(back:=self.way_back())[0] and back[1]:
                 name,window=back[1]
                 raise_window(window)
@@ -577,7 +580,7 @@ class App:
             elif not simulate and layers.data[PAGES[self.layer]].get(key)==APP:
                 # Con el nombre a la vista se sabe qué ventana está al frente y qué poner en capas.json.
                 self.layer_until=time.monotonic()+layers.seconds(self.layer)
-                self.notice=('Sin capa para esta app','Al frente: '+(self.layer_app or 'ninguna ventana'),time.monotonic()+4)
+                self.notice=('Sin capa para esta app','Al frente: '+(f'{program_name(self.layer_app)} ({self.layer_app})' if self.layer_app else 'ninguna ventana'),time.monotonic()+4)
                 self.info.config(text=f'{self.notice[0]}. {self.notice[1]}')
             return
         if action in layers.data['repetir'] or action==FREE:
@@ -618,8 +621,13 @@ class App:
                 cells=cells|{key:back[0]}
                 looks[key]=dict(icono=icon_back,color=color_back,texto=f'Ir a {back[0]}')
             elif key and self.layer_app:
-                looks[key]=dict(texto=self.layer_app.removesuffix('.exe'))
+                looks[key]=dict(texto=program_name(self.layer_app))
             active=self.flash[0] if self.flash and now<self.flash[1] else None
+            slot=pedal.last() if self.layer=='NUX' else None
+            if slot is not None:
+                for key,name in self.actions.items():
+                    if layers.data['nux'].get(name,[''])[0]=='volver':
+                        looks[key]=looks.get(key,{})|dict(texto=f'Volver a {nux.label(slot)}')
             if self.layer=='NUX' and self.pedal_state and not active:
                 # La escena en uso queda marcada.
                 active=next((k for k,v in self.actions.items() if v==f'Escena {self.pedal_state[1]}'),None)
@@ -776,6 +784,9 @@ class App:
                     text,state=value
                     self.pedal_state=state or self.pedal_state
                     self.info.config(text='NUX   /   '+text)
+                    if not state and text!='Afinador enviado':
+                        # Un fallo o una acción sin efecto se ve en el aviso, no solo en la ventana.
+                        self.notice=('NUX',text,time.monotonic()+4)
                 elif kind=='nombre':
                     self.pedal_name=value
                 elif kind=='visor':
