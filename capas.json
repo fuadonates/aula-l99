@@ -48,7 +48,7 @@
       "app": "",
       "teclas": {
         "7": "Recorte",
-        "8": "Portapapeles",
+        "8": "Archivos",
         "9": "Ver tareas",
         "4": "Escritorio ←",
         "5": "Ver escritorio",
@@ -78,6 +78,7 @@
     "Deshacer": [17, 90],
     "Rehacer": [17, 16, 90],
     "Recorte": [91, 16, 83],
+    "Archivos": [91, 69],
     "Portapapeles": [91, 86],
     "Ver tareas": [91, 9],
     "Escritorio ←": [17, 91, 37],
