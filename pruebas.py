@@ -253,6 +253,47 @@ class Test(unittest.TestCase):
             data['menu2']['9']=bad
             self.assertRaises(ValueError,b.layers.check,data)
 
+    def test_pinned_layer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_text(b.layers.path.read_text(encoding='utf8'),encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            l.hold('REAPER',0)
+            l.hold('NUX',40)
+            self.assertEqual((l.pinned('REAPER'),l.pinned('NUX'),l.seconds('NUX')),(True,False,40))
+            self.assertEqual(json.loads(l.own_path.read_text(encoding='utf8'))['capas'],{'REAPER':{'fija':True},'NUX':{'fija':False,'cierre_s':40}})
+            for bad in (('Nada',0),('REAPER',1),('REAPER','6'),('REAPER',True)):
+                self.assertRaises(ValueError,l.hold,*bad)
+            b.stop.clear()
+            self.addCleanup(b.stop.set)
+            with patch.object(b,'layers',l),patch.object(b,'front_window',return_value=0):
+                a=self.layered('reaper.exe','7')
+                a.hud=Mock()
+                a.press('8')
+                self.assertEqual((a.layer,self.send.call_args_list),('REAPER',[call(32),call(32,True)]))
+                a.update_hud()
+                self.assertEqual(a.hud.show.call_args.args,('REAPER','Play / Stop'))
+                with patch.object(b.time,'monotonic',return_value=a.layer_until+999):
+                    a.tick()
+                self.assertEqual(a.layer,'REAPER')
+                self.assertEqual(a.hud.show.call_args.args,('REAPER','Fija · El 0 vuelve al menú'))
+                # En otra app suelta las teclas y al volver sigue.
+                self.send.reset_mock()
+                self.fg.return_value='notepad.exe'
+                a.tick()
+                self.assertIsNone(a.layer)
+                self.fg.return_value='reaper.exe'
+                a.tick()
+                self.assertEqual(a.layer,'REAPER')
+                # Con el 0 sale de verdad.
+                a.press('0')
+                a.press('0')
+                a.tick()
+                self.assertEqual((a.layer,a.kept),(None,None))
+                self.send.assert_not_called()
+            l.restore('REAPER')
+            self.assertFalse(l.pinned('REAPER'))
+
     def test_sheet(self):
         names=hoja.pages(b.layers)
         self.assertEqual(sorted(names),sorted([c.MENU,c.MORE,*b.layers.data['capas']]))

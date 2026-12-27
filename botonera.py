@@ -158,6 +158,7 @@ class App:
     last_app=None
     returning=None
     tapped=0
+    kept=None
     pending=None
     hud=None
     pedal_state=None
@@ -299,12 +300,16 @@ class App:
             key,when=json.loads(arg)
             if key in self.actions:
                 self.press(key,True,when/1000,.3)
-        elif cmd in ('capa','atajo','menu','estilo','rutina','restaurar','frase','olvidar'):
+        elif cmd in ('capa','cierre','atajo','menu','estilo','rutina','restaurar','frase','olvidar'):
             try:
                 if cmd=='capa':
                     name,key,action=json.loads(arg)
                     layers.assign(name,key,action)
                     text=f'Capa {name} · Num {key}   /   {action} · Guardado'
+                elif cmd=='cierre':
+                    name,seconds=json.loads(arg)
+                    layers.hold(name,seconds)
+                    text=f'Capa {name} · '+(f'Se cierra a los {seconds} s' if seconds else 'Queda fija')+' · Guardado'
                 elif cmd=='menu':
                     page,key,name=json.loads(arg)
                     layers.place(page,key,name)
@@ -367,7 +372,7 @@ class App:
             mode=self.mode.get(),teams=list(cfg['equipos']),modes=['Auto',*cfg['perfiles']],
             info=self.info.cget('text'),seq=self.sequence,key=self.last,sim=self.simulated,
             layer=self.layer,layers={n:c['teclas'] for n,c in layers.data['capas'].items()},
-            menu=layers.data['menu'],menu2=layers.data['menu2'],style=layers.data['estilo'],steps=layers.steps(),
+            menu=layers.data['menu'],menu2=layers.data['menu2'],close={n:0 if layers.pinned(n) else layers.seconds(n) for n in layers.data['capas']},style=layers.data['estilo'],steps=layers.steps(),
             routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
             texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='texto'},mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
             options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
@@ -436,6 +441,7 @@ class App:
         practice.stop()
         self.pending=None
         self.layer=None
+        self.kept=None
         if self.worker:
             self.worker.join(.5)
         self.release()
@@ -513,6 +519,26 @@ class App:
             self.layer_until=time.monotonic()+layers.seconds(self.layer)
             self.info.config(text=self.notice[0])
 
+    def leave(self):
+        """Cambió la app al frente. Una capa fija vuelve sola cuando vuelva su app."""
+        name=self.layer
+        self.set_layer(None)
+        self.kept=name if layers.pinned(name) else None
+
+    def follow(self):
+        """Suelta o retoma una capa fija de app según la ventana al frente."""
+        name=self.layer or self.kept
+        if self.layer_sim or not layers.pinned(name) or not layers.data['capas'][name]['app']:
+            self.kept=None
+            return
+        app=foreground()
+        if self.layer and app and name not in layers.available(app):
+            self.leave()
+        elif not self.layer and not self.held and not self.pending and name in layers.available(app):
+            self.kept=None
+            self.set_layer(name)
+            self.layer_until=time.monotonic()
+
     def flush(self):
         # El 0 simple espera a que venza el doble toque y conserva su acción.
         if self.pending:
@@ -522,6 +548,7 @@ class App:
 
     def open_menu(self,simulate,page=MENU):
         self.mark('0',simulate)
+        self.kept=None
         self.layer_sim=simulate
         self.layer_app=None if simulate else foreground()
         self.set_layer(page)
@@ -561,7 +588,7 @@ class App:
             if self.layer in PAGES:
                 self.actions=layers.actions(self.layer,self.layer_app)
             elif self.layer not in layers.available(self.layer_app):
-                self.set_layer(None)
+                self.leave()
                 self.info.config(text='Cambió la app al frente. Capa cerrada sin enviar.')
                 return
         if key=='0':
@@ -591,7 +618,12 @@ class App:
         if action in layers.data['repetir'] or action==FREE:
             if action!=FREE:
                 self.flash=(key,time.monotonic()+.25)
-            self.layer_until=time.monotonic()+layers.seconds(self.layer)
+            if not layers.pinned(self.layer):
+                self.layer_until=time.monotonic()+layers.seconds(self.layer)
+            self.act(key,simulate,action)
+        elif layers.pinned(self.layer):
+            self.flash=(key,time.monotonic()+.25)
+            self.layer_until=time.monotonic()
             self.act(key,simulate,action)
         else:
             # Se cierra antes de enviar para no salir en un recorte de pantalla.
@@ -640,6 +672,11 @@ class App:
             if self.layer=='NUX' and self.pedal_state and not active:
                 # La escena en uso queda marcada.
                 active=next((k for k,v in self.actions.items() if v==f'Escena {self.pedal_state[1]}'),None)
+            if layers.pinned(self.layer) and now>=self.layer_until:
+                # Fija: queda una barra chica y muestra lo último que se tocó.
+                name=self.actions.get(self.last) if self.flash and now<self.flash[1]+1.5 else None
+                self.hud.show(title,LABELS.get(name,name) or 'Fija · El 0 vuelve al menú',icon=icon,color=color)
+                return
             self.hud.show(title,'',cells,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
         else:
             self.hud.hide()
@@ -833,7 +870,9 @@ class App:
                 if self.tray:
                     self.tray.notify(f'Tiempo cumplido: {minutes} minutos.')
             now=time.monotonic()
-            if self.layer and now>=self.layer_until:
+            if (self.layer or self.kept) and not self.returning:
+                self.follow()
+            if self.layer and now>=self.layer_until and not layers.pinned(self.layer):
                 self.set_layer(None)
             elif self.layer in PAGES and not self.layer_sim:
                 # El menú sigue a la ventana al frente aunque cambie con el menú abierto.
