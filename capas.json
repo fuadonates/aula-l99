@@ -18,7 +18,8 @@
     "9": "Práctica",
     "4": "App 2",
     "5": "Sistema",
-    "6": "Entrenador"
+    "6": "Entrenador",
+    "3": "Ver todas"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -492,6 +493,7 @@
     "Fecha": ["texto", "{fecha}"],
     "Hora": ["texto", "{hora}"],
     "Claude app": ["acceso", "Claude"],
+    "Ver todas": ["hoja", ""],
     "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],
     "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],

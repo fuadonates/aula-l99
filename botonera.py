@@ -772,6 +772,10 @@ class App:
             return 'PowerShell abierto'
         if kind in ('tempo','tiempo','metronomo','subida','meta'):
             return practice.run(kind,value,self.tapped)
+        if kind=='hoja':
+            # Dibujar todas las capas toma alrededor de un segundo: va aparte para no frenar las teclas.
+            threading.Thread(target=self.open_sheet,daemon=True).start()
+            return 'Abriendo todas las capas'
         if kind=='texto':
             acciones.type_text(acciones.fill(value),user)
             return 'Texto escrito'

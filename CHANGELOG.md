@@ -7,6 +7,7 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- La hoja con todas las capas se abre desde el numpad, en el 3 de Más capas (PR 34).
 - Capa Entrenador: el metrónomo sube solo de a 5 BPM, cada 2, 4 u 8 compases,
   hasta la meta elegida. En el 6 de Más capas (PR 33).
 - Capa Sistema: salida de audio, Bluetooth, pantallas, notificaciones y grabación

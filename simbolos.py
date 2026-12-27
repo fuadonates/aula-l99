@@ -40,7 +40,7 @@ ACTIONS={
     'Tempo −':'chevrons-left','Tempo +':'chevrons-right','Metrónomo':'drum','Compás':'music-2','Marcar tempo':'target',
     'Parar tiempo':'circle-stop','Fecha':'calendar','Hora':'clock',
     '2 compases':'music','4 compases':'music','8 compases':'music','Meta +20':'flag','Meta +40':'flame','Tempo fijo':'minimize',
-    'Ajustes rápidos':'sliders-horizontal','Salida de audio':'speaker','Bluetooth':'radio','Proyectar':'screen-share','Notificaciones':'bell',
+    'Ver todas':'layout-grid','Ajustes rápidos':'sliders-horizontal','Salida de audio':'speaker','Bluetooth':'radio','Proyectar':'screen-share','Notificaciones':'bell',
     'Grabar pantalla':'video','Emojis':'heart','Texto de imagen':'text-search','Configuración':'settings',
     'Más lento':'rewind','Pausar video':'pause','Más rápido':'fast-forward','Atrás 10 s':'undo-2','Desde el inicio':'skip-back','Adelante 10 s':'redo-2',
     'Subtítulos':'message-square','Pantalla completa':'maximize','Capítulo →':'skip-forward',

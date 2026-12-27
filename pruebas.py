@@ -256,6 +256,15 @@ class Test(unittest.TestCase):
         a.press('4')
         self.assertEqual(self.send.call_args_list,[call(17),call(75),call(75,True),call(17,True),call(17),call(67),call(67,True),call(17,True)])
 
+    def test_sheet_key(self):
+        a=self.layered('')
+        a.open_sheet=Mock()
+        a.set_layer(c.MORE)
+        with patch.object(b.threading,'Thread',side_effect=lambda target,daemon:Mock(start=target)):
+            a.press('3')
+        a.open_sheet.assert_called_once_with()
+        self.assertIsNone(a.layer)
+
     def test_system_layer(self):
         with patch.object(acciones.os,'startfile',create=True) as start:
             a=self.layered('')
@@ -1224,8 +1233,8 @@ class Test(unittest.TestCase):
             self.assertEqual(l.actions('Textos')['7'],c.FREE)
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
-            l.place(c.MORE,'3','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['3']),(c.FREE,'Git'))
+            l.place(c.MORE,'2','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['2']),(c.FREE,'Git'))
             l.place(c.MENU,'1','Textos')
             self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
             l.restore(c.MORE)
