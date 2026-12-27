@@ -455,6 +455,9 @@ class Test(unittest.TestCase):
         used={*simbolos.ACTIONS.values(),*[v[0] for v in simbolos.LAYERS.values()],simbolos.DEFAULT,'triangle-alert'}
         self.assertEqual(used-set(simbolos.CODES),set())
         self.assertTrue((simbolos.FOLDER/'simbolos.ttf').is_file())
+        for name in simbolos.LOGOS.values():
+            self.assertTrue(simbolos.logo(Image.new('RGB',(99,99)),16,16,name,26))
+        self.assertFalse(simbolos.logo(Image.new('RGB',(99,99)),16,16,'nada.png',26))
         cells=b.layers.actions('IA')
         plain,on=[simbolos.render((380,366),'Capa IA',cells=cells|{'7':'Atajo propio'},active=k) for k in (None,'8')]
         self.assertEqual(plain.size,(380,366))

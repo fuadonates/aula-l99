@@ -35,6 +35,8 @@ ACTIONS={
     'VS Code':'code-xml','REAPER':'audio-lines','Calculadora':'calculator',
     'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge',
 }
+# Teclas que abren una herramienta: su logo, con sus colores y proporciones.
+LOGOS={'Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png'}
 # Las escenas se distinguen mejor por su número.
 TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3'}
 BG,CELL,EDGE,INK,MUTED,OFF='#10161e','#1b2532','#2b3a4b','#eef3fa','#93a4b8','#52606f'
@@ -62,6 +64,16 @@ def symbol(d,x,y,name,size,color):
         except OSError:
             return
         d.text((x*S,y*S),chr(CODES[name]),font=f,fill=color,anchor='mm')
+
+def logo(im,x,y,name,size):
+    """Pega el logo centrado. Devuelve False si falta el archivo."""
+    try:
+        with Image.open(FOLDER/'logos'/name) as source:
+            mark=source.convert('RGBA').resize((size*S,size*S),Image.LANCZOS)
+    except OSError:
+        return False
+    im.paste(mark,(round((x-size/2)*S),round((y-size/2)*S)),mark)
+    return True
 
 def label(d,x,y,text,name,size,color,width,anchor='mm'):
     f=font(name,size)
@@ -105,7 +117,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None):
         label(d,x+13,y+14,key,'seguisb.ttf',13,OFF if free else MUTED,20)
         if action in TEXT:
             label(d,x+bw/2,y+30,TEXT[action],'seguisb.ttf',26,ink,40)
-        else:
+        elif action not in LOGOS or not logo(im,x+bw/2,y+31,LOGOS[action],26):
             symbol(d,x+bw/2,y+31,name,26,ink)
         label(d,x+bw/2,y+60,action,'segoeui.ttf',13,OFF if free else INK,bw-10)
     return im.resize(size,Image.LANCZOS)

@@ -70,6 +70,7 @@ El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
 - Cada capa tiene su color. Los íconos y colores están en `simbolos.py`. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
+- En la capa IA, Claude y ChatGPT usan sus logos, tomados sin cambios de forma de [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.107.0. Son marcas de Anthropic y OpenAI.
 - **Editar capas**, en el gemelo 3D, cambia la acción de cada tecla y crea atajos nuevos. Se guarda en [capas.json](capas.json) sin tocar perfiles.json. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
 - El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
