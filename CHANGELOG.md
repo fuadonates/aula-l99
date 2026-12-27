@@ -5,7 +5,10 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
-Todavía no hay cambios.
+### Mejoras
+
+- El 7 del menú ya no queda vacío: vuelve a la última aplicación con capa, o
+  muestra el nombre del programa al frente (PR 17).
 
 ## 1.0.0 (pendiente de etiqueta)
 

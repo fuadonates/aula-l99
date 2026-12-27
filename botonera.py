@@ -39,6 +39,21 @@ def front_title():
     except win32gui.error:
         return ''
 
+def front_window():
+    return win32gui.GetForegroundWindow()
+
+def is_open(window):
+    return bool(win32gui.IsWindow(window))
+
+def raise_window(window):
+    """Pide a Windows traer la ventana al frente. Puede negarse: hay que comprobarlo después."""
+    try:
+        if win32gui.IsIconic(window):
+            win32gui.ShowWindow(window,9)
+        win32gui.SetForegroundWindow(window)
+    except win32gui.error:
+        pass
+
 def home_keys(ids,enable,api):
     # Windows puede retirar Mayús al convertir Num 7 en Inicio.
     for mod in (2,6):
@@ -137,6 +152,9 @@ class App:
     layer_sim=False
     layer_app=None
     layer_until=0
+    seen=None
+    last_app=None
+    returning=None
     pending=None
     hud=None
     pedal_state=None
@@ -455,6 +473,42 @@ class App:
             self.notice=(f'Capa {name} vacía','Agrega teclas desde Editar capas',time.monotonic()+4)
         self.update_hud()
 
+    def remember(self):
+        """Guarda la última ventana al frente que tiene una capa propia."""
+        window=front_window()
+        if not window or window==self.seen:
+            return
+        app=foreground()
+        if not app or front_window()!=window:
+            return
+        self.seen=window
+        name=layers.app_layer(app)
+        if name:
+            self.last_app=(name,window)
+
+    def way_back(self):
+        """Tecla del menú libre por falta de capa y la capa de app a la que puede volver."""
+        if self.layer not in PAGES or self.layer_sim:
+            return None,None
+        key=next((k for k,v in layers.data[PAGES[self.layer]].items() if v==APP and self.actions.get(k)==FREE),None)
+        if self.last_app and (self.last_app[0] not in layers.data['capas'] or not is_open(self.last_app[1])):
+            self.last_app=None
+        return key,self.last_app if key else None
+
+    def come_back(self):
+        """Abre la capa solo cuando su app ya está al frente. Si no llega, avisa y no envía nada."""
+        name,until=self.returning
+        if self.layer not in PAGES:
+            self.returning=None
+        elif name in layers.available(foreground()):
+            self.returning=None
+            self.set_layer(name)
+        elif time.monotonic()>=until:
+            self.returning=None
+            self.notice=(f'No se pudo volver a {name}','Pasa a esa ventana y toca el número otra vez',time.monotonic()+4)
+            self.layer_until=time.monotonic()+layers.seconds(self.layer)
+            self.info.config(text=self.notice[0])
+
     def flush(self):
         # El 0 simple espera a que venza el doble toque y conserva su acción.
         if self.pending:
@@ -495,6 +549,7 @@ class App:
             self.act(key,simulate)
 
     def press_layer(self,key,simulate):
+        self.returning=None
         if not self.layer_sim:
             # Un atajo de REAPER en otra app podría escribir letras o recargar una página.
             self.layer_app=foreground()
@@ -513,6 +568,12 @@ class App:
             self.mark(key,simulate)
             if action!=FREE:
                 self.set_layer(action)
+            elif not simulate and key==(back:=self.way_back())[0] and back[1]:
+                name,window=back[1]
+                raise_window(window)
+                self.returning=(name,time.monotonic()+1)
+                self.layer_until=time.monotonic()+layers.seconds(self.layer)
+                self.come_back()
             elif not simulate and layers.data[PAGES[self.layer]].get(key)==APP:
                 # Con el nombre a la vista se sabe qué ventana está al frente y qué poner en capas.json.
                 self.layer_until=time.monotonic()+layers.seconds(self.layer)
@@ -550,12 +611,19 @@ class App:
                 title=('' if name and slot==self.pedal_state[0] else 'NUX · ')+nux.describe(
                     self.pedal_state,name if slot==self.pedal_state[0] else '')
             icon,color=layers.look(self.layer)
-            looks=layers.looks(self.layer,self.actions)
+            looks,cells=layers.looks(self.layer,self.actions),self.actions
+            key,back=self.way_back()
+            if back:
+                icon_back,color_back=layers.look(back[0])
+                cells=cells|{key:back[0]}
+                looks[key]=dict(icono=icon_back,color=color_back,texto=f'Ir a {back[0]}')
+            elif key and self.layer_app:
+                looks[key]=dict(texto=self.layer_app.removesuffix('.exe'))
             active=self.flash[0] if self.flash and now<self.flash[1] else None
             if self.layer=='NUX' and self.pedal_state and not active:
                 # La escena en uso queda marcada.
                 active=next((k for k,v in self.actions.items() if v==f'Escena {self.pedal_state[1]}'),None)
-            self.hud.show(title,'',self.actions,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
+            self.hud.show(title,'',cells,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
         else:
             self.hud.hide()
 
@@ -720,6 +788,10 @@ class App:
                     key,mods=value
                     if self.held or not mods:
                         self.press(key,False,*when)
+            if not stop.is_set():
+                self.remember()
+            if self.returning:
+                self.come_back()
             now=time.monotonic()
             if self.layer and now>=self.layer_until:
                 self.set_layer(None)

@@ -193,6 +193,50 @@ class Test(unittest.TestCase):
         a.tick()
         self.assertEqual(a.actions['7'],'Claude')
 
+    def test_menu_back_to_app(self):
+        with patch.object(b,'front_window',return_value=1) as front,patch.object(b,'is_open',return_value=True) as opened,\
+                patch.object(b,'raise_window') as lift:
+            b.stop.clear()
+            self.addCleanup(b.stop.set)
+            a=self.layered('claude.exe')
+            a.hud=Mock()
+            a.tick()
+            self.assertEqual(a.last_app,('Claude',1))
+            def leave():
+                front.return_value,self.fg.return_value=2,'notepad.exe'
+                a.set_layer(c.MENU)
+                a.tick()
+            leave()
+            self.assertEqual(a.last_app,('Claude',1))
+            self.assertEqual(a.hud.show.call_args.args[2]['7'],'Claude')
+            self.assertEqual(a.hud.show.call_args.args[7]['7']['texto'],'Ir a Claude')
+            # Mientras la ventana no llega al frente, el menú sigue y no se envía nada.
+            a.press('7')
+            lift.assert_called_once_with(1)
+            self.assertEqual(a.layer,c.MENU)
+            front.return_value,self.fg.return_value=1,'claude.exe'
+            a.tick()
+            self.assertEqual(a.layer,'Claude')
+            # Windows no la trajo: avisa.
+            leave()
+            a.press('7')
+            with patch.object(b.time,'monotonic',return_value=a.returning[1]):
+                a.tick()
+            self.assertEqual((a.layer,a.returning),(c.MENU,None))
+            self.assertIn('No se pudo volver a Claude',a.notice[0])
+            # Otra tecla cancela la vuelta.
+            a.press('7')
+            a.press('8')
+            self.assertEqual((a.layer,a.returning),('Windows',None))
+            # La ventana se cerró: queda el nombre del programa.
+            opened.return_value=False
+            leave()
+            a.notice=None
+            a.update_hud()
+            self.assertEqual(a.hud.show.call_args.args[7]['7'],{'texto':'notepad'})
+            self.assertIsNone(a.last_app)
+            self.send.assert_not_called()
+
     def test_layer_action(self):
         a=self.layered(number='7')
         a.press('7')
