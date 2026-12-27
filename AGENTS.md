@@ -1,0 +1,41 @@
+# AULA L99 en Windows
+
+Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
+[README.md](README.md). El plan de pruebas físicas está en
+[PROMPT-WINDOWS.md](PROMPT-WINDOWS.md).
+
+## Qué es cada parte
+
+| Archivo | Función |
+| --- | --- |
+| `botonera.py`, `gemelo.py`, `visor/` | Gemelo 3D y atajos del Mini Numpad |
+| `perfiles.json` | Equipos, perfiles, programas y teclas |
+| `server.py` | Servidor MCP local con 6 herramientas |
+| `panel_protocol.py`, `rtc_protocol.py` | Protocolo de terceros. Conservar GPL v2 y atribución |
+| `centro/` | Lanzador de gemelos digitales |
+| `scarlett/` | Visor de la Focusrite Scarlett Solo |
+
+## Reglas
+
+- No escribas en el teclado ni en el panel sin una autorización de Fuad para esa
+  operación. Dejá `enviar=false` y las variables `L99_RTC` y `L99_FLASH` en 0.
+- No cambies firmware, luces ni macros. Una transferencia interrumpida puede
+  bloquear el panel y no hay una copia verificada de su contenido actual.
+- El modo real de la botonera reserva teclas en todos los numpads de Windows.
+  Trabajá en simulación y avisá antes de activarlo.
+- `mcp.local.json`, las fotos, `media/` y `preview/` quedan fuera de Git.
+- Marcá como pendiente lo que no se haya comprobado en el equipo.
+
+## Pruebas
+
+```powershell
+.\.venv\Scripts\python.exe -B pruebas.py
+```
+
+Los envíos están simulados. La prueba del servidor enumera los dispositivos
+conectados sin abrirlos.
+
+## Para retomar
+
+Revisá `git status -sb`, `git log -3` y la ficha `aula-l99` del centro de trabajo
+compartido. Trabajá en una rama por tarea.
