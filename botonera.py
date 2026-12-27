@@ -7,7 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import acciones, marca, nux, pantalla, practica, revision, simbolos
+import acciones, hoja, marca, nux, pantalla, practica, revision, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
 from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
@@ -753,6 +753,13 @@ class App:
         elif action in cfg['programas']:
             self.launch(action)
 
+    def open_sheet(self):
+        try:
+            os.startfile(hoja.save(layers,ROOT/'preview'/'capas.png'))
+        except OSError as exc:
+            if self.tray:
+                self.tray.notify(f'No se pudo abrir la hoja: {exc}')
+
     def tray_command(self,name):
         if name=='alternar':
             # El aviso del micrófono se acepta una vez. Después alcanza un clic.
@@ -764,6 +771,9 @@ class App:
                 self.handle_view('mini','')
             self.r.deiconify()
             self.r.lift()
+        elif name=='hoja':
+            # Tarda unos segundos: en otro hilo no frena el numpad.
+            threading.Thread(target=self.open_sheet,daemon=True).start()
         elif name=='revisar':
             items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load)
             messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items))

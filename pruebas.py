@@ -13,6 +13,7 @@ import nux
 import pantalla
 import practica
 import revision
+import hoja
 import simbolos
 
 # Las pruebas no deben tocar lo que recuerda la app instalada.
@@ -251,6 +252,16 @@ class Test(unittest.TestCase):
         for bad in ('Enviar','Estado','Nada','Claude'):
             data['menu2']['9']=bad
             self.assertRaises(ValueError,b.layers.check,data)
+
+    def test_sheet(self):
+        names=hoja.pages(b.layers)
+        self.assertEqual(sorted(names),sorted([c.MENU,c.MORE,*b.layers.data['capas']]))
+        self.assertEqual(names[2],'Windows')
+        with tempfile.TemporaryDirectory() as folder,patch.object(b,'ROOT',Path(folder)), \
+                patch.object(b.os,'startfile',create=True) as start:
+            self.app().open_sheet()
+            path=start.call_args.args[0]
+            self.assertGreater(path.stat().st_size,50000)
 
     def test_review(self):
         load=Mock()
