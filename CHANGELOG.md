@@ -7,6 +7,10 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- **Ver todas las capas**, en el ícono junto al reloj, abre una hoja para
+  consultar o imprimir (PR 22).
+- **Revisar accesos**, en el mismo menú, muestra qué programas y accesos
+  encuentra la app (PR 21).
 - Capa Práctica, con metrónomo y temporizador (PR 20).
 - Capa Terminal, para Windows Terminal. Ninguna tecla ejecuta comandos (PR 18).
 - Más capas abre el Hub Trabajo Compartido con el 8 (PR 18).

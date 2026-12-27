@@ -32,8 +32,9 @@ Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Ac
 El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la bandeja, junto al reloj. El ícono es verde si está activado y gris si está apagado. Windows puede guardarlo en la flecha de íconos ocultos. Arrastralo a la barra para verlo siempre.
 
 - **Clic:** apaga o activa el Mini Numpad. Mientras está activado, los numpads no escriben números.
-- **Clic derecho:** abre el gemelo 3D o el modo mini, revisa los accesos, cambia **Iniciar con Windows** y permite **Salir**.
-- **Revisar accesos**, en ese menú, dice qué programas, accesos directos, carpeta y pedalera encuentra la app, sin abrir nada (`revision.py`). El aviso se copia con Ctrl + C. **Pendiente**: probarlo en el PC.
+- **Clic derecho:** abre el gemelo 3D o el modo mini, muestra todas las capas, revisa los accesos, cambia **Iniciar con Windows** y permite **Salir**.
+- **Ver todas las capas**, en ese menú, abre una imagen con todas, tal como están, con tus cambios incluidos. Sirve para consultar o imprimir. Se guarda en `preview/capas.png`, fuera de Git.
+- **Revisar accesos**, en el mismo menú, dice qué programas, accesos directos, carpeta y pedalera encuentra la app, sin abrir nada (`revision.py`). El aviso se copia con Ctrl + C. **Pendiente**: probarlo en el PC.
 - La primera vez que se abre, la app se agrega al inicio de Windows del usuario actual. Arranca sin ventana.
 - Siempre arranca con el Mini Numpad activado y sin ventana, aunque lo hayas apagado antes de salir. La primera vez hay que aceptar el aviso del micrófono. Esa aceptación se guarda en `estado.json`.
 - Bloq Num tiene que estar encendido. Si está apagado al arrancar, la app avisa.

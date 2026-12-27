@@ -19,6 +19,8 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 | `marca.py` | Ejecutable propio en .venv para que Windows muestre "Mini Numpad L99" |
 | `nux.py` | Preset, escena y afinador de la NUX MG-50Li por USB MIDI |
 | `practica.py` | Metrónomo y temporizador de la capa Práctica |
+| `revision.py` | Comprueba programas, accesos y pedalera sin abrirlos |
+| `hoja.py` | Imagen con todas las capas |
 | `server.py` | Servidor MCP local con 6 herramientas |
 | `datos.py`, `Datos.cmd` | Datos en vivo del PC. Simula si no recibe `--enviar` |
 | `panel_protocol.py`, `rtc_protocol.py` | Protocolo de terceros. Conservar GPL v2 y atribución |
