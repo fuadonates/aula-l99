@@ -261,6 +261,17 @@ class Test(unittest.TestCase):
         self.assertEqual([lector.leer()['cpu'] for _ in range(3)],[50]*3)
         self.assertEqual(cpu.call_args_list,[call(1),call(None),call(None)])
 
+    def test_datos_una_vez(self):
+        for extra,enviar in ([],False),(['--enviar'],True):
+            with patch.dict(os.environ,L99_RTC='1'), patch.object(datos,'elegir_lugar',return_value=None), \
+                    patch.object(datos,'leer_gpu',return_value=7), patch.object(datos,'ventana') as ventana, \
+                    patch.object(s,'clock',return_value=dict(hora='',enviado=enviar)) as envio, \
+                    patch.object(sys,'argv',['datos.py','--una-vez',*extra]):
+                datos.main()
+            envio.assert_called_once()
+            self.assertIs(envio.call_args.args[1],enviar)
+            ventana.assert_not_called()
+
     def test_datos_clima(self):
         reloj=Mock(return_value=1000)
         with patch.object(datos,'leer_gpu',return_value=None), patch.object(datos.time,'monotonic',reloj), \

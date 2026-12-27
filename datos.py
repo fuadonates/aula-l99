@@ -172,6 +172,7 @@ def main():
     a.add_argument('--ciudad',help='Ciudad del clima. Se guarda en datos.local.json')
     a.add_argument('--cada',type=int,default=5,help='Segundos entre lecturas, de 2 a 60')
     a.add_argument('--enviar',action='store_true',help='Envía al teclado. Requiere L99_RTC=1')
+    a.add_argument('--una-vez',action='store_true',help='Hace una sola lectura, sin ventana, y termina')
     o=a.parse_args()
     if not 2<=o.cada<=60:
         a.error('Usá entre 2 y 60 segundos')
@@ -184,6 +185,12 @@ def main():
         lugar=None
     if lugar:
         print('Clima de',lugar['ciudad'])
+    if o.una_vez:
+        d=Lector(lugar).leer()
+        print(d)
+        r=server.clock(monitor(d),o.enviar)
+        print(f"Enviado al teclado a las {r['hora']}" if r['enviado'] else 'Simulación. No se envió nada.')
+        return
     ventana(Lector(lugar),o.enviar,o.cada)
 
 if __name__=='__main__':
