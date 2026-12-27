@@ -247,10 +247,12 @@ class Layers:
             raise ValueError('Escribe el texto')
         if len(text)>500:
             raise ValueError('El texto admite hasta 500 caracteres')
-        if self.data['acciones'].get(name,[''])[0]!='texto':
+        kind=self.data['acciones'].get(name,[''])[0]
+        if kind not in acciones.WRITES:
             self.fresh(name)
+            kind='texto'
         def edit(own):
-            branch(own,'acciones')[name]=['texto',text]
+            branch(own,'acciones')[name]=[kind,text]
             if self.data['capas'][layer]['teclas'].get(key)!=name:
                 branch(own,'capas',layer,'teclas')[key]=name
                 branch(own,'estilo',layer,'teclas').pop(key,None)

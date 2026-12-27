@@ -1,11 +1,15 @@
 """Acciones de capa que no son un solo atajo: enlaces, terminal, texto, pasos, reuniones y rutinas."""
 import ctypes as ct
-import os, shutil, subprocess, time, webbrowser
+import os, re, shutil, subprocess, time, webbrowser
 from ctypes import wintypes as w
 from pathlib import Path
 
 MODIFIERS={16,17,18,91,92,160,161,162,163,164,165}
 BROWSERS=('chrome.exe','msedge.exe','brave.exe')
+# Un texto queda escrito donde está el cursor. Un pedido además se envía, solo a una IA.
+WRITES=('texto','pedido')
+AI_APPS={'claude.exe':'Claude','chatgpt.exe':'ChatGPT','codex.exe':'Codex','antigravity.exe':'Antigravity'}
+AI_SITES=('Claude','ChatGPT','Gemini','Google Gemini','DeepSeek','Perplexity','Copilot','Microsoft Copilot')
 MEETINGS={'zoom.exe':'Zoom','ms-teams.exe':'Teams','teams.exe':'Teams'}
 
 def valid_keys(keys):
@@ -20,7 +24,7 @@ def check(action):
     if not (kind=='enlace' and text and value.startswith(('https://','codex://')) or
             kind=='acceso' and text and value and not set(value)&set('\\/:*?"<>|') or
             kind=='terminal' and text or
-            kind=='texto' and text and value or
+            kind in WRITES and text and value or
             kind=='rutina' and isinstance(value,list) and 1<=len(value)<=8 and all(isinstance(v,str) for v in value) or
             kind=='pasos' and isinstance(value,list) and 1<=len(value)<=5 and all(map(valid_keys,value)) or
             kind=='tempo' and type(value) is int and 0<abs(value)<=50 or
@@ -35,6 +39,18 @@ def meeting(app,title):
     if app in BROWSERS and title.startswith('Meet'):
         return 'Meet'
     return MEETINGS.get(app)
+
+def assistant(app,title):
+    """Nombre de la IA que está al frente, o None. En la web se reconoce por el título de la pestaña."""
+    if app not in BROWSERS:
+        return AI_APPS.get(app)
+    title=re.sub(r' (y|and) \d+ (página|more page|pestaña|more tab).*?(?= - |$)','',title.replace('\u200b',''))
+    parts=re.split(r'\s[-–—|\\]\s',title)
+    if parts[-1] in ('Google Chrome','Brave','Microsoft Edge'):
+        parts.pop()
+    # El sitio va al final. Edge agrega después el nombre del perfil.
+    ends=parts[-2:] if app=='msedge.exe' else parts[-1:]
+    return next((p for p in reversed(ends) if p in AI_SITES),None)
 
 def open_terminal(folder,command):
     if not Path(folder).is_dir():

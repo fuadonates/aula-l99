@@ -120,11 +120,11 @@ En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los d
 | 4 | Dictado de Windows | A la izquierda | Anterior | Levantar la mano | Diferencias |
 | 5 | Pegar y enviar | Ventana previa | Pausa | Chat | PowerShell |
 | 6 | Enviar | A la derecha | Siguiente | Libre | Ramas |
-| 1 | Resumir | Al monitor izquierdo | Silenciar | Bajar volumen | VS Code |
-| 2 | Corregir | Achicar | Bajar volumen | Silenciar | GitHub |
-| 3 | Explicar | Al monitor derecho | Libre | Subir volumen | Pull requests |
+| 1 | Continuar | Al monitor izquierdo | Silenciar | Bajar volumen | VS Code |
+| 2 | Validar | Achicar | Bajar volumen | Silenciar | GitHub |
+| 3 | Iterar | Al monitor derecho | Libre | Subir volumen | Pull requests |
 
-- **IA**: Resumir, Corregir y Explicar escriben el comienzo de un pedido donde esté el cursor, sin enviarlo. Los textos se cambian en la sección `acciones` de capas.json. Pegar y enviar pega lo copiado y pulsa Enter en la ventana al frente. Revisá cuál es antes de tocarlo.
+- **IA**: Continuar, Validar e Iterar escriben un pedido completo y lo envían con Enter. Solo funcionan con Claude, ChatGPT, Codex o Antigravity al frente, o con la web de una IA en Chrome, Edge o Brave, que se reconoce por el título de la pestaña. En otra ventana no escriben nada y el aviso lo dice. Eso incluye VS Code y la terminal, donde no se sabe si el cursor está en un chat. El texto va donde esté el cursor: si hay un borrador, se envía junto. Una conversación de ChatGPT en la web puede no reconocerse si su título no incluye el nombre del sitio. **Pendiente**: probarlos en el PC. Resumir, Corregir y Explicar siguen en **Editar capas** y solo escriben el comienzo de un pedido. Pegar y enviar pega lo copiado y pulsa Enter en la ventana al frente. Revisá cuál es antes de tocarlo.
 - **Multimedia**: Retroceder y Adelantar envían las flechas a la ventana al frente.
 - **Reuniones**: solo envía con Zoom, Teams o una pestaña de Meet al frente. Si falta la reunión o la aplicación no tiene ese atajo, el aviso lo dice. Compartir no funciona en Meet, y en Zoom solo con el foco en la barra de la reunión. Chat no funciona en Teams.
 - **Git**: abre PowerShell en la `carpeta` de capas.json y deja la ventana abierta.
@@ -146,7 +146,7 @@ Tocá el 0 dos veces, otra vez dos veces y después el 9. Sirve para practicar g
 
 Escribe frases guardadas donde esté el cursor, sin enviarlas ni tocar el portapapeles. Trae Fecha en el 1 y Hora en el 2. En **Editar capas**, elegí la capa Textos, una tecla y **Nueva frase**. En cualquier frase, `{fecha}` y `{hora}` se cambian por las del momento, por ejemplo 27-12-2026 y 16:05. Admite 500 caracteres en una sola línea.
 
-Las frases quedan en `capas.propias.json`, solo en este PC y sin cifrar. No sirve para claves. Con el mismo editor se cambian los textos de Resumir, Corregir y Explicar de la capa IA. **Pendiente**: probarla en Windows.
+Las frases quedan en `capas.propias.json`, solo en este PC y sin cifrar. No sirve para claves. Con el mismo editor se cambian los pedidos Continuar, Validar e Iterar de la capa IA. **Pendiente**: probarla en Windows.
 
 ### Apps
 
@@ -159,7 +159,7 @@ Las frases quedan en `capas.propias.json`, solo en este PC y sin cifrar. No sirv
 
 Antigravity y DSH abren el acceso directo con ese nombre, del escritorio o del menú Inicio. Si no hay acceso, se busca la app con ese nombre en el menú Inicio. Codex abre un chat nuevo con el enlace [codex://threads/new](https://learn.chatgpt.com/docs/reference/commands) de su app. **Pendiente**: probar esta capa en Windows y confirmar que la app de Codex está instalada.
 
-Una **rutina** abre varias cosas con un toque. **Tocar guitarra** abre REAPER y Focusrite Control 2. **Programar** abre VS Code, PowerShell y Claude. Si algo no abre, sigue con lo demás y el aviso dice qué faltó. Se cambian desde **Editar capas**, al elegir su tecla. También se pueden escribir en la sección `acciones`:
+Una **rutina** abre varias cosas con un toque. **Tocar guitarra** abre REAPER y Focusrite Control 2. **Programar** abre VS Code. Si algo no abre, sigue con lo demás y el aviso dice qué faltó. Se cambian desde **Editar capas**, al elegir su tecla. También se pueden escribir en la sección `acciones`:
 
 ```json
 "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]]
