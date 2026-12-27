@@ -644,6 +644,9 @@ class App:
             self.mark(key,simulate)
             if action in layers.data['capas']:
                 self.set_layer(action)
+            elif layers.data['acciones'].get(action,[''])[0]=='parar' and not practice.running():
+                # Sin nada en marcha es una tecla libre.
+                self.layer_until=time.monotonic()+layers.seconds(self.layer)
             elif action!=FREE:
                 self.set_layer(None)
                 self.act(key,simulate,action)
@@ -703,6 +706,12 @@ class App:
                 looks[key]=dict(icono=icon_back,color=color_back,texto=f'Ir a {back[0]}')
             elif key and self.layer_app:
                 looks[key]=dict(texto=program_name(self.layer_app))
+            for k,v in self.actions.items() if self.layer in PAGES else ():
+                if layers.data['acciones'].get(v,[''])[0]=='parar':
+                    going=practice.running()
+                    looks[k]=looks.get(k,{})|dict(texto=going)
+                    if not going:
+                        cells=cells|{k:FREE}
             active=self.flash[0] if self.flash and now<self.flash[1] else None
             slot=pedal.last() if self.layer=='NUX' else None
             if slot is not None:
@@ -770,7 +779,7 @@ class App:
         if kind=='terminal':
             acciones.open_terminal(layers.data['carpeta'],value)
             return 'PowerShell abierto'
-        if kind in ('tempo','tiempo','metronomo','subida','meta'):
+        if kind in ('tempo','tiempo','metronomo','subida','meta','parar'):
             return practice.run(kind,value,self.tapped)
         if kind=='hoja':
             # Dibujar todas las capas toma alrededor de un segundo: va aparte para no frenar las teclas.

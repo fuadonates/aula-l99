@@ -7,6 +7,8 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Con el metrónomo o el temporizador en marcha, el 1 de Más capas los detiene
+  desde cualquier aplicación (PR 35).
 - La hoja con todas las capas se abre desde el numpad, en el 3 de Más capas (PR 34).
 - Capa Entrenador: el metrónomo sube solo de a 5 BPM, cada 2, 4 u 8 compases,
   hasta la meta elegida. En el 6 de Más capas (PR 33).

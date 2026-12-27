@@ -32,7 +32,7 @@ def check(action):
             kind=='subida' and value in (0,2,4,8) or
             kind=='meta' and value in (20,40,60) or
             kind=='metronomo' and value in ('alternar','compas','marcar') or
-            kind=='hoja' and value=='' or
+            kind in ('hoja','parar') and value=='' or
             kind=='reunion' and isinstance(value,dict) and value and
             set(value)<={'Zoom','Teams','Meet'} and all(map(valid_keys,value.values()))):
         raise ValueError(f'{kind} {value}')
