@@ -688,9 +688,10 @@ def main():
         # Arranca activo, pero solo si ya se aceptó una vez el aviso del micrófono.
         app.switch(confirmed=True)
         if not win32api.GetKeyState(144)&1:
-            app.tray.notify('Bloq Num está apagado. Encendelo para usar el Mini Numpad.')
+            app.tray.notify('Bloq Num está apagado. Enciéndelo para usar el Mini Numpad.')
         elif not hidden:
-            app.tray.notify('Mini Numpad activo en segundo plano. Clic derecho en el ícono para abrir el gemelo.')
+            app.tray.notify(('Versión nueva en marcha. ' if first_instance.replaced else '')+
+                            'Mini Numpad activo en segundo plano. Clic derecho en el ícono para abrir el gemelo.')
     root.mainloop()
 
 if __name__=='__main__':

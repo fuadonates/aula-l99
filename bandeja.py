@@ -1,12 +1,13 @@
 """Ícono junto al reloj, inicio con Windows y confirmación guardada del Mini Numpad."""
-import json, os, queue, subprocess, sys, threading
+import json, os, queue, subprocess, sys, threading, time
 from pathlib import Path
+import psutil
 
 ROOT=Path(__file__).resolve().parent
 CLASS='AulaL99Bandeja'
 RUN=r'Software\Microsoft\Windows\CurrentVersion\Run'
 NAME='AULA L99'
-WM_TRAY,WM_SHOW,WM_NOTE,WM_OPEN=0x8001,0x8002,0x8003,0x8004
+WM_TRAY,WM_SHOW,WM_NOTE,WM_OPEN,WM_EXIT=0x8001,0x8002,0x8003,0x8004,0x8005
 MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir'}
 
 class State:
@@ -57,16 +58,73 @@ def set_autostart(on):
             except FileNotFoundError:
                 pass
 
+def take_turn():
+    """Reserva el turno de única copia. Si ya hay otra, suelta el suyo para no retenerlo."""
+    import win32api, win32event
+    mutex=win32event.CreateMutex(None,False,CLASS)
+    if win32api.GetLastError()==183:
+        mutex.Close()
+        return False
+    first_instance.mutex=mutex
+    return True
+
+def app_files():
+    yield from ROOT.glob('*.py')
+    # perfiles.json no cuenta: la app lo guarda al cambiar de equipo.
+    yield ROOT/'capas.json'
+    for folder in ('visor','iconos'):
+        yield from (p for p in (ROOT/folder).rglob('*') if p.is_file())
+
+def outdated(started):
+    """La copia abierta es anterior a los archivos, por ejemplo después de un git pull."""
+    return any(p.stat().st_mtime>started for p in app_files() if p.exists())
+
+def replace(window,process):
+    """Cierra la copia anterior. Primero se lo pide, para que suelte las teclas."""
+    import win32api, win32gui
+    win32gui.PostMessage(window,WM_EXIT,0,0)
+    try:
+        process.wait(4)
+    except psutil.TimeoutExpired:
+        # Las versiones anteriores a este mensaje no lo entienden.
+        if 'botonera.py' not in ' '.join(process.cmdline()):
+            return False
+        process.kill()
+        process.wait(4)
+        for vk in range(160,166):
+            # Mayús, Ctrl y Alt: no deben quedar pulsadas si la voz estaba activa.
+            win32api.keybd_event(vk,0,(1 if vk in (163,165) else 0)|2,0)
+    for _ in range(20):
+        if take_turn():
+            return True
+        time.sleep(.1)
+    return False
+
 def first_instance(show):
-    """Dos copias pelearían por las mismas teclas. La segunda muestra la primera y termina."""
-    import win32api, win32event, win32gui
-    first_instance.mutex=win32event.CreateMutex(None,False,CLASS)
-    if win32api.GetLastError()!=183:
+    """Dos copias pelearían por las mismas teclas. La segunda muestra la primera y termina.
+
+    Si la primera quedó con una versión anterior de los archivos, la reemplaza.
+    """
+    import win32gui, win32process
+    first_instance.replaced=False
+    if take_turn():
         return True
     window=win32gui.FindWindow(CLASS,None)
-    if show and window:
-        win32gui.PostMessage(window,WM_OPEN,0,0)
+    if not show or not window:
+        return False
+    try:
+        process=psutil.Process(win32process.GetWindowThreadProcessId(window)[1])
+        if outdated(process.create_time()):
+            first_instance.replaced=replace(window,process)
+            return first_instance.replaced
+    except psutil.NoSuchProcess:
+        # Se cerró mientras tanto.
+        return take_turn()
+    except (psutil.Error,OSError):
+        pass
+    win32gui.PostMessage(window,WM_OPEN,0,0)
     return False
+first_instance.replaced=False
 
 class Tray:
     """Corre en su hilo. Deja las órdenes en clicks y la botonera las atiende en el suyo."""
@@ -91,7 +149,7 @@ class Tray:
             wc.lpszClassName=CLASS
             wc.hInstance=win32api.GetModuleHandle(None)
             # Explorer avisa con TaskbarCreated cuando la barra aparece o se reinicia.
-            wc.lpfnWndProc={WM_TRAY:self.on_tray,WM_SHOW:self.on_show,WM_NOTE:self.on_note,WM_OPEN:self.on_open,
+            wc.lpfnWndProc={WM_TRAY:self.on_tray,WM_SHOW:self.on_show,WM_NOTE:self.on_note,WM_OPEN:self.on_open,WM_EXIT:self.on_exit,
                 0x10:lambda h,*a:win32gui.DestroyWindow(h),2:self.on_destroy,
                 win32gui.RegisterWindowMessage('TaskbarCreated'):self.on_restart}
             win32gui.RegisterClass(wc)
@@ -145,6 +203,10 @@ class Tray:
 
     def on_open(self,*args):
         self.clicks.put('abrir')
+        return 0
+
+    def on_exit(self,*args):
+        self.clicks.put('salir')
         return 0
 
     def on_restart(self,*args):
