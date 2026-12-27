@@ -3,12 +3,11 @@ import ctypes as ct
 import json, os, re
 import tkinter as tk
 from PIL import ImageTk
-import acciones, nux, simbolos
+import acciones, nux, pantalla, simbolos
 from acciones import valid_keys
 
 FREE,MENU,MORE,APP='Libre','Menú','Más capas','App'
 PAGES={MENU:'menu',MORE:'menu2'}
-BG='#10161e'
 
 class Layers:
     def __init__(self,path,cfg):
@@ -267,11 +266,12 @@ class Hud:
     def __init__(self,root,api=None):
         self.shown=None
         self.photo=None
-        self.top=tk.Toplevel(root,bg=BG)
+        self.api=api
+        self.top=tk.Toplevel(root,bg=simbolos.BG)
         self.top.overrideredirect(True)
         self.top.attributes('-alpha',0,'-topmost',True)
         self.top.geometry(f'{self.WIDTH}x60+0+0')
-        self.canvas=tk.Canvas(self.top,bg=BG,bd=0,highlightthickness=0)
+        self.canvas=tk.Canvas(self.top,bg=simbolos.BG,bd=0,highlightthickness=0)
         self.canvas.pack(fill='both',expand=True)
         if api:
             self.top.update_idletasks()
@@ -283,24 +283,32 @@ class Hud:
     def show(self,title,detail='',cells=None,active=None,icon=simbolos.DEFAULT,color=simbolos.MINT,left=None,looks=None):
         """left es la fracción de tiempo que queda, de 0 a 1."""
         state=(title,detail,tuple(cells.items()) if cells else None,active,icon,color,json.dumps(looks))
-        height=366 if cells else 72
+        height=362 if cells else 76
         c=self.canvas
+        scale,edges=self.place()
+        # Al cambiar la escala o el monitor principal se dibuja de nuevo, sin estirar la imagen.
+        state+=(scale,edges)
         if state!=self.shown:
             fresh=self.shown is None
             self.shown=state
-            image=simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active,looks)
+            image=simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active,looks,scale)
             self.photo=ImageTk.PhotoImage(image,master=self.top)
             c.delete('all')
             c.create_image(0,0,image=self.photo,anchor='nw')
             c.create_rectangle(0,0,0,0,fill=color,width=0,tags='left')
-            x=self.top.winfo_screenwidth()-self.WIDTH-24
-            y=self.top.winfo_screenheight()-height-76
-            self.top.geometry(f'{self.WIDTH}x{height}+{x}+{y}')
+            w,h=image.size
+            x,y=edges[2]-w-round(24*scale),edges[3]-h-round(76*scale)
+            self.top.geometry(f'{w}x{h}+{x}+{y}')
             if fresh:
                 # Opaco a la vista. Con 1 exacto Tk podría quitar el estilo que deja pasar los clics.
                 self.top.attributes('-alpha',.999)
-        y=54 if cells else height-3
-        c.coords('left',16,y,16+(self.WIDTH-32)*max(0,min(1,left or 0)),y+2)
+        y,wide=simbolos.bar_top(height),self.WIDTH-2*simbolos.BAR
+        c.coords('left',*(round(v*scale) for v in (simbolos.BAR,y,simbolos.BAR+wide*max(0,min(1,left or 0)),y+2.5)))
+
+    def place(self):
+        if self.api:
+            return pantalla.primary()
+        return 1,(0,0,self.top.winfo_screenwidth(),self.top.winfo_screenheight())
 
     def hide(self):
         if self.shown is not None:

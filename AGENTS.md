@@ -13,7 +13,8 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 | `perfiles.json` | Equipos, perfiles, programas y teclas |
 | `capas.propias.json` | Cambios de Fuad desde el editor. Fuera de Git. No borrarlo |
 | `capas.py`, `capas.json` | Capas del doble 0, aviso flotante y atajos de cada capa |
-| `simbolos.py`, `iconos/simbolos.*` | Dibujo, íconos y colores del aviso. Conservar la licencia de Lucide |
+| `simbolos.py`, `iconos/simbolos.*` | Dibujo, íconos y colores del aviso. Conservar la licencia de Lucide y la de Barlow (`visor/fuentes/`) |
+| `pantalla.py` | Escala de cada monitor, para que el aviso y la ventana mini se vean nítidos |
 | `acciones.py` | Enlaces, terminal, texto, pasos, reuniones y rutinas de las capas |
 | `marca.py` | Ejecutable propio en .venv para que Windows muestre "Mini Numpad L99" |
 | `nux.py` | Preset, escena y afinador de la NUX MG-50Li por USB MIDI |

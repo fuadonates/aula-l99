@@ -10,6 +10,7 @@ import capas as c
 import bandeja
 import marca
 import nux
+import pantalla
 import simbolos
 
 # Las pruebas no deben tocar lo que recuerda la app instalada.
@@ -580,7 +581,51 @@ class Test(unittest.TestCase):
         plain,on=[simbolos.render((380,366),'Capa IA',cells=cells|{'7':'Atajo propio'},active=k) for k in (None,'8')]
         self.assertEqual(plain.size,(380,366))
         self.assertNotEqual(plain.tobytes(),on.tobytes())
-        self.assertEqual(simbolos.render((380,72),'Aviso','Detalle').size,(380,72))
+        self.assertEqual(simbolos.render((380,76),'Aviso','Detalle').size,(380,76))
+        # Al 150 % se dibuja con más puntos, sin estirar la imagen del 100 %.
+        self.assertEqual(simbolos.render((380,366),'Capa IA',cells=cells,scale=1.5).size,(570,549))
+        for name in (simbolos.TEXTFONT,simbolos.BOLD):
+            self.assertTrue((simbolos.FONTS/name).is_file())
+
+    def test_deep_colors(self):
+        # Todos los colores de capa deben leerse sobre la tecla crema.
+        def light(color):
+            parts=[int(color[i:i+2],16)/255 for i in (1,3,5)]
+            return sum(k*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for k,v in zip((.2126,.7152,.0722),parts))
+        for _,color in simbolos.LAYERS.values():
+            self.assertGreater((light('#f0e0c4')+.05)/(light(simbolos.deep(color))+.05),4)
+
+    def test_notice_scale(self):
+        root=b.tk.Tk()
+        self.addCleanup(root.destroy)
+        root.withdraw()
+        hud=c.Hud(root,None)
+        hud.api=Mock()
+        cells=b.layers.actions('IA')
+        # Monitor principal al 150 % y después al 100 %, con el mismo contenido.
+        for scale,edges,box in [(1.5,(0,0,2560,1440),(570,543,1954,783)),(1,(0,0,1920,1080),(380,362,1516,642))]:
+            with patch.object(pantalla,'primary',return_value=(scale,edges)):
+                hud.show('IA','',cells,left=.5)
+            root.update()
+            top=hud.top
+            self.assertEqual((top.winfo_width(),top.winfo_height(),top.winfo_x(),top.winfo_y()),box)
+            self.assertEqual((hud.photo.width(),hud.photo.height()),box[:2])
+            self.assertEqual(hud.canvas.coords('left')[2],round((simbolos.BAR+170)*scale))
+
+    def test_mini_scale(self):
+        root=b.tk.Tk()
+        self.addCleanup(root.destroy)
+        with patch.object(b.App,'tick'),patch.object(pantalla,'window',return_value=1):
+            a=b.App(root)
+        root.update()
+        width=root.winfo_reqwidth()
+        a.info.config(text='Se conserva')
+        with patch.object(pantalla,'window',return_value=1.5):
+            a.build()
+        root.update()
+        self.assertAlmostEqual(root.winfo_reqwidth()/width,1.5,delta=.03)
+        self.assertEqual(a.info.cget('text'),'Se conserva')
+        self.assertEqual(len(a.buttons),10)
 
     def test_layer_editor(self):
         with tempfile.TemporaryDirectory() as folder:

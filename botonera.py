@@ -7,7 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import acciones, marca, nux, simbolos
+import acciones, marca, nux, pantalla, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
 from capas import FREE, MENU, MORE, PAGES, Hud, Layers
 
@@ -87,42 +87,45 @@ def keyevent(vk,up=False):
     flags=int(extended) | (2 if up else 0)
     win32api.keybd_event(vk, user.MapVirtualKeyW(vk,0),flags,0)
 
-BG='#10161e'
-MINT='#72e4c3'
-INK='#eef3fa'
-MUTED='#afbed0'
+# Los colores del L99, como el aviso.
+BG,INK,MUTED='#e9dcc4','#27242a','#65563f'
+CREAM,DARK,FIELD='#fbf0dc','#292b31','#f0e0c4'
 LABELS={'Claude voz':'Voz Claude','Claude rápido':'Chat Claude'}
 FONT='Segoe UI'
 
 class Pad(tk.Canvas):
-    def __init__(self,parent,key,command):
+    def __init__(self,parent,key,command,z):
+        """z convierte medidas al 100 % a la escala de la pantalla."""
         wide=key=='0'
-        width,height=(318,32) if wide else (102,52)
+        width,height=z(318 if wide else 102),z(32 if wide else 52)
         super().__init__(parent,width=width,height=height,bg=BG,bd=0,
                          highlightthickness=0,takefocus=True,cursor='hand2')
         self.key=key
         self.selected=False
         self.hover=False
-        self.base='#202c3a' if not wide else '#192531'
-        self.shape=self.create_polygon(0,9,0,0,9,0,width-9,0,width,0,width,9,
-            width,height-9,width,height,width-9,height,9,height,0,height,0,height-9,
+        self.base=DARK if wide else CREAM
+        r=z(9)
+        self.shape=self.create_polygon(0,r,0,0,r,0,width-r,0,width,0,width,r,
+            width,height-r,width,height,width-r,height,r,height,0,height,0,height-r,
             smooth=True,fill=self.base)
-        self.create_text(99 if wide else 51,16 if wide else 15,text=key,
-                         font=(FONT,-16,'bold'),fill=MINT if key in '7498' else '#bdd1ee')
-        self.caption=self.create_text(173 if wide else 51,16 if wide else 36,
-                                      font=(FONT,-13,'bold'),fill=INK)
+        self.number=self.create_text(z(99 if wide else 51),z(16 if wide else 15),text=key,font=(FONT,-z(16),'bold'))
+        self.caption=self.create_text(z(173 if wide else 51),z(16 if wide else 36),font=(FONT,-z(13),'bold'))
         self.bind('<Enter>',lambda e:self.paint(True))
         self.bind('<Leave>',lambda e:self.paint(False))
         self.bind('<FocusIn>',lambda e:self.paint(True))
         self.bind('<FocusOut>',lambda e:self.paint(False))
         for event in ('<Button-1>','<Return>','<space>'):
             self.bind(event,lambda e:command())
+        self.paint()
 
     def paint(self,hover=None):
         if hover is not None:
             self.hover=hover
-        self.itemconfigure(self.shape,fill='#165349' if self.selected else
-                           '#32475c' if self.hover else self.base)
+        dark=self.key=='0'
+        self.itemconfigure(self.shape,fill='#8a2b2b' if self.selected else
+                           ('#45474f' if dark else '#ecd9b6') if self.hover else self.base)
+        self.itemconfigure(self.caption,fill=CREAM if dark or self.selected else INK)
+        self.itemconfigure(self.number,fill=CREAM if dark or self.selected else MUTED)
 
     def show(self,action,selected):
         self.itemconfigure(self.caption,text=LABELS.get(action,action))
@@ -143,6 +146,7 @@ class App:
     notice=None
     flash=None
     tray=None
+    body=None
 
     def __init__(self,r):
         self.r=r
@@ -160,57 +164,66 @@ class App:
         self.team=tk.StringVar(value=cfg['equipo'])
         self.mode=tk.StringVar(value='Auto')
         self.profile='Trabajo'
-        body=tk.Frame(r,bg=BG)
-        body.pack(padx=10,pady=9)
+        self.build()
+        r.protocol('WM_DELETE_WINDOW',self.hide)
+        self.hud=Hud(r,user)
+        if layers.error:
+            self.info.config(text=layers.error)
+        self.tick()
+
+    def build(self):
+        """Arma la ventana mini en la escala del monitor donde está."""
+        info=self.info.cget('text') if self.body else 'Clic para simular una tecla'
+        if self.body:
+            self.body.destroy()
+        self.scale=pantalla.window(self.r.winfo_id())
+        z=lambda v:round(v*self.scale)
+        body=self.body=tk.Frame(self.r,bg=BG)
+        body.pack(padx=z(10),pady=z(9))
         bar=tk.Frame(body,bg=BG)
-        bar.pack(fill='x',padx=3)
-        style=dict(bg=BG,fg=INK,activebackground='#304052',activeforeground=INK,
+        bar.pack(fill='x',padx=z(3))
+        style=dict(bg=BG,fg=INK,activebackground=FIELD,activeforeground=INK,
                    relief='flat',bd=0,highlightthickness=0,cursor='hand2',takefocus=True)
         def dropdown(parent,**kw):
             btn=tk.Menubutton(parent,**style,**kw)
-            menu=tk.Menu(btn,tearoff=False,bg='#202c3a',fg=INK,font=(FONT,-14),
-                         activebackground=MINT,activeforeground=BG)
+            menu=tk.Menu(btn,tearoff=False,bg=CREAM,fg=INK,font=(FONT,-z(14)),
+                         activebackground=DARK,activeforeground=CREAM)
             btn.config(menu=menu)
             return btn,menu
-        more,menu=dropdown(bar,text='•••',font=(FONT,-14,'bold'))
+        more,menu=dropdown(bar,text='•••',font=(FONT,-z(14),'bold'))
         more.pack(side='right')
-        tk.Button(bar,text='Vista 3D',font=(FONT,-13,'bold'),command=self.open_viewer,
-                  **dict(style,fg=MINT)).pack(side='right',padx=4)
+        tk.Button(bar,text='Vista 3D',font=(FONT,-z(13),'bold'),command=self.open_viewer,
+                  **style).pack(side='right',padx=z(4))
         menu.add_command(label='Probar teclas',command=self.probe)
         menu.add_separator()
         for text,path in [('Manual','docs/AULA_L99_Manual.pdf'),('Fotos','docs/fotos'),('Vista previa','preview')]:
             menu.add_command(label=text,command=lambda p=path:os.startfile(ROOT/p))
-        self.heading=tk.Label(bar,bg=BG,font=(FONT,-12,'bold'))
+        self.heading=tk.Label(bar,bg=BG,font=(FONT,-z(12),'bold'))
         self.heading.pack(side='left')
         selectors=tk.Frame(body,bg=BG)
-        selectors.pack(fill='x',pady=(5,6))
+        selectors.pack(fill='x',pady=(z(5),z(6)))
         for i,(var,values) in enumerate([(self.team,list(cfg['equipos'])),(self.mode,['Auto',*cfg['perfiles']])]):
             selectors.columnconfigure(i,weight=1,uniform='select')
-            btn,menu=dropdown(selectors,textvariable=var,font=(FONT,-13),indicatoron=True,
-                              anchor='w',padx=9,pady=4)
-            btn.config(bg='#1c2632')
-            btn.grid(row=0,column=i,padx=3,sticky='ew')
+            btn,menu=dropdown(selectors,textvariable=var,font=(FONT,-z(13)),indicatoron=True,
+                              anchor='w',padx=z(9),pady=z(4))
+            btn.config(bg=CREAM)
+            btn.grid(row=0,column=i,padx=z(3),sticky='ew')
             for value in values:
                 menu.add_radiobutton(label=value,variable=var,value=value,command=lambda:self.changed(None))
         grid=tk.Frame(body,bg=BG)
         grid.pack()
         self.buttons={}
         for i,key in enumerate('7894561230'):
-            pad=Pad(grid,key,lambda k=key:self.press(k,True))
-            pad.grid(row=i//3,column=i%3,padx=3,pady=3,columnspan=3 if key=='0' else 1)
+            pad=Pad(grid,key,lambda k=key:self.press(k,True),z)
+            pad.grid(row=i//3,column=i%3,padx=z(3),pady=z(3),columnspan=3 if key=='0' else 1)
             self.buttons[key]=pad
-        self.info=tk.Label(body,text='Clic para simular una tecla',bg=BG,fg=MUTED,
-                           font=(FONT,-13),wraplength=314,justify='left',anchor='w',width=1,height=2)
-        self.info.pack(fill='x',padx=3,pady=2)
-        self.toggle=tk.Button(body,text='Activar Mini Numpad',font=(FONT,-14,'bold'),
-                              command=self.switch,pady=6,**style)
-        self.toggle.pack(fill='x',padx=3,pady=(0,2))
-        r.protocol('WM_DELETE_WINDOW',self.hide)
-        self.hud=Hud(r,user)
+        self.info=tk.Label(body,text=info,bg=BG,fg=MUTED,
+                           font=(FONT,-z(13)),wraplength=z(314),justify='left',anchor='w',width=1,height=2)
+        self.info.pack(fill='x',padx=z(3),pady=z(2))
+        self.toggle=tk.Button(body,text='Activar Mini Numpad' if stop.is_set() else 'Desactivar y soltar teclas',font=(FONT,-z(14),'bold'),
+                              command=self.switch,pady=z(6),**style)
+        self.toggle.pack(fill='x',padx=z(3),pady=(0,z(2)))
         self.redraw()
-        if layers.error:
-            self.info.config(text=layers.error)
-        self.tick()
 
     def open_viewer(self):
         if self.viewer and self.viewer.poll() is None:
@@ -370,9 +383,9 @@ class App:
                       mapping(self.team.get(),self.profile))
         idle=stop.is_set()
         status='Simulación' if idle else 'Activo'
-        self.heading.config(text=f'●  {status}   /   '+(f'Capa {self.layer}' if self.layer else self.profile),fg=MUTED if idle else MINT)
-        self.toggle.config(bg=MINT if idle else '#ffbc9a',fg=BG,
-                           activebackground='#effffd',activeforeground=BG)
+        self.heading.config(text=f'●  {status}   /   '+(f'Capa {self.layer}' if self.layer else self.profile),fg=MUTED if idle else '#1d6b45')
+        self.toggle.config(bg=DARK if idle else '#8a2b2b',fg=CREAM,
+                           activebackground='#45474f' if idle else '#a63a3a',activeforeground=CREAM)
         for key,pad in self.buttons.items():
             pad.show(self.actions.get(key,'Libre'),key==self.last)
 
@@ -526,7 +539,7 @@ class App:
             # La ventana mini suele estar oculta: el motivo se ve en el aviso.
             self.hud.show(*self.notice[:2],icon='triangle-alert',color=simbolos.AMBER,left=(self.notice[2]-now)/4)
         elif self.layer:
-            title={MENU:simbolos.MENU_TITLE,MORE:MORE}.get(self.layer) or f'Capa {self.layer}'
+            title={MENU:simbolos.MENU_TITLE,MORE:MORE}.get(self.layer) or self.layer
             if self.layer=='NUX' and self.pedal_state:
                 slot,name=self.pedal_name or (None,'')
                 title=('' if name and slot==self.pedal_state[0] else 'NUX · ')+nux.describe(
@@ -534,6 +547,9 @@ class App:
             icon,color=layers.look(self.layer)
             looks=layers.looks(self.layer,self.actions)
             active=self.flash[0] if self.flash and now<self.flash[1] else None
+            if self.layer=='NUX' and self.pedal_state and not active:
+                # La escena en uso queda marcada.
+                active=next((k for k,v in self.actions.items() if v==f'Escena {self.pedal_state[1]}'),None)
             self.hud.show(title,'',self.actions,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
         else:
             self.hud.hide()
@@ -705,6 +721,9 @@ class App:
             if self.pending and now>=self.pending[2]:
                 self.flush()
             self.update_hud()
+            if self.body and self.r.winfo_viewable() and pantalla.window(self.r.winfo_id())!=self.scale:
+                # Pasó a un monitor con otra escala.
+                self.build()
         except Exception as exc:
             self.release()
             self.info.config(text=str(exc))
@@ -735,6 +754,7 @@ def main():
     test,hidden='--prueba' in sys.argv,'--bandeja' in sys.argv
     if not test and not first_instance(not hidden):
         return
+    pantalla.declare()
     root=tk.Tk()
     app=App(root)
     if test:
