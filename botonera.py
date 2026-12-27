@@ -7,10 +7,12 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
+from capas import FREE, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
 cfg=json.loads(config.read_text(encoding='utf-8-sig'))
+layers=Layers(ROOT/'capas.json',cfg)
 user=ct.windll.user32
 events=queue.Queue()
 stop=threading.Event()
@@ -69,7 +71,9 @@ def listen(keys,commands):
             user.UnregisterHotKey(None,ident)
 
 def keyevent(vk,up=False):
-    flags=int(vk==163 or vk>=176) | (2 if up else 0)
+    # Flechas, Inicio y Windows son teclas extendidas. Sin la marca pasan por numpad.
+    extended=vk in (33,34,35,36,37,38,39,40,45,46,91,92,163,165) or 173<=vk<=183
+    flags=int(extended) | (2 if up else 0)
     win32api.keybd_event(vk, user.MapVirtualKeyW(vk,0),flags,0)
 
 BG='#10161e'
@@ -115,9 +119,16 @@ class Pad(tk.Canvas):
         self.paint()
 
 class App:
+    layer=None
+    layer_sim=False
+    layer_app=None
+    layer_until=0
+    pending=None
+    hud=None
+
     def __init__(self,r):
         self.r=r
-        r.title('AULA L99  |  Mini 1.2')
+        r.title('AULA L99  |  Mini 1.3')
         r.configure(bg=BG)
         r.resizable(False,False)
         self.held=[]
@@ -167,7 +178,7 @@ class App:
         grid.pack()
         self.buttons={}
         for i,key in enumerate('7894561230'):
-            pad=Pad(grid,key,lambda k=key:self.act(k,True))
+            pad=Pad(grid,key,lambda k=key:self.press(k,True))
             pad.grid(row=i//3,column=i%3,padx=3,pady=3,columnspan=3 if key=='0' else 1)
             self.buttons[key]=pad
         self.info=tk.Label(body,text='Clic para simular una tecla',bg=BG,fg=MUTED,
@@ -177,7 +188,10 @@ class App:
                               command=self.switch,pady=6,**style)
         self.toggle.pack(fill='x',padx=3,pady=(0,2))
         r.protocol('WM_DELETE_WINDOW',self.close)
+        self.hud=Hud(r,user)
         self.redraw()
+        if layers.error:
+            self.info.config(text=layers.error)
         self.tick()
 
     def open_viewer(self):
@@ -225,7 +239,21 @@ class App:
         elif cmd=='enable' and stop.is_set():
             self.switch(confirmed=True)
         elif cmd=='simulate' and arg in self.actions:
-            self.act(arg,True)
+            self.press(arg,True)
+        elif cmd in ('capa','atajo'):
+            try:
+                if cmd=='capa':
+                    name,key,action=json.loads(arg)
+                    layers.assign(name,key,action)
+                    text=f'Capa {name} · Num {key}   /   {action} · Guardado'
+                else:
+                    name,keys=json.loads(arg)
+                    layers.add(name,keys)
+                    text=f'Atajo {name.strip()} guardado'
+                self.redraw(self.profile)
+                self.info.config(text=text)
+            except (ValueError,TypeError,AttributeError,OSError) as exc:
+                self.info.config(text=f'Sin guardar. {exc}')
         elif cmd=='team' and arg in cfg['equipos']:
             self.team.set(arg)
             self.changed(None)
@@ -256,7 +284,8 @@ class App:
         data=json.dumps(dict(team=self.team.get(),profile=self.profile,active=not stop.is_set(),
             mode=self.mode.get(),teams=list(cfg['equipos']),modes=['Auto',*cfg['perfiles']],
             info=self.info.cget('text'),seq=self.sequence,key=self.last,sim=self.simulated,
-            held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
+            layer=self.layer,layers={n:c['teclas'] for n,c in layers.data['capas'].items()},
+            options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
         if data!=self.previous and not self.outbox.full():
             self.outbox.put_nowait(data)
             self.previous=data
@@ -286,10 +315,11 @@ class App:
 
     def redraw(self,profile=None):
         self.profile=profile or (cfg['ventanas'].get(foreground(),'Trabajo') if self.mode.get()=='Auto' else self.mode.get())
-        self.actions=mapping(self.team.get(),self.profile)
+        self.actions=(layers.actions(self.layer,self.layer_app) if self.layer else
+                      mapping(self.team.get(),self.profile))
         idle=stop.is_set()
         status='Simulación' if idle else 'Activo'
-        self.heading.config(text=f'●  {status}   /   {self.profile}',fg=MUTED if idle else MINT)
+        self.heading.config(text=f'●  {status}   /   '+(f'Capa {self.layer}' if self.layer else self.profile),fg=MUTED if idle else MINT)
         self.toggle.config(bg=MINT if idle else '#ffbc9a',fg=BG,
                            activebackground='#effffd',activeforeground=BG)
         for key,pad in self.buttons.items():
@@ -317,6 +347,8 @@ class App:
 
     def disable(self):
         stop.set()
+        self.pending=None
+        self.layer=None
         if self.worker:
             self.worker.join(.5)
         self.release()
@@ -330,6 +362,9 @@ class App:
         if not stop.is_set():
             self.disable()
             return
+        self.pending=None
+        if self.layer:
+            self.set_layer(None)
         if not confirmed and not messagebox.askokcancel('Activar atajos globales','Se reservarán las teclas asignadas del numpad de todos los teclados, también con Ctrl o Ctrl+Mayús. Durante la voz del 7, Ctrl+Inicio y Ctrl+Mayús+Inicio también la detienen. Los atajos de voz pueden activar el micrófono. Usá Bloq Num encendido.'):
             return
         stop.clear()
@@ -339,7 +374,86 @@ class App:
         self.toggle.config(text='Desactivar y soltar teclas')
         self.redraw()
 
-    def act(self,key,simulate=False):
+    def set_layer(self,name):
+        self.layer=name
+        self.layer_until=time.monotonic()+layers.data['cierre_s']
+        self.redraw(self.profile)
+        self.info.config(text=f'Capa {name} · Elegí una tecla. El 0 sigue.' if name else 'Capa cerrada')
+        self.update_hud()
+
+    def flush(self):
+        # El 0 simple espera a que venza el doble toque y conserva su acción.
+        if self.pending:
+            simulate=self.pending[1]
+            self.pending=None
+            self.act('0',simulate)
+
+    def press(self,key,simulate=False):
+        now=time.monotonic()
+        if self.held:
+            self.act(key,simulate)
+        elif self.layer:
+            self.press_layer(key,simulate)
+        elif key=='0' and layers.available(None if simulate else foreground()):
+            limit=layers.data['doble_ms']/1000
+            if self.pending and self.pending[1]==simulate and now-self.pending[0]<=limit:
+                self.pending=None
+                self.mark(key,simulate)
+                self.layer_sim=simulate
+                self.layer_app=None if simulate else foreground()
+                names=layers.available(self.layer_app)
+                self.set_layer(names[0] if names else None)
+            else:
+                self.flush()
+                self.pending=(now,simulate)
+        else:
+            self.flush()
+            self.act(key,simulate)
+
+    def press_layer(self,key,simulate):
+        if not self.layer_sim:
+            # Un atajo de REAPER en otra app podría escribir letras o recargar una página.
+            self.layer_app=foreground()
+            if self.layer not in layers.available(self.layer_app):
+                self.set_layer(None)
+                self.info.config(text='Cambió la app al frente. Capa cerrada sin enviar.')
+                return
+        if key=='0':
+            names=layers.available(self.layer_app)
+            following=names[names.index(self.layer)+1:]
+            self.mark(key,simulate)
+            self.set_layer(following[0] if following else None)
+            return
+        action=self.actions.get(key,FREE)
+        if action in layers.data['repetir'] or action==FREE:
+            self.layer_until=time.monotonic()+layers.data['cierre_s']
+            self.act(key,simulate,action)
+        else:
+            # Se cierra antes de enviar para no salir en un recorte de pantalla.
+            self.set_layer(None)
+            self.act(key,simulate,action)
+
+    def update_hud(self):
+        if not self.hud:
+            return
+        now=time.monotonic()
+        if stop.is_set():
+            self.hud.hide()
+        elif self.held:
+            name=self.actions.get(self.last,'')
+            self.hud.show(f'{LABELS.get(name,name)} · {max(0,int(self.until-now)+1)} s',
+                          f'Repetí Num {self.last} para soltar las teclas')
+        elif self.layer:
+            self.hud.show(f'Capa {self.layer}',f'{max(0,int(self.layer_until-now)+1)} s',self.actions)
+        else:
+            self.hud.hide()
+
+    def mark(self,key,simulate):
+        self.sequence=getattr(self,'sequence',0)+1
+        self.simulated=simulate
+        self.last=key
+
+    def act(self,key,simulate=False,action=None):
         self.sequence=getattr(self,'sequence',0)+1
         self.simulated=simulate
         if self.held:
@@ -349,7 +463,7 @@ class App:
         for k,pad in self.buttons.items():
             pad.selected=k==key
             pad.paint()
-        action=self.actions.get(key,'Libre')
+        action=action or self.actions.get(key,'Libre')
         if action=='Cambiar perfil':
             self.mode.set('Música' if self.profile=='Trabajo' else 'Trabajo')
             self.redraw()
@@ -366,9 +480,9 @@ class App:
                 self.held.append(v)
                 keyevent(v)
             self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Repetí para soltar (45 s)')
-        elif action in cfg['atajos']:
+        elif action in cfg['atajos'] or action in layers.data['atajos']:
             try:
-                for v in cfg['atajos'][action]:
+                for v in cfg['atajos'].get(action) or layers.data['atajos'][action]:
                     self.held.append(v)
                     keyevent(v)
             finally:
@@ -384,6 +498,11 @@ class App:
         try:
             if self.held and time.monotonic()>=self.until:
                 self.release()
+            now=time.monotonic()
+            if self.layer and now>=self.layer_until:
+                self.set_layer(None)
+            if self.pending and now-self.pending[0]>layers.data['doble_ms']/1000:
+                self.flush()
             if self.mode.get()=='Auto':
                 profile=cfg['ventanas'].get(foreground(),'Trabajo')
                 if profile!=self.profile:
@@ -398,7 +517,8 @@ class App:
                 elif not stop.is_set():
                     key,mods=value
                     if self.held or not mods:
-                        self.act(key)
+                        self.press(key)
+            self.update_hud()
         except Exception as exc:
             self.release()
             self.info.config(text=str(exc))

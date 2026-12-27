@@ -20,6 +20,10 @@ details{position:relative}summary{list-style:none;padding:7px 12px}
 dialog{color:#ebf5ff;background:#16222e;border:1px solid #425567;border-radius:12px;max-width:380px;padding:22px;line-height:1.55}
 dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:#102323}
 @media(max-width:780px){#tools{gap:4px;padding:6px}#tools button,#tools select{font-size:12px;padding:6px}#tag{display:none}footer{padding:7px}}
+#layers{max-width:560px;width:calc(100% - 24px)}#layers label{font-size:12px;color:#a9bbd0}
+#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#slots label{display:grid;gap:3px;background:#1c2938;border-radius:8px;padding:7px;min-width:0}#slots b{font-size:16px}#slots select{width:100%;padding:5px}
+#layers input{background:#1c2938;border:1px solid #38495a;border-radius:7px;color:#f1f6ff;padding:7px;font:13px Segoe UI;width:150px}
+#layers h4{margin:14px 0 6px}#layers p{margin:4px 0;font-size:12px;color:#a9bbd0}#saved{color:#89efd4!important;min-height:18px}
 </style>
 <header><div class="row"><h1>AULA <b>L99</b></h1><span id="link" class="signal">Buscando teclado…</span></div>
 <nav><button data-view="perspective" aria-pressed="true">3D</button><button data-view="top">Superior</button><button data-view="display">Panel</button>
@@ -30,9 +34,15 @@ dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:
 <div id="error" role="alert"></div><div id="hint">Arrastrá para girar · Rueda para acercar · Clic para probar</div><div id="tag">Pantalla y luz simuladas</div></main>
 <div id="tools"><select aria-label="Equipo" id="team"></select><select aria-label="Perfil" id="mode"></select>
 <button id="probe" aria-pressed="false">Probar teclas</button><button id="light" aria-pressed="true">Luz virtual</button>
+<button id="edit" disabled>Editar capas</button>
 <button id="toggle" disabled>Activar Mini Numpad</button></div>
 <footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsá una tecla en esta ventana</span></div></footer>
-<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
+<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Tocá dos veces el 0 para abrir las capas. Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
+<dialog id="layers"><div class="row" style="justify-content:space-between"><h3>Capas del Mini Numpad</h3><select id="layer" aria-label="Capa"></select></div>
+<p>Tocá dos veces el 0 para abrirlas. Tus atajos directos no cambian acá.</p><div id="slots"></div>
+<h4>Nuevo atajo</h4><div class="row"><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsá la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button></div>
+<p>Las combinaciones con la tecla Windows se agregan en capas.json.</p>
+<p id="saved" role="status"></p><button id="done">Cerrar</button></dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 const el=id=>document.getElementById(id)
@@ -56,6 +66,32 @@ el('probe').onclick=()=>{
  el('scene').focus()
  el('event').textContent=on?'Tocá un número del Mini Numpad':'Prueba finalizada'
 }
+let editable='',combo=[]
+function slots(){
+ const s=window.current,name=el('layer').value
+ el('slots').replaceChildren(...'789456123'.split('').map(k=>{
+  const box=document.createElement('label'),n=document.createElement('b'),pick=document.createElement('select')
+  n.textContent=k;pick.setAttribute('aria-label','Tecla '+k)
+  for(const v of s.options)pick.add(new Option(v,v))
+  pick.value=s.layers[name][k]||'Libre'
+  pick.onchange=()=>send('capa',JSON.stringify([name,k,pick.value]))
+  box.append(n,pick);return box
+ }))
+}
+el('layer').onchange=slots
+el('edit').onclick=()=>{el('saved').textContent='';el('layers').showModal()}
+el('done').onclick=()=>el('layers').close()
+el('combo').onkeydown=e=>{
+ if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey)return
+ e.preventDefault();e.stopPropagation()
+ if([16,17,18,91,92].includes(e.keyCode))return
+ combo=[...(e.ctrlKey?[17]:[]),...(e.altKey?[18]:[]),...(e.shiftKey?[16]:[]),e.keyCode]
+ el('combo').value=[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Mayús',e.key===' '?'Espacio':e.key.length===1?e.key.toUpperCase():e.key].filter(Boolean).join(' + ')
+ ready()
+}
+const ready=()=>el('add').disabled=!combo.length||!el('name').value.trim()
+el('name').oninput=ready
+el('add').onclick=()=>send('atajo',JSON.stringify([el('name').value.trim(),combo]))
 window.onerror=msg=>el('error').textContent=msg
 window.linkState=s=>{
  const data=[...(s.bt||[]).map(n=>'Bluetooth · '+n),...(s.usb?['USB']:[]),...s.ports]
@@ -72,7 +108,18 @@ window.panelState=s=>{
  el('toggle').disabled=false
  el('toggle').classList.toggle('live',s.active)
  el('toggle').textContent=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
- el('profile').textContent=s.profile+' · '+(s.active?'Activo':'Simulación')
+ el('profile').textContent=(s.layer?'Capa '+s.layer:s.profile)+' · '+(s.active?'Activo':'Simulación')
+ const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options])
+ el('edit').disabled=!names.length
+ if(names.length&&fresh!==editable){
+  editable=fresh
+  if(!el('layer').options.length)for(const v of names)el('layer').add(new Option(v,v))
+  slots()
+ }
+ if(old&&old.info!==s.info){
+  el('saved').textContent=s.info
+  if(s.info.startsWith('Sin guardar'))slots()
+ }
  window.refresh?.(s)
  if(old?.info!==s.info||old?.seq!==s.seq)el('event').textContent=s.info
 }

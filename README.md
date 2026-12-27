@@ -25,6 +25,34 @@ Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Ac
 | 2 | Calculadora en Trabajo, pista anterior en Música |
 | 3 | Explorador en Trabajo, REAPER en Música |
 | 0 | Alternar Trabajo y Música. Elegí Auto para volver al cambio por ventana |
+| 0 dos veces | Abrir las capas |
+
+### Capas
+
+Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre primero la capa de la aplicación al frente. Otro 0 pasa a la capa siguiente y después cierra.
+
+| Num | VS Code | REAPER | Navegador (Chrome y Edge) | Windows |
+| --- | --- | --- | --- | --- |
+| 7 | Paleta | Grabar | Pestaña anterior | Recorte |
+| 8 | Ir a archivo | Reproducir o detener | Nueva pestaña | Portapapeles |
+| 9 | Buscar en todo | Marcador | Pestaña siguiente | Vista de tareas |
+| 4 | Volver | Ir al inicio | Volver | Escritorio anterior |
+| 5 | Depurar | Repetición | Recargar | Mostrar escritorio |
+| 6 | Definición | Dividir | Avanzar | Escritorio siguiente |
+| 1 | Guardar | Deshacer | Reabrir pestaña | Bajar volumen |
+| 2 | Barra lateral | Rehacer | Buscar | Silenciar |
+| 3 | Panel | Guardar | Barra de dirección | Subir volumen |
+
+- La capa se cierra al usar una tecla o a los 6 segundos. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
+- Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
+- Un aviso en la esquina de la pantalla muestra la capa y sus teclas, o el tiempo restante de la voz. No recibe foco ni clics.
+- **Editar capas**, en el gemelo 3D, cambia la acción de cada tecla y crea atajos nuevos. Se guarda en [capas.json](capas.json) sin tocar perfiles.json. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
+- El 0 simple conserva su función y responde 0,35 segundos después, el tiempo de espera del segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
+- Los atajos suponen la configuración de fábrica de cada programa.
+
+Si capas.json tiene un error, las capas se desactivan y los atajos directos siguen funcionando.
+
+**Pendiente en Windows**. Las capas se probaron con envíos simulados. Falta comprobar el doble toque en el panel táctil, el aviso flotante y los atajos en cada programa.
 
 Los atajos de voz dependen de la configuración local de Quick Write. Otro toque asignado libera las teclas. Si Mayús cambia el código que emite el numpad, usá **Desactivar y soltar teclas**. Se liberan automáticamente tras 45 segundos. Evitá escribir mientras estén pulsadas. La app no graba ni envía mensajes. El 9 solo abre el chat. Alt + Espacio puede abrir el menú de Windows si ChatGPT no tiene asignado ese atajo.
 
