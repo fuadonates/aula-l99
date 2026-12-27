@@ -7,7 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import acciones, marca, nux, pantalla, practica, simbolos
+import acciones, marca, nux, pantalla, practica, revision, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
 from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
@@ -764,6 +764,9 @@ class App:
                 self.handle_view('mini','')
             self.r.deiconify()
             self.r.lift()
+        elif name=='revisar':
+            items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load)
+            messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items))
         elif name=='inicio':
             set_autostart(not autostart())
             self.tray.start_on=autostart()

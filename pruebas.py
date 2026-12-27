@@ -12,6 +12,7 @@ import marca
 import nux
 import pantalla
 import practica
+import revision
 import simbolos
 
 # Las pruebas no deben tocar lo que recuerda la app instalada.
@@ -250,6 +251,25 @@ class Test(unittest.TestCase):
         for bad in ('Enviar','Estado','Nada','Claude'):
             data['menu2']['9']=bad
             self.assertRaises(ValueError,b.layers.check,data)
+
+    def test_review(self):
+        load=Mock()
+        load().MidiIn().get_ports.return_value=['NUX MG-50Li MIDI 1']
+        with patch.object(acciones,'find_shortcut',side_effect=lambda n:n!='DeepSeek Harness'), \
+                patch.object(revision,'protocol',return_value=False),patch.object(revision.Path,'is_file',return_value=True), \
+                patch.object(revision.Path,'is_dir',return_value=True),patch.object(revision.shutil,'which',return_value='git'), \
+                patch.object(acciones.os,'startfile',create=True) as start:
+            items=revision.collect(b.cfg,b.layers.data,True,load)
+            text=revision.report(items)
+            self.assertEqual([n for ok,n,_ in items if not ok],['DSH','Codex'])
+            self.assertIn('✗ DSH: No hay un acceso llamado DeepSeek Harness',text)
+            self.assertIn('NUX MG-50Li',text.splitlines()[-1])
+            with patch.object(b.messagebox,'showinfo') as show:
+                self.app().tray_command('revisar')
+            self.assertIn('Falta revisar',show.call_args.args[1])
+            start.assert_not_called()
+        load().MidiIn().open_port.assert_not_called()
+        self.assertTrue(revision.report([(True,'Git','')]).startswith('Todo en orden.'))
 
     def test_practice(self):
         sound=Mock()
@@ -652,7 +672,7 @@ class Test(unittest.TestCase):
         self.assertEqual(t.clicks.qsize(),1)
         t.clicks.get()
         t.gui.GetCursorPos.return_value=(1,2)
-        for chosen,expected in [(5,['salir']),(0,[])]:
+        for chosen,expected in [(5,['salir']),(6,['revisar']),(0,[])]:
             t.gui.TrackPopupMenu.return_value=chosen
             t.on_tray(5,0,0,0x205)
             self.assertEqual([t.clicks.get() for _ in range(t.clicks.qsize())],expected)

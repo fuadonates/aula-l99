@@ -58,27 +58,29 @@ def shortcut_folders():
         if ct.windll.shell32.SHGetFolderPathW(None,number,None,0,path)==0:
             yield Path(path.value),deep
 
-def open_start_app(name):
+def find_start_app(name):
     """Apps del menú Inicio sin acceso directo, como las de la Microsoft Store."""
     try:
         from win32com.client import Dispatch
         items=Dispatch('Shell.Application').NameSpace('shell:AppsFolder').Items()
         found=next((i.Path for i in items if i.Name.lower()==name.lower()),None)
     except Exception:
-        return False
-    if found:
-        os.startfile('shell:AppsFolder\\'+found)
-    return bool(found)
+        return None
+    return 'shell:AppsFolder\\'+found if found else None
 
-def open_shortcut(name):
+def find_shortcut(name):
+    """Acceso directo o app con ese nombre, o None. No abre nada."""
     for folder,deep in shortcut_folders():
         found=next((folder.rglob if deep else folder.glob)(name+'.lnk'),None)
         if found:
-            os.startfile(found)
-            return
-    if open_start_app(name):
-        return
-    raise ValueError(f'No encontré el acceso {name}')
+            return found
+    return find_start_app(name)
+
+def open_shortcut(name):
+    found=find_shortcut(name)
+    if not found:
+        raise ValueError(f'No encontré el acceso {name}')
+    os.startfile(found)
 
 class Key(ct.Structure):
     _fields_=[('vk',w.WORD),('scan',w.WORD),('flags',w.DWORD),('time',w.DWORD),('extra',ct.c_size_t)]
