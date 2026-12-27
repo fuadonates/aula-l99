@@ -51,7 +51,7 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7, el Hub Trabajo Compartido en el 8 y Práctica en el 9. El 4 abre la segunda capa de la aplicación al frente, si tiene: Código en VS Code, Edición en REAPER y Navegador en YouTube.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7, el Hub Trabajo Compartido en el 8 Práctica en el 9 y la hoja con todas las capas en el 3. El 4 abre la segunda capa de la aplicación al frente, si tiene: Código en VS Code, Edición en REAPER y Navegador en YouTube.
 
 | Num | Capa |
 | --- | --- |

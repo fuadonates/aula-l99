@@ -74,7 +74,7 @@ class Layers:
         for key,name in [*data['menu'].items(),*data['menu2'].items()]:
             layer=data['capas'].get(name)
             # Además de capas, el menú admite un acceso directo o un enlace.
-            fits=not layer['app'] if layer else data['acciones'].get(name,[''])[0] in ('acceso','enlace')
+            fits=not layer['app'] if layer else data['acciones'].get(name,[''])[0] in ('acceso','enlace','hoja','parar')
             if key not in list('123456789') or name not in (APP,APP2,FREE) and not fits:
                 raise ValueError(f'menú, tecla {key}')
         for name,look in data['estilo'].items():
