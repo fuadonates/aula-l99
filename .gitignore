@@ -4,6 +4,8 @@ media/
 preview/
 mcp.local.json
 datos.local.json
+estado.json
+estado.tmp
 docs/fotos/
 *.pyc
 

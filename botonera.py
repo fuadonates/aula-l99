@@ -8,11 +8,13 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import nux
+from bandeja import State, Tray, autostart, first_instance, set_autostart
 from capas import FREE, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
 cfg=json.loads(config.read_text(encoding='utf-8-sig'))
+state=State(ROOT/'estado.json')
 layers=Layers(ROOT/'capas.json',cfg)
 user=ct.windll.user32
 events=queue.Queue()
@@ -128,10 +130,11 @@ class App:
     pending=None
     hud=None
     pedal_state=None
+    tray=None
 
     def __init__(self,r):
         self.r=r
-        r.title('AULA L99  |  Mini 1.4')
+        r.title('AULA L99  |  Mini 1.5')
         r.configure(bg=BG)
         r.resizable(False,False)
         self.held=[]
@@ -190,7 +193,7 @@ class App:
         self.toggle=tk.Button(body,text='Activar Mini Numpad',font=(FONT,-14,'bold'),
                               command=self.switch,pady=6,**style)
         self.toggle.pack(fill='x',padx=3,pady=(0,2))
-        r.protocol('WM_DELETE_WINDOW',self.close)
+        r.protocol('WM_DELETE_WINDOW',self.hide)
         self.hud=Hud(r,user)
         self.redraw()
         if layers.error:
@@ -199,8 +202,9 @@ class App:
 
     def open_viewer(self):
         if self.viewer and self.viewer.poll() is None:
+            if not self.outbox.full():
+                self.outbox.put_nowait('focus')
             return
-        self.disable()
         self.previous=None
         self.inbox=queue.Queue()
         self.outbox=queue.Queue(maxsize=8)
@@ -233,7 +237,6 @@ class App:
 
     def handle_view(self,cmd,arg):
         if cmd=='mini':
-            self.disable()
             self.outbox.put_nowait(None)
             self.viewer=None
             self.r.deiconify()
@@ -278,9 +281,9 @@ class App:
             error=self.viewer.returncode
             self.viewer=None
             if not error:
-                self.close()
+                self.hide()
                 return
-            self.disable()
+            self.disable(keep=True)
             self.r.deiconify()
             self.info.config(text='Error 3D. Revisá preview/gemelo.log')
             return
@@ -298,7 +301,7 @@ class App:
             self.previous=data
 
     def probe(self):
-        self.disable()
+        self.disable(keep=True)
         window=tk.Toplevel(self.r)
         window.title('AULA L99 | Prueba local')
         tk.Label(window,text='Con Bloq Num encendido, tocá 7 en el Mini Numpad.\nSolo se muestran números y teclas de navegación.\nSin atajos globales ni activación de voz.',padx=22,pady=14).pack()
@@ -352,7 +355,10 @@ class App:
                 self.reserve_home(False)
         self.info.config(text=f'Num {self.last} · Teclas liberadas' if getattr(self,'last',None) else 'Teclas liberadas')
 
-    def disable(self):
+    def disable(self,keep=False):
+        # keep conserva lo recordado: cerrar o fallar no es una orden de apagar.
+        if not keep:
+            state.set(activo=False)
         stop.set()
         pedal.clear()
         self.pending=None
@@ -375,6 +381,7 @@ class App:
             self.set_layer(None)
         if not confirmed and not messagebox.askokcancel('Activar atajos globales','Se reservarán las teclas asignadas del numpad de todos los teclados, también con Ctrl o Ctrl+Mayús. Durante la voz del 7, Ctrl+Inicio y Ctrl+Mayús+Inicio también la detienen. Los atajos de voz pueden activar el micrófono. Usá Bloq Num encendido.'):
             return
+        state.set(aceptado=True,activo=True)
         stop.clear()
         self.commands=queue.Queue()
         self.worker=threading.Thread(target=listen,args=(list(self.actions),self.commands),daemon=True)
@@ -512,8 +519,31 @@ class App:
                 raise ValueError('Revisá la ruta de '+action+' en perfiles.json')
             subprocess.Popen([str(exe)])
 
+    def tray_command(self,name):
+        if name=='alternar':
+            # El aviso del micrófono se acepta una vez. Después alcanza un clic.
+            self.switch(confirmed=state['aceptado'])
+        elif name=='abrir':
+            self.open_viewer()
+        elif name=='mini':
+            if self.viewer and self.viewer.poll() is None:
+                self.handle_view('mini','')
+            self.r.deiconify()
+            self.r.lift()
+        elif name=='inicio':
+            set_autostart(not autostart())
+            self.tray.start_on=autostart()
+
     def tick(self):
         try:
+            while self.tray and not self.tray.clicks.empty():
+                name=self.tray.clicks.get_nowait()
+                if name=='salir':
+                    self.close()
+                    return
+                self.tray_command(name)
+            if self.tray:
+                self.tray.show(not stop.is_set())
             if self.held and time.monotonic()>=self.until:
                 self.release()
             if self.mode.get()=='Auto':
@@ -523,8 +553,10 @@ class App:
             while not events.empty():
                 kind,value,*when=events.get_nowait()
                 if kind=='error':
-                    self.disable()
+                    self.disable(keep=True)
                     self.info.config(text=value)
+                    if self.tray:
+                        self.tray.notify(value+'. El Mini Numpad quedó apagado.')
                 elif kind=='nux':
                     text,state=value
                     self.pedal_state=state or self.pedal_state
@@ -551,18 +583,54 @@ class App:
             self.release()
             self.info.config(text=str(exc))
 
+    def hide(self):
+        """Cerrar la ventana deja la app en la bandeja. Sin bandeja, termina."""
+        if self.tray and self.tray.window:
+            self.r.withdraw()
+        else:
+            self.close()
+
     def close(self):
-        self.disable()
+        self.disable(keep=True)
+        if self.tray:
+            self.tray.stop()
         if getattr(self,'viewer',None):
             if not self.outbox.full():
                 self.outbox.put_nowait(None)
         self.r.destroy()
 
-if __name__=='__main__':
+def main():
+    test,hidden='--prueba' in sys.argv,'--bandeja' in sys.argv
+    if not test and not first_instance(not hidden):
+        return
     root=tk.Tk()
     app=App(root)
-    if '--mini' not in sys.argv and '--prueba' not in sys.argv:
-        app.open_viewer()
-    if '--prueba' in sys.argv:
+    if test:
         root.after(150,app.probe)
+        root.mainloop()
+        return
+    app.tray=Tray()
+    if not state['inicio']:
+        # Solo la primera vez. Después manda la opción del menú.
+        try:
+            set_autostart(True)
+            state.set(inicio=True)
+            app.tray.notify('Se abrirá con Windows. Clic en el ícono: apagar o activar. Clic derecho: opciones.')
+        except OSError:
+            app.tray.notify('No se pudo configurar el inicio con Windows.')
+    app.tray.start_on=autostart()
+    if hidden and app.tray.window:
+        root.withdraw()
+    elif '--mini' not in sys.argv:
+        app.open_viewer()
+    if state['aceptado'] and state['activo']:
+        app.switch(confirmed=True)
     root.mainloop()
+
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as exc:
+        # pythonw no tiene consola donde mostrar el error.
+        user.MessageBoxW(None,str(exc),'AULA L99',0x10)
+        raise

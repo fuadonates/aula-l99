@@ -7,12 +7,12 @@ Abrí [Iniciar.cmd](Iniciar.cmd). El programa arranca en el gemelo Three.js en s
 - Arrastrá para rotar y usá la rueda para acercar. **3D** restablece el encuadre. **Superior** muestra la distribución. **Panel** acerca el Mini Numpad virtual. Los clics son de prueba. El 0 cambia el perfil.
 - **Probar teclas** desactiva los atajos y muestra códigos VK en la ventana enfocada. Las teclas comunes se iluminan mientras el visor tiene foco. Pueden proceder de cualquier teclado de Windows. No se guarda un historial.
 - **Activar Mini Numpad** pide confirmación. En modo activo, las pulsaciones registradas por Windows se reflejan también con el visor en segundo plano. El 7 intenta mantener Ctrl derecho y Mayús derecha. El 9 abre el chat rápido. La indicación de teclas pulsadas no confirma que Claude esté escuchando.
-- **•••** abre el manual, las fotos, la carpeta de vistas previas o el modo mini. Volvé al gemelo con **Vista 3D**. Para arrancar directamente en modo mini usá `.\.venv\Scripts\pythonw.exe botonera.py --mini`.
+- **•••** abre el manual, las fotos, la carpeta de vistas previas o el modo mini. Volvé al gemelo con **Vista 3D**. Cerrar cualquiera de las dos ventanas deja la app junto al reloj. Para arrancar directamente en modo mini usá `.\.venv\Scripts\pythonw.exe botonera.py --mini`.
 - Se usa WebView2 con pywebview y Three.js r180 incluido en [visor/vendor](visor/vendor/LICENSE). El servidor del visor usa un puerto local temporal y es independiente del servidor MCP. La escena aproxima la unidad fotografiada. El panel y la iluminación son virtuales. No se lee el contenido físico ni se escriben ajustes al operar la escena.
 
 ## Atajos físicos
 
-Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Activar Mini Numpad** en Windows. Los clics con el mouse siguen siendo de prueba. Minimizá la ventana para seguir usando los atajos. Cerrarla los desactiva.
+Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Activar Mini Numpad** en Windows. Los clics con el mouse siguen siendo de prueba. Podés cerrar la ventana: la app sigue en la bandeja y los atajos quedan activos.
 
 | Num | Acción inicial |
 | --- | --- |
@@ -27,11 +27,23 @@ Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Ac
 | 0 | Alternar Trabajo y Música. Elegí Auto para volver al cambio por ventana |
 | 0 dos veces | Abrir las capas |
 
+### Bandeja e inicio con Windows
+
+El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la bandeja, junto al reloj. El ícono es verde si está activado y gris si está apagado. Windows puede guardarlo en la flecha de íconos ocultos. Arrastralo a la barra para verlo siempre.
+
+- **Clic:** apaga o activa el Mini Numpad. Mientras está activado, los numpads no escriben números.
+- **Clic derecho:** abre el gemelo 3D o el modo mini, cambia **Iniciar con Windows** y permite **Salir**.
+- La primera vez que se abre, la app se agrega al inicio de Windows del usuario actual. Arranca sin ventana.
+- Recuerda en `estado.json` si quedó activado, incluso al salir o reiniciar. Solo lo hace después de aceptar una vez el aviso del micrófono.
+- Abrir la app por segunda vez muestra la que ya está en marcha.
+
+**Pendiente**: probar la bandeja y el inicio automático en Windows.
+
 ### Capas
 
 Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre primero la capa de la aplicación al frente. Otro 0 pasa a la capa siguiente y después cierra.
 
-| Num | VS Code | REAPER | Navegador (Chrome y Edge) | Windows |
+| Num | VS Code | REAPER | Navegador (Chrome, Edge y Brave) | Windows |
 | --- | --- | --- | --- | --- |
 | 7 | Paleta | Grabar | Pestaña anterior | Recorte |
 | 8 | Ir a archivo | Reproducir o detener | Nueva pestaña | Explorador de archivos |
