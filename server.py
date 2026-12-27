@@ -29,6 +29,15 @@ def keyboards():
             if d['interface_number']==3 and d['usage_page']==0xff13
             and 'L99' in (d['product_string'] or '').upper()]
 
+def receptores():
+    """Receptor 2.4G. Por Bluetooth el teclado usa el mismo VID y PID, y 05AC:024F no es exclusivo del L99."""
+    return [d['path'] for d in hid.enumerate(0x5ac,0x24f)
+            if d.get('bus_type')!=2 and d['interface_number']==3 and (d['usage_page'],d['usage'])==(0xff60,0x61)
+            and '2.4G' in (d['product_string'] or '').upper()]
+
+class SinRespuesta(IOError):
+    """El teclado no contestó a la consulta previa. No se escribió la hora ni los datos."""
+
 def guard(kind):
     if os.getenv('L99_'+kind) != '1':
         raise PermissionError(f'Envío desactivado. Revisá L99_{kind} en README.md')
@@ -36,7 +45,7 @@ def guard(kind):
 @mcp.tool()
 def estado() -> dict:
     """Identifica panel, teclado por cable y permisos sin abrir dispositivos."""
-    return dict(panel=ports(),teclados_usb=len(keyboards()),
+    return dict(panel=ports(),teclados_usb=len(keyboards()),receptores_24g=len(receptores()),
                 flash=os.getenv('L99_FLASH')=='1',rtc=os.getenv('L99_RTC')=='1',
                 carpeta=str(MEDIA),cpu=psutil.cpu_percent(.15),ram=psutil.virtual_memory().percent)
 
@@ -140,8 +149,37 @@ def subir_gif(archivo:str,intervalo_ms:int=100,enviar:bool=False,modo:Literal['a
     frames[0].save(out,save_all=True,append_images=frames[1:],duration=intervalo_ms,loop=0)
     return upload(data,'gif',enviar,out)
 
-def clock(monitor,enviar):
+def enviar_24g(sequence):
+    """Dos consultas de solo lectura y, si responde un L99, el paquete de hora y datos."""
+    paths=receptores()
+    if len(paths)!=1:
+        raise RuntimeError('No se encontró un único receptor 2.4G del L99')
+    dev=hid.device()
+    dev.open_path(paths[0])
+    try:
+        for _ in range(16):
+            if not dev.read(rtc.DONGLE_PACKET_SIZE,timeout_ms=1):
+                break
+        for tx in sequence:
+            if dev.write(bytes([rtc.REPORT_ID])+tx.outgoing)<=rtc.DONGLE_PACKET_SIZE:
+                raise IOError('Escritura incompleta en '+tx.name)
+            reply=bytes(dev.read(rtc.DONGLE_PACKET_SIZE,timeout_ms=1000))
+            if not reply and tx.name!='rtc-set':
+                raise SinRespuesta('El teclado no responde por 2.4G. Puede estar en reposo o en otro modo.')
+            if not rtc.dongle_replies_match(reply,tx.expected_reply):
+                raise IOError('Respuesta inesperada en '+tx.name)
+    finally:
+        dev.close()
+
+def clock(monitor,enviar,via='cable'):
     now=datetime.now()
+    if via=='2.4g':
+        sequence=rtc.build_dongle_rtc_transfer(now,monitor)
+        if enviar:
+            guard('RTC')
+            with lock:
+                enviar_24g(sequence)
+        return dict(hora=now.isoformat(timespec='seconds'),paquetes=len(sequence),enviado=enviar)
     sequence=rtc.build_rtc_transfer(now,monitor)
     if enviar:
         guard('RTC')

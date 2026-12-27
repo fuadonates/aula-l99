@@ -64,7 +64,15 @@ Abrí [Datos.cmd](Datos.cmd). Muestra una vista aproximada de Real-time Data con
 
 El uso de GPU sale de los contadores de Windows. En la vista lo que falta dice "sin dato". Al teclado se enviaría como cero, porque la pantalla no admite un campo vacío.
 
-El envío requiere autorización de Fuad, el cable, `L99_RTC=1` y `--enviar`. Si un envío falla el programa se detiene sin reintentar. Pendiente comprobar en el equipo la ventana, la lectura de GPU, el clima y el envío.
+El envío requiere autorización de Fuad para esa conexión, `L99_RTC=1` y `--enviar`. Usa el cable, o el receptor con `--via 2.4g`. Si un envío falla el programa se detiene sin reintentar. Con `--una-vez` hace una sola lectura, sin ventana, y termina. En el equipo de Fuad se comprobaron la ventana y el clima. CPU y GPU coincidieron con el Administrador de tareas, 96 % y 11 % frente a 98 % y 11 %. Pendiente probar el envío.
+
+| Conexión | Hora y datos en la pantalla |
+| --- | --- |
+| Cable | Preparado. Pendiente probar en el equipo. |
+| Receptor 2.4G | Preparado y probado con un receptor simulado. Primero hace dos consultas de solo lectura y solo sigue si responde un L99. Otros usuarios lo comprobaron en su L99. Pendiente en el de Fuad. |
+| Bluetooth | No disponible. En el equipo de Fuad solo aparecen teclas y controles multimedia, sin canal HID del fabricante. |
+
+Fondos, fotos y GIF van solo por cable. Por 2.4G el teclado funciona con batería y no se midió cuánto consume el envío continuo. `--cada` acepta hasta 60 segundos.
 
 ## Servidor local MCP
 
@@ -119,4 +127,4 @@ Las muestras locales de `preview/demo` son una tarjeta para foto, un fondo y una
 
 ## Procedencia
 
-Código bajo [GPL v2](LICENSE). panel_protocol.py y rtc_protocol.py son copias de los módulos protocol.py de aula_l99_screen y aula_l99_hacky del [proyecto de gavindi](https://github.com/gavindi/Aula_L99_Linux/tree/30f170afa1757b26ff038b46c8eda19e8b340e42/tools). La adaptación de transportes a Windows está en server.py. Las fotos, el manual y las capturas conservan sus derechos originales. No publiques tus fotos ni tus rutas personales al compartir el código.
+Código bajo [GPL v2](LICENSE). rtc_protocol.py es la copia de la versión 0.10.24, que corrige el formato del receptor 2.4G. panel_protocol.py conserva la revisión enlazada. Ambos son copias de los módulos protocol.py de aula_l99_screen y aula_l99_hacky del [proyecto de gavindi](https://github.com/gavindi/Aula_L99_Linux/tree/30f170afa1757b26ff038b46c8eda19e8b340e42/tools). La adaptación de transportes a Windows está en server.py. Las fotos, el manual y las capturas conservan sus derechos originales. No publiques tus fotos ni tus rutas personales al compartir el código.
