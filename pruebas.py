@@ -12,6 +12,7 @@ import marca
 import nux
 import pantalla
 import practica
+import registro
 import revision
 import hoja
 import simbolos
@@ -661,6 +662,42 @@ class Test(unittest.TestCase):
             a.disable()
             pedal.clear.assert_called_once()
         send.assert_not_called()
+
+    def test_errors(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'preview'/'botonera.log'
+            with patch.object(registro,'PATH',path):
+                a=self.app()
+                a.tray=None
+                a.hud=Mock()
+                b.stop.clear()
+                try:
+                    # Un error que se repite se anota y se avisa una vez, y la app sigue.
+                    with patch.object(a,'remember',side_effect=RuntimeError('fallo raro')):
+                        for _ in range(3):
+                            a.tick()
+                    self.assertEqual(path.read_text(encoding='utf8').count('RuntimeError: fallo raro'),1)
+                    self.assertEqual(a.notice[:2],('Algo falló','fallo raro'))
+                    a.notice=None
+                    # Un programa sin instalar se ve en el aviso.
+                    with patch.object(a,'launch',side_effect=ValueError('Revisa la ruta')):
+                        a.act('5',False,'REAPER')
+                    self.assertEqual(a.notice[0],'REAPER · No abrió')
+                finally:
+                    b.stop.set()
+                path.write_bytes(b'x'*(registro.LIMIT+1))
+                with patch.object(registro.sys,'stderr',None):
+                    registro.fatal(ImportError,ImportError('x',name='psutil'),None)
+                self.assertLess(path.stat().st_size,registro.LIMIT)
+                box=registro.ct.windll.user32.MessageBoxW
+                self.assertIn('Iniciar.cmd',box.call_args.args[1])
+                try:
+                    json.loads('{\n"a":')
+                except ValueError as exc:
+                    with patch.object(registro.sys,'stderr',None):
+                        registro.fatal(type(exc),exc,None)
+                self.assertIn('línea 2',box.call_args.args[1])
+            self.assertEqual(registro.explain(ValueError('normal')),'normal')
 
     def test_state(self):
         with tempfile.TemporaryDirectory() as folder:
