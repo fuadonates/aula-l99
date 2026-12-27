@@ -256,6 +256,28 @@ class Test(unittest.TestCase):
         a.press('4')
         self.assertEqual(self.send.call_args_list,[call(17),call(75),call(75,True),call(17,True),call(17),call(67),call(67,True),call(17,True)])
 
+    def test_stop_key(self):
+        with patch.object(b,'practice',practica.Practice(Mock())) as practice:
+            a=self.layered('')
+            a.hud=Mock()
+            b.stop.clear()
+            self.addCleanup(b.stop.set)
+            def shown():
+                a.set_layer(c.MORE)
+                a.update_hud()
+                args=a.hud.show.call_args.args
+                return args[2]['1'],args[7]['1']['texto']
+            self.assertEqual(shown(),(c.FREE,''))
+            a.press('1')
+            self.assertEqual(a.layer,c.MORE)
+            practice.run('metronomo','alternar',0)
+            self.assertEqual(shown(),('Parar','Parar metrónomo'))
+            practice.run('tiempo',5,0)
+            self.assertEqual(shown(),('Parar','Parar todo'))
+            a.press('1')
+            self.assertEqual((a.layer,practice.on,practice.ends),(None,False,None))
+            practice.play.assert_called_with(None)
+
     def test_sheet_key(self):
         a=self.layered('')
         a.open_sheet=Mock()

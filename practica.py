@@ -112,6 +112,10 @@ class Practice:
             self.tempo(round(60*(len(self.taps)-1)/(self.taps[-1]-self.taps[0])))
 
     def run(self,kind,value,when):
+        if kind=='parar':
+            self.stop()
+            self.ends=None
+            return 'Detenido'
         if kind=='tempo':
             self.tempo(self.bpm+value)
         elif kind=='tiempo':
@@ -137,6 +141,10 @@ class Practice:
         else:
             self.tap(when)
         return self.describe()
+
+    def running(self):
+        """Lo que está en marcha, para la tecla que lo detiene."""
+        return 'Parar todo' if self.on and self.ends else 'Parar metrónomo' if self.on else 'Parar tiempo' if self.ends else ''
 
     def describe(self):
         rise=f' a {self.top()}' if self.bars else ''
