@@ -12,6 +12,9 @@
     "2": "NUX",
     "3": "Apps"
   },
+  "menu2": {
+    "7": "Textos"
+  },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
     "VS Code": {
@@ -84,6 +87,26 @@
         "2": "Detener",
         "3": "Pegar y enviar"
       }
+    },
+    "Antigravity": {
+      "app": "antigravity.exe",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Conversación ←",
+        "8": "Nuevo chat",
+        "9": "Conversación →",
+        "4": "Hablar",
+        "5": "Buscar chat",
+        "6": "Enviar",
+        "1": "Terminal",
+        "2": "Panel lateral",
+        "3": "Ir a archivo"
+      }
+    },
+    "Textos": {
+      "app": "",
+      "cierre_s": 20,
+      "teclas": {}
     },
     "NUX": {
       "app": "",
@@ -241,7 +264,14 @@
     "Nuevo chat": [17, 78],
     "Buscar chat": [17, 75],
     "Modelo": [17, 16, 73],
-    "Detener": [27]
+    "Detener": [27],
+    "Conversación ←": [18, 38],
+    "Conversación →": [18, 40],
+    "Hablar": [17, 77],
+    "Terminal": [17, 74],
+    "Panel lateral": [17, 16, 66],
+    "Aceptar paso": [18, 13],
+    "Rechazar paso": [18, 16, 8]
   },
   "nux": {
     "Escena 1": ["escena", 1],
@@ -292,6 +322,8 @@
     "Pestaña →",
     "Sesión ←",
     "Sesión →",
+    "Conversación ←",
+    "Conversación →",
     "Avanzar",
     "Escena 1",
     "Escena 2",

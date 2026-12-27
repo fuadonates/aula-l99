@@ -6,7 +6,8 @@ from PIL import ImageTk
 import acciones, nux, simbolos
 from acciones import valid_keys
 
-FREE,MENU,APP='Libre','Menú','App'
+FREE,MENU,MORE,APP='Libre','Menú','Más capas','App'
+PAGES={MENU:'menu',MORE:'menu2'}
 BG='#10161e'
 
 class Layers:
@@ -16,7 +17,7 @@ class Layers:
         self.own_path=path.with_name('capas.propias.json')
         self.error=None
         self.own={}
-        self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},atajos={},nux={},acciones={},estilo={},carpeta='',repetir=[])
+        self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},menu2={},atajos={},nux={},acciones={},estilo={},carpeta='',repetir=[])
         bad=(OSError,ValueError,TypeError,KeyError,AttributeError)
         try:
             data=self.data|json.loads(path.read_text(encoding='utf-8-sig'))
@@ -55,8 +56,8 @@ class Layers:
                     raise ValueError(f'{name}: {step} no se puede usar en una rutina')
         if not isinstance(data['carpeta'],str):
             raise ValueError('carpeta')
-        for key,name in data['menu'].items():
-            if key not in list('123456789') or name!=APP and (name not in data['capas'] or data['capas'][name]['app']):
+        for key,name in [*data['menu'].items(),*data['menu2'].items()]:
+            if key not in list('123456789') or name not in (APP,FREE) and (name not in data['capas'] or data['capas'][name]['app']):
                 raise ValueError(f'menú, tecla {key}')
         for name,look in data['estilo'].items():
             if name not in data['capas'] or not set(look.get('teclas',{}))<=set('123456789'):
@@ -69,7 +70,7 @@ class Layers:
         for name,layer in data['capas'].items():
             if not isinstance(layer['app'],str):
                 raise ValueError(f'app de {name}')
-            if name in (MENU,APP):
+            if name in (MENU,MORE,APP):
                 raise ValueError(f'nombre de capa {name}')
             if not 2<=layer.get('cierre_s',data['cierre_s'])<=60:
                 raise ValueError(f'cierre_s de {name}')
@@ -96,17 +97,20 @@ class Layers:
     def apps(self,name):
         return [a.strip() for a in self.data['capas'][name]['app'].lower().split(',') if a.strip()]
 
-    def menu(self,app=None):
+    def menu(self,app=None,page=MENU):
         """Capa que abre cada número. App es la capa de la aplicación al frente."""
         names=self.available(app)
         own=[n for n in names if self.data['capas'][n]['app']]
-        keys={k:(own[0] if own else FREE) if v==APP else v for k,v in self.data['menu'].items()}
-        # Una capa nueva sin lugar asignado usa la primera tecla libre.
-        rest=[n for n in names if n not in own and n not in keys.values()]
-        return keys|dict(zip([k for k in '789456123' if k not in keys],rest))
+        pages={p:{k:(own[0] if own else FREE) if v==APP else v for k,v in self.data[p].items()} for p in PAGES.values()}
+        # Una capa nueva sin lugar asignado usa la primera tecla libre, de la primera página o de la segunda.
+        placed={*own,*pages['menu'].values(),*pages['menu2'].values()}
+        free=[(p,k) for p in pages for k in '789456123' if k not in pages[p]]
+        for (p,k),name in zip(free,[n for n in names if n not in placed]):
+            pages[p][k]=name
+        return pages[PAGES[page]]
 
     def actions(self,name,app=None):
-        keys=self.menu(app) if name==MENU else self.data['capas'][name]['teclas']
+        keys=self.menu(app,name) if name in PAGES else self.data['capas'][name]['teclas']
         return {k:keys.get(k,FREE) for k in '789456123'}|{'0':'Salir' if name==MENU else MENU}
 
     def look(self,name):
@@ -117,9 +121,12 @@ class Layers:
 
     def looks(self,name,cells):
         """Íconos y colores propios de cada tecla. En el menú son los de la capa que abre."""
-        if name==MENU:
+        if name in PAGES:
             return {k:dict(icono=self.look(v)[0],color=self.look(v)[1]) for k,v in cells.items() if v in self.data['capas']}
-        return self.data['estilo'].get(name,{}).get('teclas',{})
+        # Una frase propia no tiene ícono de fábrica.
+        own={k:dict(icono='file-text') for k,v in cells.items()
+             if v not in simbolos.ACTIONS and self.data['acciones'].get(v,[''])[0]=='texto'}
+        return merge(own,self.data['estilo'].get(name,{}).get('teclas',{}))
 
     def steps(self,data=None):
         """Lo que puede abrir una rutina. Sin atajos: irían a la app que quede al frente."""
@@ -151,16 +158,46 @@ class Layers:
             branch(own,'estilo',name,'teclas').pop(key,None)
         self.change(edit)
 
-    def place(self,key,name):
+    def place(self,page,key,name):
         """Pone una capa en una tecla del menú. La que estaba ahí pasa al lugar de la otra."""
-        menu=dict(self.data['menu'])
-        old=next((k for k,v in menu.items() if v==name),None)
-        if key in menu and old:
-            menu[old]=menu[key]
-        elif old:
-            raise ValueError('Elige una tecla que ya tenga una capa')
-        menu[key]=name
-        self.change(lambda own:own.update(menu=menu))
+        if page not in PAGES or name==FREE:
+            raise ValueError('Elige una capa')
+        menus={p:dict(self.data[p]) for p in PAGES.values()}
+        for menu in menus.values():
+            for k,v in menu.items():
+                if v==name:
+                    menu[k]=menus[PAGES[page]].get(key,FREE)
+        menus[PAGES[page]][key]=name
+        self.change(lambda own:own.update(menus))
+
+    def phrase(self,name,text,layer,key):
+        """Crea o cambia un texto y lo deja en una tecla."""
+        self.known(layer,key)
+        name=name.strip()
+        if not text.strip():
+            raise ValueError('Escribe el texto')
+        if len(text)>500:
+            raise ValueError('El texto admite hasta 500 caracteres')
+        if self.data['acciones'].get(name,[''])[0]!='texto':
+            self.fresh(name)
+        def edit(own):
+            branch(own,'acciones')[name]=['texto',text]
+            if self.data['capas'][layer]['teclas'].get(key)!=name:
+                branch(own,'capas',layer,'teclas')[key]=name
+                branch(own,'estilo',layer,'teclas').pop(key,None)
+        self.change(edit)
+
+    def forget(self,name):
+        """Elimina una frase propia y libera sus teclas."""
+        if name in self.base['acciones'] or self.data['acciones'].get(name,[''])[0]!='texto':
+            raise ValueError('Solo se eliminan las frases que creaste')
+        def edit(own):
+            del own['acciones'][name]
+            for layer in own.get('capas',{}).values():
+                for key,action in layer.get('teclas',{}).items():
+                    if action==name:
+                        layer['teclas'][key]=FREE
+        self.change(edit)
 
     def style(self,name,key='',icon=None,color=None):
         self.known(name,key)
@@ -179,12 +216,18 @@ class Layers:
         self.change(lambda own:branch(own,'acciones').update({name:['rutina',steps]}))
 
     def restore(self,name,key=''):
-        """Vuelve a lo que trae capas.json."""
-        if name==MENU:
-            self.change(lambda own:own.pop('menu',None))
+        """Vuelve a lo que trae capas.json, también el texto o los pasos de esas teclas."""
+        if name in PAGES:
+            # Las dos páginas juntas: una capa pudo pasar de una a otra.
+            self.change(lambda own:[own.pop(p,None) for p in PAGES.values()])
             return
         self.known(name,key)
         def edit(own):
+            for layer in (self.base,self.data):
+                keys=layer['capas'][name]['teclas']
+                for action in [keys.get(key)] if key else keys.values():
+                    if action in self.base['acciones']:
+                        branch(own,'acciones').pop(action,None)
             if key:
                 branch(own,'capas',name,'teclas').pop(key,None)
                 branch(own,'estilo',name,'teclas').pop(key,None)
@@ -193,12 +236,15 @@ class Layers:
                     branch(own,part).pop(name,None)
         self.change(edit)
 
-    def add(self,name,keys):
-        name=name.strip()
+    def fresh(self,name):
         if not 1<=len(name)<=20:
             raise ValueError('El nombre debe tener entre 1 y 20 caracteres')
         if name in self.reserved() or name in self.data['atajos'] or name in self.data['nux'] or name in self.data['acciones']:
             raise ValueError(f'Ya existe {name}')
+
+    def add(self,name,keys):
+        name=name.strip()
+        self.fresh(name)
         if not valid_keys(keys):
             raise ValueError('Combinación no válida')
         self.change(lambda own:branch(own,'atajos').update({name:keys}))

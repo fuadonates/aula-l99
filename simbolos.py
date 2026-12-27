@@ -8,7 +8,7 @@ MINT,AMBER='#72e4c3','#ffc070'
 DEFAULT='keyboard'
 # Capa: ícono y color.
 LAYERS={
-    'Menú':('layout-grid',MINT),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
+    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
     'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),'Claude':('message-square','#e39a7b'),
@@ -31,6 +31,8 @@ ACTIONS={
     'Pegar y enviar':'clipboard-paste','Enviar':'send','Resumir':'file-text','Corregir':'spell-check','Explicar':'lightbulb',
     'Sesión ←':'chevrons-left','Sesión →':'chevrons-right','Nuevo chat':'square-pen','Buscar chat':'search',
     'Modelo':'cpu','Detener':'circle-stop','Claude app':'message-square','Focusrite':'headphones',
+    'Conversación ←':'arrow-left','Conversación →':'arrow-right','Hablar':'mic','Terminal':'square-terminal',
+    'Panel lateral':'panel-right','Aceptar paso':'list-checks','Rechazar paso':'undo-2',
     'Tocar guitarra':'guitar','Programar':'code',
     'Micrófono':'mic','Cámara':'video','Compartir':'screen-share','Levantar mano':'hand','Chat reunión':'message-circle',
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
@@ -126,9 +128,10 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
         if zero:
             label(d,x+18,y+20,key,'seguisb.ttf',14,MUTED,20)
             f=font('segoeui.ttf',14)
-            half=d.textlength(action,font=f)/S/2
+            text=EXIT.get(action,action)
+            half=d.textlength(text,font=f)/S/2
             symbol(d,x+bw/2-half-7,y+20,name,17,MUTED)
-            label(d,x+bw/2+8,y+20,action,'segoeui.ttf',14,INK,bw-90)
+            label(d,x+bw/2+8,y+20,text,'segoeui.ttf',14,INK,bw-90)
             continue
         label(d,x+13,y+14,key,'seguisb.ttf',13,OFF if free else MUTED,20)
         if action in TEXT and not custom:
@@ -139,3 +142,5 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
     return im.resize(size,Image.LANCZOS)
 
 MENU_TITLE='Elige una capa'
+# Dos toques del 0 en el menú abren la segunda página.
+EXIT={'Salir':'Salir  ·  00 más capas'}

@@ -46,17 +46,17 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7.
 
 | Num | Capa |
 | --- | --- |
-| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador o Claude. En otra aplicación queda libre |
+| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude o Antigravity. En otra aplicación queda libre |
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
 | 3 | Apps |
 
-El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva sin número asignado toma la primera tecla libre.
+El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Una capa nueva sin número asignado toma la primera tecla libre de las dos páginas.
 
 | Num | VS Code | REAPER | Navegador (Chrome, Edge y Brave) | Windows |
 | --- | --- | --- | --- | --- |
@@ -76,14 +76,22 @@ Capa **Claude**, con su app de escritorio al frente:
 | --- | --- | --- |
 | Sesión anterior / Nuevo chat / Sesión siguiente | Dictado de Windows / Buscar chat / Enviar | Modelo / Detener / Pegar y enviar |
 
-Los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. **Pendiente**: probar esta capa en Windows.
+Capa **Antigravity**, con su app al frente:
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Conversación anterior / Nuevo chat / Conversación siguiente | Hablar / Buscar chat / Enviar | Terminal / Panel lateral / Ir a archivo |
+
+Son los atajos de la [app Antigravity](https://antigravity.google/docs/cheatsheet/). El editor Antigravity IDE es otro programa y usa los suyos. Aceptar paso y Rechazar paso se pueden asignar desde **Editar capas**: responden a lo que el agente pide permiso para hacer. **Pendiente**: confirmar en Windows que el proceso se llama `antigravity.exe` y probar sus teclas.
+
+En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. **Pendiente**: probar esta capa en Windows.
 
 - La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas, Multimedia y Claude, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
 - Cada capa tiene su color. Los íconos y colores están en `simbolos.py`. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
 - Las herramientas usan sus logos, en `iconos/logos/`. Claude, ChatGPT, Codex, Antigravity, DeepSeek y GitHub salen de [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.107.0 (MIT), VS Code de [Devicon](https://github.com/devicons/devicon) (MIT), PowerShell de [su repositorio](https://github.com/PowerShell/PowerShell) (MIT) y REAPER del tema [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL v3). Son marcas de sus dueños.
-- **Editar capas**, en el gemelo 3D, muestra las teclas como en el aviso. Al elegir una se cambia su acción, su ícono y su color. También ordena el menú, cambia el aspecto de una capa entera, edita los pasos de una rutina, crea atajos y restaura lo original.
+- **Editar capas**, en el gemelo 3D, muestra las teclas como en el aviso. Al elegir una se cambia su acción, su ícono y su color. También ordena el menú, cambia el aspecto de una capa entera, edita los pasos de una rutina y las frases, crea atajos y restaura lo original.
 - Esos cambios se guardan al momento en `capas.propias.json`, fuera de Git, y se suman a [capas.json](capas.json). Así un `git pull` no los pisa ni choca con ellos. No tocan perfiles.json. Si el archivo tiene un error, se usan las capas originales y el editor no guarda encima. **Pendiente**: probar el editor nuevo en Windows. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
 - El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
@@ -106,6 +114,12 @@ Los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en e
 - **Multimedia**: Retroceder y Adelantar envían las flechas a la ventana al frente.
 - **Reuniones**: solo envía con Zoom, Teams o una pestaña de Meet al frente. Si falta la reunión o la aplicación no tiene ese atajo, el aviso lo dice. Compartir no funciona en Meet, y en Zoom solo con el foco en la barra de la reunión. Chat no funciona en Teams.
 - **Git**: abre PowerShell en la `carpeta` de capas.json y deja la ventana abierta.
+
+### Textos
+
+Escribe frases guardadas donde esté el cursor, sin enviarlas ni tocar el portapapeles. Empieza vacía. En **Editar capas**, elegí la capa Textos, una tecla y **Nueva frase**. Admite 500 caracteres en una sola línea.
+
+Las frases quedan en `capas.propias.json`, solo en este PC y sin cifrar. No sirve para claves. Con el mismo editor se cambian los textos de Resumir, Corregir y Explicar de la capa IA. **Pendiente**: probarla en Windows.
 
 ### Apps
 
