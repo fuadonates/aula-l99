@@ -70,7 +70,10 @@ class Layers:
         if not isinstance(data['carpeta'],str):
             raise ValueError('carpeta')
         for key,name in [*data['menu'].items(),*data['menu2'].items()]:
-            if key not in list('123456789') or name not in (APP,FREE) and (name not in data['capas'] or data['capas'][name]['app']):
+            layer=data['capas'].get(name)
+            # Además de capas, el menú admite un acceso directo o un enlace.
+            fits=not layer['app'] if layer else data['acciones'].get(name,[''])[0] in ('acceso','enlace')
+            if key not in list('123456789') or name not in (APP,FREE) and not fits:
                 raise ValueError(f'menú, tecla {key}')
         for name,look in data['estilo'].items():
             if name not in data['capas'] or not set(look.get('teclas',{}))<=set('123456789'):

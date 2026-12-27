@@ -237,6 +237,19 @@ class Test(unittest.TestCase):
             self.assertIsNone(a.last_app)
             self.send.assert_not_called()
 
+    def test_menu_shortcut(self):
+        a=self.layered('')
+        with patch.object(b.acciones,'open_shortcut') as shortcut:
+            a.set_layer(c.MORE)
+            self.assertEqual((a.actions['7'],a.actions['8']),('Textos','Hub'))
+            a.press('8')
+            shortcut.assert_called_once_with('Hub Trabajo Compartido')
+        self.assertIsNone(a.layer)
+        data=json.loads(json.dumps(b.layers.data))
+        for bad in ('Enviar','Estado','Nada','Claude'):
+            data['menu2']['9']=bad
+            self.assertRaises(ValueError,b.layers.check,data)
+
     def test_terminal_layer(self):
         self.assertEqual(c.program_name('miapp.exe'),'Miapp')
         a=self.layered('windowsterminal.exe','7')
@@ -813,12 +826,12 @@ class Test(unittest.TestCase):
             self.assertEqual(l.actions('Textos')['7'],c.FREE)
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
-            l.place(c.MORE,'8','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['8']),(c.FREE,'Git'))
+            l.place(c.MORE,'9','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['9']),(c.FREE,'Git'))
             l.place(c.MENU,'1','Textos')
             self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
             l.restore(c.MORE)
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos'}))
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos','8':'Hub'}))
 
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])

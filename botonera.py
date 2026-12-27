@@ -566,8 +566,11 @@ class App:
         action=self.actions.get(key,FREE)
         if self.layer in PAGES:
             self.mark(key,simulate)
-            if action!=FREE:
+            if action in layers.data['capas']:
                 self.set_layer(action)
+            elif action!=FREE:
+                self.set_layer(None)
+                self.act(key,simulate,action)
             elif not simulate and key==(back:=self.way_back())[0] and back[1]:
                 name,window=back[1]
                 raise_window(window)

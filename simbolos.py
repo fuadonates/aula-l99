@@ -41,14 +41,14 @@ ACTIONS={
     'PowerShell':'square-terminal','GitHub':'folder-git-2','Pull requests':'git-pull-request',
     'VS Code':'code-xml','REAPER':'audio-lines','Calculadora':'calculator',
     'Voz Claude':'mic','Chat Claude':'message-square',
-    'Antigravity':'rocket','Codex':'terminal','DSH':'bot',
+    'Antigravity':'rocket','Codex':'terminal','DSH':'bot','Hub':'layers',
     'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge','Último preset':'undo-2',
 }
 # Teclas y capas de una herramienta: su logo, con sus colores y proporciones.
 LOGOS={
     'Claude':'claude.png','Chat Claude':'claude.png','Claude app':'claude.png','Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
     'VS Code':'vscode.png','REAPER':'reaper.png','GitHub':'github.png','PowerShell':'powershell.png',
-    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png',
+    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png','Hub':'hub.png',
 }
 # Las escenas se distinguen mejor por su número.
 TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3'}

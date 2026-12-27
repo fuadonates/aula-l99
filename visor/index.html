@@ -192,9 +192,9 @@ function editor(){
  const whole=!chosen,action=whole?'':cells[chosen]||FREE
  el('whole').hidden=menu;el('whole').setAttribute('aria-pressed',whole)
  el('what').textContent=whole?'Capa '+layer:'Tecla '+chosen
- el('actionField').hidden=whole;el('actionLabel').textContent=menu?'Capa que abre':'Acción'
+ el('actionField').hidden=whole;el('actionLabel').textContent=menu?'Lo que abre':'Acción'
  const placed=[...Object.values(s.menu),...Object.values(s.menu2)]
- const list=menu?[...(action===FREE?[FREE]:[]),'App',...Object.keys(s.layers).filter(n=>placed.includes(n))]:s.options
+ const list=menu?[...(action===FREE?[FREE]:[]),'App',...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&n!=='App'&&n!==FREE)]:s.options
  el('action').replaceChildren(...list.map(v=>new Option(v==='App'&&menu?'La de la app al frente':v,v)))
  el('action').value=action
  const steps=!whole&&!menu&&s.routines[action]

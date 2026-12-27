@@ -13,7 +13,8 @@
     "3": "Apps"
   },
   "menu2": {
-    "7": "Textos"
+    "7": "Textos",
+    "8": "Hub"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -328,6 +329,7 @@
     "GitHub": ["enlace", "https://github.com/fuadonates/aula-l99"],
     "Pull requests": ["enlace", "https://github.com/fuadonates/aula-l99/pulls"],
     "Claude app": ["acceso", "Claude"],
+    "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],
     "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],
     "Programar": ["rutina", ["VS Code", "PowerShell", "Claude app"]]

@@ -46,7 +46,7 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7 y el Hub Trabajo Compartido en el 8.
 
 | Num | Capa |
 | --- | --- |
@@ -56,7 +56,7 @@ Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las dem
 | 1 / 2 | Git / NUX |
 | 3 | Apps |
 
-El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Una capa nueva sin número asignado toma la primera tecla libre de las dos páginas.
+El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Además de capas admiten un acceso directo o un enlace de la sección `acciones`, como `Hub`, que abre el acceso **Hub Trabajo Compartido** del escritorio o del menú Inicio y también arranca su servidor (**pendiente** de probar en el PC). Una capa nueva sin número asignado toma la primera tecla libre de las dos páginas.
 
 | Num | VS Code | REAPER | Navegador (Chrome, Edge y Brave) | Windows |
 | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los d
 - La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas, Multimedia y Claude, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar. **Ir a** abre la capa cuando la ventana ya está al frente; si Windows no la trae en 1 segundo, avisa y no envía nada. Las capturas de Fuad del 27 de diciembre de 2026 muestran **Ir a Claude** y el nombre del programa en el 7. **Pendiente**: confirmar que trae la ventana.
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
-- El diseño usa los colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras. La letra es [Barlow Semi Condensed](https://github.com/jpt/barlow), con licencia OFL, en `visor/fuentes/`. En la capa NUX queda marcada la escena en uso.
+- El diseño usa los colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras. El logo del Hub sale de su propio repositorio. La letra es [Barlow Semi Condensed](https://github.com/jpt/barlow), con licencia OFL, en `visor/fuentes/`. En la capa NUX queda marcada la escena en uso.
 - El aviso sale en el monitor principal y se dibuja a su escala real (`pantalla.py`), así no se ve borroso al 125 % o 150 %. Si cambia la escala o el monitor principal, se vuelve a dibujar. La ventana mini se ajusta al pasar a un monitor con otra escala. **Pendiente**: probarlo en el PC con los dos monitores. Con Python para Windows bajo Wine se comprobaron el tamaño y la posición al 100 % y 150 %, con un solo monitor.
 - Cada capa tiene su color. Los íconos y colores están en `simbolos.py`, que los oscurece para que se lean sobre las teclas crema. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
 - Las herramientas usan sus logos, en `iconos/logos/`. Claude, ChatGPT, Codex, Antigravity, DeepSeek y GitHub salen de [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.107.0 (MIT), VS Code de [Devicon](https://github.com/devicons/devicon) (MIT), PowerShell de [su repositorio](https://github.com/PowerShell/PowerShell) (MIT) y REAPER del tema [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL v3). Son marcas de sus dueños.
