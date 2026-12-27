@@ -79,7 +79,7 @@ dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-w
 <div id="panel"><div class="head"><h2 id="what"></h2><button id="whole" aria-pressed="false">Toda la capa</button></div>
 <label id="actionField"><span id="actionLabel">Acción</span><select id="action"></select></label>
 <div class="field" id="routine"><span>Abre, en este orden</span><ol id="stepList"></ol><select id="step" aria-label="Agregar a la rutina"></select></div>
-<div class="field" id="textField"><label for="text">Texto que escribe</label><textarea id="text" maxlength="500" rows="4"></textarea><div class="row"><button id="textSave">Guardar texto</button><button id="textForget">Eliminar frase</button></div></div>
+<div class="field" id="textField"><label for="text" id="textLabel">Texto que escribe</label><textarea id="text" maxlength="500" rows="4"></textarea><div class="row"><button id="textSave">Guardar texto</button><button id="textForget">Eliminar frase</button></div></div>
 <label id="closeField"><span>Al abrirla</span><select id="close"></select></label>
 <div class="field" id="iconField"><span>Ícono</span><div id="icons"></div></div>
 <div class="field" id="colorField"><span>Color</span><div id="colors"></div></div>
@@ -218,7 +218,7 @@ function editor(){
  }
  const text=!whole&&!menu&&action in s.texts
  el('textField').hidden=!text
- if(text){el('text').value=s.texts[action];el('textForget').hidden=!s.mine.includes(action)}
+ if(text){el('text').value=s.texts[action];el('textLabel').textContent=s.prompts.includes(action)?'Pedido que envía a la IA':'Texto que escribe';el('textForget').hidden=!s.mine.includes(action)}
  el('phraseBox').hidden=whole||menu;el('phraseAdd').textContent='Guardar en la tecla '+chosen
  const styled=!menu&&(whole||action!==FREE),look=menu?{}:own(layer,chosen)
  el('iconField').hidden=el('colorField').hidden=!styled

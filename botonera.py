@@ -398,7 +398,7 @@ class App:
             layer=self.layer,layers={n:c['teclas'] for n,c in layers.data['capas'].items()},
             menu=layers.data['menu'],menu2=layers.data['menu2'],close={n:0 if layers.pinned(n) else layers.seconds(n) for n in layers.data['capas']},style=layers.data['estilo'],steps=layers.steps(),
             routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
-            texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='texto'},mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
+            texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0] in acciones.WRITES},prompts=[n for n,a in layers.data['acciones'].items() if a[0]=='pedido'],mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
             undo=len(layers.past),options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
         if data!=self.previous and not self.outbox.full():
             self.outbox.put_nowait(data)
@@ -752,6 +752,8 @@ class App:
         if kind=='texto':
             acciones.type_text(acciones.fill(value),user)
             return 'Texto escrito'
+        if kind=='pedido':
+            return self.ask(value)
         if kind=='pasos':
             for i,keys in enumerate(value):
                 if i:
@@ -764,6 +766,19 @@ class App:
         if name not in value:
             raise ValueError(f'{name} no tiene este atajo')
         self.chord(value[name])
+        return f'Enviado a {name}'
+
+    def ask(self,text):
+        """Escribe un pedido y lo envía, solo con una IA al frente."""
+        window=front_window()
+        name=acciones.assistant(foreground(),front_title())
+        if not name:
+            raise ValueError('Pon Claude, ChatGPT u otra IA al frente')
+        acciones.type_text(acciones.fill(text),user)
+        time.sleep(.15)
+        if front_window()!=window:
+            raise ValueError('Cambió la ventana. Quedó escrito, sin Enter')
+        self.chord([13])
         return f'Enviado a {name}'
 
     def launch(self,name):

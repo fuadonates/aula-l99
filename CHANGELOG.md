@@ -5,8 +5,15 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Nuevo
+
+- La capa IA trae Continuar, Validar e Iterar en el 1, 2 y 3. Escriben el pedido
+  y lo envían solo si hay una IA al frente. Resumir, Corregir y Explicar siguen
+  disponibles en el editor (PR 28).
+
 ### Mejoras
 
+- La rutina Programar abre solo VS Code (PR 28).
 - El aviso se dibuja más rápido, y volver a un menú reciente no lo dibuja otra
   vez. Los atajos se atienden al llegar, sin consultar 55 veces por segundo (PR 27).
 

@@ -29,7 +29,7 @@ ACTIONS={
     'Ventana previa':'picture-in-picture-2','Monitor ←':'move-left','Monitor →':'move-right',
     'Retroceder':'rewind','Adelantar':'fast-forward','Anterior':'skip-back','Siguiente':'skip-forward','Pausa':'pause',
     'Claude rápido':'message-square','ChatGPT':'bot','Claude web':'globe','Claude voz':'mic','Dictado':'mic','Dictar':'mic',
-    'Pegar y enviar':'clipboard-paste','Enviar':'send','Resumir':'file-text','Corregir':'spell-check','Explicar':'lightbulb',
+    'Pegar y enviar':'clipboard-paste','Enviar':'send','Resumir':'file-text','Corregir':'spell-check','Explicar':'lightbulb','Continuar':'play','Validar':'list-checks','Iterar':'repeat',
     'Sesión ←':'chevrons-left','Sesión →':'chevrons-right','Nuevo chat':'square-pen','Buscar chat':'search',
     'Modelo':'cpu','Detener':'circle-stop','Claude app':'message-square','Focusrite':'headphones',
     'Conversación ←':'arrow-left','Conversación →':'arrow-right','Hablar':'mic','Terminal':'square-terminal',

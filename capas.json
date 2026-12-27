@@ -168,9 +168,9 @@
         "4": "Dictar",
         "5": "Pegar y enviar",
         "6": "Enviar",
-        "1": "Resumir",
-        "2": "Corregir",
-        "3": "Explicar"
+        "1": "Continuar",
+        "2": "Validar",
+        "3": "Iterar"
       }
     },
     "Ventanas": {
@@ -355,13 +355,16 @@
     "5 min": ["tiempo", 5],
     "25 min": ["tiempo", 25],
     "Parar tiempo": ["tiempo", 0],
+    "Continuar": ["pedido", "Continúa con el siguiente paso pendiente. Si no queda ninguno, dime qué recomiendas hacer ahora y por qué."],
+    "Validar": ["pedido", "Valida lo que hiciste. Ejecuta las pruebas o comprobaciones que correspondan y dime qué funciona, qué falla y qué no pudiste comprobar. No des nada por bueno sin probarlo."],
+    "Iterar": ["pedido", "Sigue iterando en un ciclo de autocorrección: prueba, corrige la causa de cada error y vuelve a probar hasta que todo pase. Haz 5 vueltas como máximo y, si un error se repite, cambia de enfoque. No borres datos, no publiques y no toques producción sin preguntarme. Al final resume qué cambiaste y qué queda pendiente."],
     "Fecha": ["texto", "{fecha}"],
     "Hora": ["texto", "{hora}"],
     "Claude app": ["acceso", "Claude"],
     "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],
     "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],
-    "Programar": ["rutina", ["VS Code", "PowerShell", "Claude app"]]
+    "Programar": ["rutina", ["VS Code"]]
   },
   "repetir": [
     "Volver",

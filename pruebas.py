@@ -557,8 +557,8 @@ class Test(unittest.TestCase):
             actions=b.layers.data['acciones']
             self.assertEqual(a.run_action(*actions['Programar']),'Rutina lista')
             launch.assert_called_once_with('VS Code')
-            terminal.assert_called_once()
-            shortcut.assert_called_once_with('Claude')
+            terminal.assert_not_called()
+            shortcut.assert_not_called()
             # Si algo falla, abre lo demás y lo dice.
             launch.side_effect=ValueError('ruta')
             with self.assertRaisesRegex(ValueError,'No abrió: REAPER$'):
@@ -787,7 +787,8 @@ class Test(unittest.TestCase):
             a=self.layered('claude.exe','4')
             a.press('5')
             self.assertEqual(self.send.call_args_list,[call(17),call(86),call(86,True),call(17,True),call(13),call(13,True)])
-            a.press('1')
+            with patch.dict(a.actions,{'1':'Resumir'}):
+                a.press('1')
             self.assertTrue(text.call_args[0][0].startswith('Resume'))
             self.assertEqual(a.layer,'IA')
             a.press('9')
@@ -796,6 +797,43 @@ class Test(unittest.TestCase):
             terminal.side_effect=ValueError('No existe la carpeta')
             self.layered('',number='1').press('7')
             terminal.assert_called_once_with(b.layers.data['carpeta'],'git status')
+
+    def test_prompts(self):
+        for app,title,name in [('claude.exe','','Claude'),('code.exe','Claude','' ),('windowsterminal.exe','Claude Code',''),
+                ('chrome.exe','Plan de estudio - Claude - Google Chrome','Claude'),('brave.exe','ChatGPT - Brave','ChatGPT'),
+                ('msedge.exe','Ideas - Claude y 3 páginas más - Personal - Microsoft\u200b Edge','Claude'),
+                ('chrome.exe','Claude - Wikipedia - Google Chrome',''),('chrome.exe','Claude y sus límites - Blog - Google Chrome',''),
+                ('chrome.exe','','')]:
+            self.assertEqual(acciones.assistant(app,title) or '',name,(app,title))
+        with patch.object(b,'front_title',return_value=''),patch.object(b,'front_window',return_value=1) as window, \
+                patch.object(b.time,'sleep'),patch.object(acciones,'type_text') as text:
+            a=self.layered('claude.exe','4')
+            a.press('1')
+            self.assertTrue(text.call_args.args[0].startswith('Continúa'))
+            self.assertEqual(self.send.call_args_list,[call(13),call(13,True)])
+            # Sin una IA al frente no escribe nada.
+            text.reset_mock()
+            a=self.layered('notepad.exe','4')
+            a.press('3')
+            text.assert_not_called()
+            self.send.assert_not_called()
+            self.assertIn('al frente',a.notice[1])
+            # Si cambia la ventana después de escribir, no pulsa Enter.
+            a=self.layered('claude.exe','4')
+            window.side_effect=[1,2]
+            a.press('2')
+            text.assert_called_once()
+            self.send.assert_not_called()
+            self.assertIn('sin Enter',a.notice[1])
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_text((b.ROOT/'capas.json').read_text(encoding='utf8'),encoding='utf8')
+            path.with_name('capas.propias.json').write_text('{"capas":{"IA":{"teclas":{"2":"Corregir"}}}}',encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            # Una tecla ya personalizada se respeta, y un pedido editado sigue enviándose.
+            self.assertEqual([l.actions('IA')[k] for k in '123'],['Continuar','Corregir','Iterar'])
+            l.phrase('Iterar','Sigue','IA','3')
+            self.assertEqual(l.data['acciones']['Iterar'],['pedido','Sigue'])
 
     def test_meeting(self):
         with patch.object(b,'front_title') as title:
