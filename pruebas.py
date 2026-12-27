@@ -6,7 +6,11 @@ import server as s
 import botonera as b
 import datos
 import capas as c
+import bandeja
 import nux
+
+# Las pruebas no deben tocar lo que recuerda la app instalada.
+b.state=bandeja.State(Path(tempfile.mkdtemp())/'estado.json')
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -299,6 +303,83 @@ class Test(unittest.TestCase):
             a.disable()
             pedal.clear.assert_called_once()
         send.assert_not_called()
+
+    def test_state(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'estado.json'
+            for text in ('','{','[]','{"activo":"sí"}'):
+                path.write_text(text,encoding='utf8')
+                self.assertFalse(bandeja.State(path)['activo'])
+            bandeja.State(path).set(activo=True)
+            self.assertTrue(bandeja.State(path)['activo'])
+
+    @patch.object(b.threading,'Thread')
+    @patch.object(b,'foreground',return_value='')
+    @patch.object(b.messagebox,'askokcancel',return_value=False)
+    def test_tray_toggle(self,ask,fg,thread):
+        a=self.app()
+        a.tray=Mock(clicks=queue.Queue())
+        with tempfile.TemporaryDirectory() as folder, patch.object(b,'state',bandeja.State(Path(folder)/'e.json')):
+            a.tray.clicks.put('alternar')
+            a.tick()
+            ask.assert_called_once()
+            self.assertTrue(b.stop.is_set())
+            a.switch(confirmed=True)
+            for active in (False,True):
+                a.tray.clicks.put('alternar')
+                a.tick()
+                self.assertEqual(b.stop.is_set(),not active)
+                self.assertEqual(b.state['activo'],active)
+                a.tray.show.assert_called_with(active)
+            ask.assert_called_once()
+            a.hide()
+            a.r.withdraw.assert_called_once()
+            self.assertFalse(b.stop.is_set())
+            a.tray.clicks.put('salir')
+            a.tick()
+            self.assertTrue(b.stop.is_set())
+            self.assertTrue(b.state['activo'])
+            a.r.destroy.assert_called_once()
+
+    def test_start(self):
+        for argv,accepted,first in [([],True,True),(['--bandeja'],True,False),(['--bandeja'],False,False)]:
+            with self.subTest(argv=argv,accepted=accepted), tempfile.TemporaryDirectory() as folder:
+                state=bandeja.State(Path(folder)/'e.json')
+                state.set(aceptado=accepted,activo=True,inicio=not first)
+                with patch.object(b,'state',state),patch.object(sys,'argv',['botonera.py',*argv]), \
+                        patch.object(b,'first_instance',return_value=True),patch.object(b,'set_autostart') as auto, \
+                        patch.object(b,'autostart'),patch.object(b,'Tray'),patch.object(b.tk,'Tk'),patch.object(b,'App') as App:
+                    b.main()
+                self.assertEqual(auto.called,first)
+                self.assertEqual(App().open_viewer.called,not argv)
+                self.assertEqual(App().switch.called,accepted)
+        with patch.object(sys,'argv',['botonera.py']),patch.object(b,'first_instance',return_value=False),patch.object(b.tk,'Tk') as Tk:
+            b.main()
+            Tk.assert_not_called()
+
+    def test_tray_icon(self):
+        t=bandeja.Tray.__new__(bandeja.Tray)
+        t.clicks,t.gui,t.window,t.icons=queue.Queue(),Mock(error=OSError),5,[10,11]
+        t.shown,t.wanted,t.skip,t.start_on=None,True,False,True
+        notify=t.gui.Shell_NotifyIcon
+        notify.side_effect=OSError
+        t.on_show()
+        self.assertIsNone(t.shown)
+        notify.side_effect=None
+        t.on_restart()
+        self.assertEqual((notify.call_args[0][0],notify.call_args[0][1][4]),(0,11))
+        t.wanted=False
+        t.on_show()
+        self.assertEqual((notify.call_args[0][0],notify.call_args[0][1][4]),(1,10))
+        for event in (0x202,0x203,0x202):
+            t.on_tray(5,0,0,event)
+        self.assertEqual(t.clicks.qsize(),1)
+        t.clicks.get()
+        t.gui.GetCursorPos.return_value=(1,2)
+        for chosen,expected in [(5,['salir']),(0,[])]:
+            t.gui.TrackPopupMenu.return_value=chosen
+            t.on_tray(5,0,0,0x205)
+            self.assertEqual([t.clicks.get() for _ in range(t.clicks.qsize())],expected)
 
     def test_layer_editor(self):
         with tempfile.TemporaryDirectory() as folder:
