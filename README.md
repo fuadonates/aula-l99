@@ -33,6 +33,7 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 - **Clic:** apaga o activa el Mini Numpad. Mientras está activado, los numpads no escriben números.
 - **Clic derecho:** abre el gemelo 3D o el modo mini, muestra todas las capas, revisa los accesos, cambia **Iniciar con Windows** y permite **Salir**.
+- **Aviso grande**, en ese menú, agranda el aviso un 30 % y lo recuerda. No pasa de dos tercios del alto del monitor. **Pendiente**: verlo en el PC.
 - **Ver todas las capas**, en ese menú, abre una imagen con todas, tal como están, con tus cambios incluidos. Sirve para consultar o imprimir. Se guarda en `preview/capas.png`, fuera de Git.
 - **Revisar accesos**, en el mismo menú, dice qué programas, accesos directos, carpeta y pedalera encuentra la app, sin abrir nada (`revision.py`). El aviso se copia con Ctrl + C. **Pendiente**: probarlo en el PC.
 - La primera vez que se abre, la app se agrega al inicio de Windows del usuario actual. Arranca sin ventana.

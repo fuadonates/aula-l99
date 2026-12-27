@@ -5,6 +5,13 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+Todavía no hay cambios.
+
+## 1.0.1 (pendiente de etiqueta)
+
+Reúne los PR 17 a 26. La etiqueta se crea después de la `v1.0.0`, cuando Fuad los
+haya probado en el PC.
+
 ### Nuevo
 
 - Los textos admiten `{fecha}` y `{hora}`. La capa Textos trae Fecha y Hora
@@ -22,6 +29,7 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- **Aviso grande**, en el ícono junto al reloj, agranda el aviso un 30 % (PR 26).
 - El editor de capas suma **Deshacer** y una copia diaria de tus cambios (PR 24).
 - El aviso sale en el monitor donde está la ventana en uso, no solo en el
   principal (PR 19).
