@@ -52,7 +52,7 @@ Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre pri
 
 Si capas.json tiene un error, las capas se desactivan y los atajos directos siguen funcionando.
 
-**Pendiente en Windows**. Las capas se probaron con envíos simulados. Falta comprobar el doble toque en el panel táctil, el aviso flotante y los atajos en cada programa.
+**Prueba en Windows del 27 de diciembre de 2026**. En simulación funcionaron el doble clic en el 0, el cambio de capa, el cierre automático y el editor. Fuad confirmó por Bluetooth con el teclado físico el doble toque del 0, el aviso flotante, el volumen y el segundo toque del 7 con la voz activa. Pendiente probar los atajos de VS Code, REAPER y el navegador.
 
 Los atajos de voz dependen de la configuración local de Quick Write. Otro toque asignado libera las teclas. Si Mayús cambia el código que emite el numpad, usá **Desactivar y soltar teclas**. Se liberan automáticamente tras 45 segundos. Evitá escribir mientras estén pulsadas. La app no graba ni envía mensajes. El 9 solo abre el chat. Alt + Espacio puede abrir el menú de Windows si ChatGPT no tiene asignado ese atajo.
 
@@ -95,7 +95,7 @@ Ejecutá `.\.venv\Scripts\python.exe pruebas.py` desde PowerShell. Pasaron las 3
 
 En **Probar teclas** la botonera desactiva sus atajos globales. Con esa ventana enfocada y Bloq Num activo, Fuad confirmó con capturas que el 7 del Mini Numpad llega como VK 103 y el 4 como VK 100. La ventana muestra el último código reconocido sin guardarlo.
 
-Fuad confirmó con una captura que Mayús derecha + 7 táctil emite Inicio (VK 36) con Bloq Num activo. En la versión 1.1 solo durante la voz del 7 se reservan Ctrl+Inicio y Ctrl+Mayús+Inicio de todos los teclados para soltar los modificadores. Si hay conflicto se cancela la activación de voz. Windows aceptó el registro y la liberación temporal en una prueba sin pulsaciones. Pasaron 9 pruebas automatizadas. Falta verificar el segundo toque físico con voz activa. Si no se liberan las teclas, usá el mouse para pulsar **Desactivar y soltar teclas**.
+Fuad confirmó con una captura que Mayús derecha + 7 táctil emite Inicio (VK 36) con Bloq Num activo. En la versión 1.1 solo durante la voz del 7 se reservan Ctrl+Inicio y Ctrl+Mayús+Inicio de todos los teclados para soltar los modificadores. Si hay conflicto se cancela la activación de voz. Windows aceptó el registro y la liberación temporal en una prueba sin pulsaciones. Pasaron 9 pruebas automatizadas. El segundo toque físico con voz activa quedó confirmado el 27 de diciembre de 2026. Si no se liberan las teclas, usá el mouse para pulsar **Desactivar y soltar teclas**.
 
 Las muestras locales de `preview/demo` son una tarjeta para foto, un fondo y una animación de ocho cuadros. No son copias del contenido actual del teclado. No se verificó una copia recuperable. Antes de cada envío confirmá el destino y pedí autorización específica.
 
