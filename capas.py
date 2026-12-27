@@ -90,6 +90,10 @@ class Layers:
         names=[n for n in self.data['capas'] if app is None or not self.apps(n) or app in self.apps(n)]
         return sorted(names,key=lambda n:not self.data['capas'][n]['app'])
 
+    def app_layer(self,app):
+        """Capa propia de una aplicación, si tiene."""
+        return next((n for n in self.available(app) if self.data['capas'][n]['app']),None)
+
     def seconds(self,name):
         return self.data['capas'].get(name,{}).get('cierre_s',self.data['cierre_s'])
 

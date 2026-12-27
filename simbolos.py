@@ -184,7 +184,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
         p.box(x,y+2,bw,bh,10,side if free else '#7e6b50')
         p.box(x,y,bw,bh,10,side)
         p.shade(x+3,y+1,bw-6,bh-7,8,top,bottom)
-        keys.append((key,action,look.get('icono'),x,y,bw,bh,ink,number,tint,on))
+        keys.append((key,action,look.get('texto'),look.get('icono'),x,y,bw,bh,ink,number,tint,on))
     p.finish()
     own=LOGOS.get(title.removeprefix('Capa ')) if icon is None else None
     middle=30 if cells else h/2
@@ -195,7 +195,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
         p.label(56,middle+9,detail,15,'#c9bfae',w-82,TEXTFONT,True)
         return p.im
     p.label(56,30,title,22,mix(color,'#ffffff',.25),w-82,left=True)
-    for key,action,custom,x,y,bw,bh,ink,number,tint,on in keys:
+    for key,action,text,custom,x,y,bw,bh,ink,number,tint,on in keys:
         name=custom or ACTIONS.get(action,DEFAULT)
         if key=='0':
             middle=y+bh/2-2
@@ -205,13 +205,17 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
             continue
         p.label(x+15,y+15,key,16,number,20)
         if action=='Libre':
+            if text:
+                # Programa al frente sin capa: se nombra, apagado.
+                p.symbol(x+bw/2,y+30,'monitor',26,ink)
+                p.label(x+bw/2,y+bh-18,text,15,number,bw-12)
             continue
         paint,mark='#ffffff' if on else tint,LOGOS.get(action)
         if action in TEXT and not custom:
             p.label(x+bw/2,y+30,TEXT[action],34,paint,40)
         elif custom or not mark or not p.logo(x+bw/2,y+30,mark,30,('#ffffff' if on else INK) if mark in WHITE else None):
             p.symbol(x+bw/2,y+30,name,30,paint)
-        p.label(x+bw/2,y+bh-18,action,16,ink,bw-12)
+        p.label(x+bw/2,y+bh-18,text or action,16,ink,bw-12)
     return p.im
 
 MENU_TITLE='Elige una capa'
