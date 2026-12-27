@@ -7,6 +7,9 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Capas YouTube, para estudiar con videos, y Carpetas, para el Explorador (PR 31).
+- Una aplicación puede tener dos capas. VS Code suma Código y REAPER suma
+  Edición, en el 4 de Más capas (PR 31).
 - La capa IA trae Continuar, Validar e Iterar en el 1, 2 y 3. Escriben el pedido
   y lo envían solo si hay una IA al frente. Resumir, Corregir y Explicar siguen
   disponibles en el editor (PR 28).

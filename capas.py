@@ -6,7 +6,7 @@ from PIL import ImageTk
 import acciones, nux, pantalla, simbolos
 from acciones import valid_keys
 
-FREE,MENU,MORE,APP='Libre','Menú','Más capas','App'
+FREE,MENU,MORE,APP,APP2='Libre','Menú','Más capas','App','App 2'
 PAGES={MENU:'menu',MORE:'menu2'}
 # Nombre a la vista de programas comunes sin capa propia.
 PROGRAMS={
@@ -21,6 +21,7 @@ PROGRAMS={
 
 def program_name(app):
     """Nombre legible del programa. Si no está en la lista, el del archivo sin .exe."""
+    app=app.partition('#')[0]
     return PROGRAMS.get(app) or app.removesuffix('.exe').capitalize()
 
 class Layers:
@@ -74,7 +75,7 @@ class Layers:
             layer=data['capas'].get(name)
             # Además de capas, el menú admite un acceso directo o un enlace.
             fits=not layer['app'] if layer else data['acciones'].get(name,[''])[0] in ('acceso','enlace')
-            if key not in list('123456789') or name not in (APP,FREE) and not fits:
+            if key not in list('123456789') or name not in (APP,APP2,FREE) and not fits:
                 raise ValueError(f'menú, tecla {key}')
         for name,look in data['estilo'].items():
             if name not in data['capas'] or not set(look.get('teclas',{}))<=set('123456789'):
@@ -87,7 +88,7 @@ class Layers:
         for name,layer in data['capas'].items():
             if not isinstance(layer['app'],str):
                 raise ValueError(f'app de {name}')
-            if name in (MENU,MORE,APP):
+            if name in (MENU,MORE,APP,APP2):
                 raise ValueError(f'nombre de capa {name}')
             if not 2<=layer.get('cierre_s',data['cierre_s'])<=60:
                 raise ValueError(f'cierre_s de {name}')
@@ -106,9 +107,14 @@ class Layers:
         return [FREE,*sorted({*self.cfg['atajos'],*self.cfg['programas'],*data['atajos'],*data['nux'],*data['acciones']},key=str.casefold)]
 
     def available(self,app=None):
-        """Capas para la app al frente. Sin app devuelve todas (simulación)."""
-        names=[n for n in self.data['capas'] if app is None or not self.apps(n) or app in self.apps(n)]
-        return sorted(names,key=lambda n:not self.data['capas'][n]['app'])
+        """Capas para la app al frente. Sin app devuelve todas (simulación).
+
+        Un sitio o una ventana especial llega como chrome.exe#youtube, y su capa va primero.
+        """
+        def fits(name):
+            own,(program,_,place)=self.apps(name),(app or '').partition('#')
+            return app is None or not own or program in own or bool(place) and '#'+place in own
+        return sorted(filter(fits,self.data['capas']),key=lambda n:(not self.apps(n),not app or not any(a[0]=='#' for a in self.apps(n))))
 
     def app_layer(self,app):
         """Capa propia de una aplicación, si tiene."""
@@ -140,7 +146,8 @@ class Layers:
         """Capa que abre cada número. App es la capa de la aplicación al frente."""
         names=self.available(app)
         own=[n for n in names if self.data['capas'][n]['app']]
-        pages={p:{k:(own[0] if own else FREE) if v==APP else v for k,v in self.data[p].items()} for p in PAGES.values()}
+        first,second=(*own,FREE,FREE)[:2]
+        pages={p:{k:{APP:first,APP2:second}.get(v,v) for k,v in self.data[p].items()} for p in PAGES.values()}
         # Una capa nueva sin lugar asignado usa la primera tecla libre, de la primera página o de la segunda.
         placed={*own,*pages['menu'].values(),*pages['menu2'].values()}
         free=[(p,k) for p in pages for k in '789456123' if k not in pages[p]]
