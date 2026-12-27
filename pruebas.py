@@ -272,6 +272,66 @@ class Test(unittest.TestCase):
             self.assertIs(envio.call_args.args[1],enviar)
             ventana.assert_not_called()
 
+    def receptor(self,respuestas):
+        """Receptor simulado: comprueba cada paquete y contesta lo indicado."""
+        dev,cola,escrito=Mock(),[b''],[]
+        def write(msg):
+            self.assertEqual((len(msg),msg[0],msg[32]),(33,0,sum(msg[1:32])&255))
+            escrito.append(msg[1:])
+            cola.append(respuestas[len(escrito)-1])
+            return 33
+        dev.write.side_effect=write
+        dev.read.side_effect=lambda n,timeout_ms:list(cola.pop(0))
+        return dev,escrito
+
+    def test_24g_envio(self):
+        r=s.rtc
+        def cambiar(paquete,i,valor):
+            return r.finalize_dongle_packet(paquete[:i]+bytes([valor])+paquete[i+1:31])
+        bien=[cambiar(r.SESSION_INIT_IN,11,0x31),cambiar(r.SESSION_QUERY_IN,3,80),r.RTC_SET_ACK]
+        m=r.MonitorData(cpu_load=42,gpu_load=11,air_temp=-3,humidity=31)
+        for respuestas,error,paquetes in [(bien,None,3),([b'']*3,s.SinRespuesta,1),([bien[0],b''],s.SinRespuesta,2),
+                                          ([bytes(32)]*3,IOError,1),([bien[0],bien[1],b''],IOError,3)]:
+            dev,escrito=self.receptor(respuestas)
+            with patch.object(s,'receptores',return_value=[b'x']), patch.object(s.hid,'device',return_value=dev), \
+                    patch.dict(os.environ,L99_RTC='1'):
+                if error:
+                    with self.assertRaises(error) as e:
+                        s.clock(m,True,'2.4g')
+                    self.assertIs(type(e.exception),OSError if error is IOError else error)
+                else:
+                    self.assertTrue(s.clock(m,True,'2.4g')['enviado'])
+                    p=escrito[2]
+                    self.assertEqual((p[:3],p[5],p[16],p[18],p[20],p[24],p[25:27]),
+                                     (b'\x0c\x10\x00',0x5a,42,11,253,31,b'\xaa\x55'))
+            self.assertEqual(len(escrito),paquetes)
+            dev.close.assert_called_once()
+
+    def test_24g_simulacion(self):
+        with patch.object(s.hid,'device') as dev, patch.object(s.hid,'enumerate') as lista:
+            self.assertEqual(s.clock(s.rtc.MonitorData(cpu_load=1),False,'2.4g')['paquetes'],3)
+            with patch.dict(os.environ,L99_RTC='0'):
+                self.assertRaises(PermissionError,s.clock,None,True,'2.4g')
+            lista.assert_not_called()
+            dev.assert_not_called()
+
+    def test_24g_deteccion(self):
+        bien=dict(path=b'r',bus_type=1,interface_number=3,usage_page=0xff60,usage=0x61,product_string='2.4G Dongle')
+        otros=[dict(bien,bus_type=2),dict(bien,usage_page=1),dict(bien,product_string='Model_Number'),
+               dict(bien,interface_number=1)]
+        with patch.object(s.hid,'enumerate',return_value=[*otros,bien]):
+            self.assertEqual(s.receptores(),[b'r'])
+
+    def test_datos_reposo(self):
+        salida,parar=queue.Queue(),threading.Event()
+        lector=Mock()
+        lector.leer.side_effect=lambda:dict(cpu=1,gpu=1,temp=1,humedad=1)
+        with patch.object(s,'clock',side_effect=[s.SinRespuesta('reposo'),{}]) as envio, \
+                patch.object(parar,'wait',side_effect=lambda t:envio.call_count==2 and parar.set()):
+            datos.ciclo(lector,True,5,salida,parar,'2.4g')
+        self.assertEqual(salida.get_nowait()['aviso'],'reposo')
+        self.assertNotIn('aviso',salida.get_nowait())
+
     def test_datos_clima(self):
         reloj=Mock(return_value=1000)
         with patch.object(datos,'leer_gpu',return_value=None), patch.object(datos.time,'monotonic',reloj), \

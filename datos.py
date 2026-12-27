@@ -104,35 +104,38 @@ def dibujar(d,ahora):
     caja(166,322,304,442,'GPU',dato(d['gpu'],' %'),'#22364f')
     return im
 
-def ciclo(lector,enviar,cada,salida,parar):
-    """Publica cada lectura. Un fallo de envío termina el ciclo, sin reintentos."""
+def ciclo(lector,enviar,cada,salida,parar,via='cable'):
+    """Publica cada lectura. Un fallo de envío termina el ciclo. Si el teclado está en reposo espera a la próxima."""
     while not parar.is_set():
         inicio=time.monotonic()
         try:
             d=lector.leer()
             if parar.is_set():
                 return
-            server.clock(monitor(d),enviar)
+            try:
+                server.clock(monitor(d),enviar,via)
+            except server.SinRespuesta as e:
+                d['aviso']=str(e)
         except Exception as e:
             salida.put(e)
             return
         salida.put(d)
         parar.wait(max(0,cada-(time.monotonic()-inicio)))
 
-def ventana(lector,enviar,cada):
+def ventana(lector,enviar,cada,via):
     import tkinter as tk
     from PIL import ImageTk
     raiz=tk.Tk()
     raiz.title('AULA L99  |  Datos en vivo')
     raiz.resizable(False,False)
     raiz.configure(bg='#10161e')
-    estado='Enviando al teclado' if enviar else 'Simulación. No se envía nada al teclado.'
+    estado=f'Enviando al teclado por {via}' if enviar else 'Simulación. No se envía nada al teclado.'
     aviso=tk.Label(raiz,text='Leyendo datos...',bg='#10161e',fg='#62efc8',wraplength=300,pady=8)
     aviso.pack()
     foto=tk.Label(raiz,bd=0)
     foto.pack()
     salida,parar=queue.Queue(),threading.Event()
-    hilo=threading.Thread(target=ciclo,args=(lector,enviar,cada,salida,parar))
+    hilo=threading.Thread(target=ciclo,args=(lector,enviar,cada,salida,parar,via))
     datos=None
     def refrescar():
         nonlocal datos
@@ -142,7 +145,7 @@ def ventana(lector,enviar,cada):
                 aviso.configure(text=f'Detenido: {nuevo}',fg='#ff9b8a')
                 return
             datos=nuevo
-            aviso.configure(text=estado)
+            aviso.configure(text=datos.get('aviso',estado))
         if datos:
             foto.imagen=ImageTk.PhotoImage(dibujar(datos,datetime.now()))
             foto.configure(image=foto.imagen)
@@ -172,6 +175,7 @@ def main():
     a.add_argument('--ciudad',help='Ciudad del clima. Se guarda en datos.local.json')
     a.add_argument('--cada',type=int,default=5,help='Segundos entre lecturas, de 2 a 60')
     a.add_argument('--enviar',action='store_true',help='Envía al teclado. Requiere L99_RTC=1')
+    a.add_argument('--via',choices=('cable','2.4g'),default='cable',help='Conexión del teclado para el envío')
     a.add_argument('--una-vez',action='store_true',help='Hace una sola lectura, sin ventana, y termina')
     o=a.parse_args()
     if not 2<=o.cada<=60:
@@ -188,10 +192,10 @@ def main():
     if o.una_vez:
         d=Lector(lugar).leer()
         print(d)
-        r=server.clock(monitor(d),o.enviar)
-        print(f"Enviado al teclado a las {r['hora']}" if r['enviado'] else 'Simulación. No se envió nada.')
+        r=server.clock(monitor(d),o.enviar,o.via)
+        print(f"Enviado al teclado por {o.via} a las {r['hora']}" if r['enviado'] else f'Simulación por {o.via}. No se envió nada.')
         return
-    ventana(Lector(lugar),o.enviar,o.cada)
+    ventana(Lector(lugar),o.enviar,o.cada,o.via)
 
 if __name__=='__main__':
     main()
