@@ -156,8 +156,8 @@ class Sheet:
     def logo(self,x,y,name,size,ink=None):
         return logo(self.im,x*self.k,y*self.k,name,size*self.k,ink)
 
-    def label(self,x,y,text,size,color,width,name=BOLD,left=False):
-        """Texto centrado, o desde la izquierda. Se achica si no cabe. Devuelve su ancho."""
+    def label(self,x,y,text,size,color,width,name=BOLD,left=False,right=False):
+        """Texto centrado, desde la izquierda o hasta la derecha. Se achica si no cabe. Devuelve su ancho."""
         k,arrow=self.k,''
         # Barlow no trae flechas ni otros alfabetos.
         if text.endswith((' ←',' →')):
@@ -171,7 +171,7 @@ class Sheet:
             if wide<=width or size<=9:
                 break
             size-=.5
-        start=x if left else x-wide/2
+        start=x if left else x-wide if right else x-wide/2
         self.d.text((start*k,y*k),text,font=f,fill=color,anchor='lm')
         if arrow:
             self.symbol(start+wide-size/2,y,arrow,size,color)
@@ -223,7 +223,10 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
         p.label(56,middle-10,title,18,mix(color,'#ffffff',.25),w-82,left=True)
         p.label(56,middle+9,detail,15,'#c9bfae',w-82,TEXTFONT,True)
         return p.im
-    p.label(56,30,title,22,mix(color,'#ffffff',.25),w-82,left=True)
+    # A la derecha, cómo llegar a la otra capa de la misma aplicación.
+    p.label(56,30,title,22,mix(color,'#ffffff',.25),(w-82)*(.45 if detail else 1),left=True)
+    if detail:
+        p.label(w-26,30,detail,15,'#c9bfae',(w-82)*.5,right=True)
     for key,action,text,custom,x,y,bw,bh,ink,number,tint,on in keys:
         name=custom or ACTIONS.get(action,DEFAULT)
         if key=='0':

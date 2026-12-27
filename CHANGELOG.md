@@ -5,6 +5,10 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+## 1.0.2 (27-12-2026)
+
+Reúne los PR 27 a 36. Pendiente: probarla en el PC antes de crear la etiqueta.
+
 ### Nuevo
 
 - Con el metrónomo o el temporizador en marcha, el 1 de Más capas los detiene
@@ -23,6 +27,8 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- El título de una capa de aplicación muestra cómo llegar a su segunda capa
+  (PR 36).
 - Un fallo se ve en el aviso y queda anotado en `preview/botonera.log`. Si la app
   no puede abrir, dice qué falta (PR 29).
 - La rutina Programar abre solo VS Code (PR 28).
