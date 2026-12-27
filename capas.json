@@ -16,7 +16,8 @@
     "7": "Textos",
     "8": "Hub",
     "9": "Práctica",
-    "4": "App 2"
+    "4": "App 2",
+    "5": "Sistema"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -306,6 +307,21 @@
         "2": "Copiar ruta",
         "3": "Propiedades"
       }
+    },
+    "Sistema": {
+      "app": "",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Ajustes rápidos",
+        "8": "Salida de audio",
+        "9": "Bluetooth",
+        "4": "Proyectar",
+        "5": "Notificaciones",
+        "6": "Grabar pantalla",
+        "1": "Emojis",
+        "2": "Texto de imagen",
+        "3": "Configuración"
+      }
     }
   },
   "atajos": {
@@ -403,7 +419,15 @@
     "Nueva carpeta": [17, 16, 78],
     "Vista previa": [18, 80],
     "Copiar ruta": [17, 16, 67],
-    "Propiedades": [18, 13]
+    "Propiedades": [18, 13],
+    "Ajustes rápidos": [91, 65],
+    "Salida de audio": [17, 91, 86],
+    "Proyectar": [91, 80],
+    "Notificaciones": [91, 78],
+    "Grabar pantalla": [91, 16, 82],
+    "Emojis": [91, 190],
+    "Texto de imagen": [91, 16, 84],
+    "Configuración": [91, 73]
   },
   "nux": {
     "Escena 1": ["escena", 1],
@@ -457,7 +481,8 @@
     "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],
     "Programar": ["rutina", ["VS Code"]],
     "Comentar": ["pasos", [[17, 75], [17, 67]]],
-    "Descomentar": ["pasos", [[17, 75], [17, 85]]]
+    "Descomentar": ["pasos", [[17, 75], [17, 85]]],
+    "Bluetooth": ["enlace", "ms-settings:bluetooth"]
   },
   "repetir": [
     "Volver",

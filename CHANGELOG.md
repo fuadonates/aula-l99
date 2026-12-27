@@ -7,6 +7,8 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Capa Sistema: salida de audio, Bluetooth, pantallas, notificaciones y grabación
+  de pantalla, en el 5 de Más capas (PR 32).
 - Capas YouTube, para estudiar con videos, y Carpetas, para el Explorador (PR 31).
 - Una aplicación puede tener dos capas. VS Code suma Código y REAPER suma
   Edición, en el 4 de Más capas (PR 31).

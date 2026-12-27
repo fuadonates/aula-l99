@@ -1,7 +1,7 @@
 """Hoja con todas las capas, para consultar o imprimir. Usa el mismo dibujo del aviso."""
 from PIL import Image
 import simbolos
-from capas import MENU, MORE
+from capas import APP2, MENU, MORE
 
 WIDTH,HEIGHT,GAP,COLUMNS,SCALE=380,362,24,4,2
 
@@ -23,6 +23,9 @@ def build(layers):
             icon,looks['7']='layout-grid',dict(texto='App al frente')
         elif name==MORE:
             icon='layers'
+            for key,value in layers.data['menu2'].items():
+                if value==APP2:
+                    looks[key]=dict(texto='Segunda de la app')
         title={MENU:'Menú  ·  00',MORE:'Más capas  ·  00 00'}.get(name,name)
         image=simbolos.render((WIDTH,HEIGHT),title,'',icon,color,cells,None,looks,SCALE)
         sheet.paste(image,[SCALE*(GAP+v) for v in (i%COLUMNS*(WIDTH+GAP),i//COLUMNS*(HEIGHT+GAP))])

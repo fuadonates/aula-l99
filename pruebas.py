@@ -246,6 +246,7 @@ class Test(unittest.TestCase):
                 ('claude.exe','Claude',c.FREE),('notepad.exe',c.FREE,c.FREE),('explorer.exe',c.FREE,c.FREE),
                 ('explorer.exe#carpeta','Carpetas',c.FREE),('chrome.exe','Navegador',c.FREE),('chrome.exe#youtube','YouTube','Navegador')]:
             self.assertEqual((b.layers.menu(app)['7'],b.layers.menu(app,c.MORE)['4']),(first,second),app)
+        self.assertEqual(b.layers.menu(None,c.MORE)['4'],'Código')
         self.assertEqual(c.program_name('explorer.exe#carpeta'),'Explorador')
         a=self.layered('code.exe')
         a.press('0')
@@ -254,6 +255,16 @@ class Test(unittest.TestCase):
         self.assertEqual(a.layer,'Código')
         a.press('4')
         self.assertEqual(self.send.call_args_list,[call(17),call(75),call(75,True),call(17,True),call(17),call(67),call(67,True),call(17,True)])
+
+    def test_system_layer(self):
+        with patch.object(acciones.os,'startfile',create=True) as start:
+            a=self.layered('')
+            for key in '0058':
+                a.press(key)
+            self.assertEqual(self.send.call_args_list,[call(17),call(91),call(86),call(86,True),call(91,True),call(17,True)])
+            a.set_layer('Sistema')
+            a.press('9')
+            start.assert_called_once_with('ms-settings:bluetooth')
 
     def test_places(self):
         with patch.object(b,'front_title') as title,patch.object(b.win32gui,'GetClassName',create=True) as kind:
@@ -397,7 +408,7 @@ class Test(unittest.TestCase):
                 patch.object(acciones.os,'startfile',create=True) as start:
             items=revision.collect(b.cfg,b.layers.data,True,load,True)
             text=revision.report(items)
-            self.assertEqual([n for ok,n,_ in items if not ok],['DSH','Codex'])
+            self.assertEqual([n for ok,n,_ in items if not ok],['DSH','Codex','Bluetooth'])
             self.assertIn('✗ DSH: No hay un acceso llamado DeepSeek Harness',text)
             self.assertIn('NUX MG-50Li',text.splitlines()[-1])
             with patch.object(b.messagebox,'showinfo') as show:

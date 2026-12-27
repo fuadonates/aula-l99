@@ -9,7 +9,7 @@ MINT,AMBER='#72e4c3','#ffc070'
 DEFAULT='keyboard'
 # Capa: ícono y color.
 LAYERS={
-    'YouTube':('circle-play','#ff8a80'),'Código':('code','#6cb6ff'),'Edición':('scissors','#ff9d7a'),'Carpetas':('folder','#ffd27a'),
+    'Sistema':('settings','#a9c7e8'),'YouTube':('circle-play','#ff8a80'),'Código':('code','#6cb6ff'),'Edición':('scissors','#ff9d7a'),'Carpetas':('folder','#ffd27a'),
     'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Práctica':('music','#f2a7d8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
@@ -39,6 +39,8 @@ ACTIONS={
     'Copiar':'copy','Pegar':'clipboard-paste',
     'Tempo −':'chevrons-left','Tempo +':'chevrons-right','Metrónomo':'drum','Compás':'music-2','Marcar tempo':'target',
     'Parar tiempo':'circle-stop','Fecha':'calendar','Hora':'clock',
+    'Ajustes rápidos':'sliders-horizontal','Salida de audio':'speaker','Bluetooth':'radio','Proyectar':'screen-share','Notificaciones':'bell',
+    'Grabar pantalla':'video','Emojis':'heart','Texto de imagen':'text-search','Configuración':'settings',
     'Más lento':'rewind','Pausar video':'pause','Más rápido':'fast-forward','Atrás 10 s':'undo-2','Desde el inicio':'skip-back','Adelante 10 s':'redo-2',
     'Subtítulos':'message-square','Pantalla completa':'maximize','Capítulo →':'skip-forward',
     'Error ←':'chevrons-left','Renombrar':'pencil','Error →':'chevrons-right','Comentar':'message-circle','Arreglo rápido':'lightbulb','Descomentar':'eye',
