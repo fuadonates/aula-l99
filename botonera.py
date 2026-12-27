@@ -793,6 +793,12 @@ class App:
         elif action in cfg['programas']:
             self.launch(action)
 
+    def resize_hud(self):
+        if self.hud:
+            self.hud.size=1.3 if state['grande'] else 1
+        if self.tray:
+            self.tray.large=state['grande']
+
     def open_sheet(self):
         try:
             os.startfile(hoja.save(layers,ROOT/'preview'/'capas.png'))
@@ -811,6 +817,10 @@ class App:
                 self.handle_view('mini','')
             self.r.deiconify()
             self.r.lift()
+        elif name=='grande':
+            state.set(grande=not state['grande'])
+            self.resize_hud()
+            self.notice=('Aviso '+('grande' if state['grande'] else 'normal'),'Así se verá de ahora en adelante',time.monotonic()+4)
         elif name=='hoja':
             # Tarda unos segundos: en otro hilo no frena el numpad.
             threading.Thread(target=self.open_sheet,daemon=True).start()
@@ -927,6 +937,7 @@ def main():
         root.mainloop()
         return
     app.tray=Tray()
+    app.resize_hud()
     if not state['inicio']:
         # Solo la primera vez. Después manda la opción del menú.
         try:

@@ -11,13 +11,13 @@ RUN=r'Software\Microsoft\Windows\CurrentVersion\Run'
 APPROVED=r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
 OLD_NAME='AULA L99'
 WM_TRAY,WM_SHOW,WM_NOTE,WM_OPEN,WM_EXIT=0x8001,0x8002,0x8003,0x8004,0x8005
-MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir',6:'revisar',7:'hoja'}
+MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir',6:'revisar',7:'hoja',8:'grande'}
 
 class State:
     """estado.json queda fuera de Git. Si falta o está dañado, se vuelve a pedir la confirmación."""
     def __init__(self,path):
         self.path=path
-        self.data=dict(aceptado=False,inicio=False)
+        self.data=dict(aceptado=False,inicio=False,grande=False)
         try:
             data=json.loads(path.read_text(encoding='utf8'))
             self.data.update({k:data[k] is True for k in self.data if k in data})
@@ -157,6 +157,7 @@ first_instance.replaced=False
 
 class Tray:
     """Corre en su hilo. Deja las órdenes en clicks y la botonera las atiende en el suyo."""
+    large=False
     def __init__(self):
         self.clicks=queue.Queue()
         self.active=False
@@ -268,7 +269,7 @@ class Tray:
                 (1,'Apagar Mini Numpad' if self.wanted else 'Activar Mini Numpad',0),(0,'',0x800),
                 (2,'Abrir gemelo 3D',0),(3,'Abrir modo mini',0),
                 (7,'Ver todas las capas',0),(6,'Revisar accesos',0),
-                (4,'Iniciar con Windows',8 if self.start_on else 0),(0,'',0x800),(5,'Salir',0)]:
+                (8,'Aviso grande',8 if self.large else 0),(4,'Iniciar con Windows',8 if self.start_on else 0),(0,'',0x800),(5,'Salir',0)]:
             self.gui.AppendMenu(menu,flags,ident,text)
         try:
             # Sin foco, el menú no se cierra al hacer clic afuera.

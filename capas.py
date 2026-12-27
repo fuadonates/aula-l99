@@ -333,6 +333,7 @@ def merge(base,own):
 class Hud:
     """Aviso siempre visible. No recibe foco ni clics: los atajos van a la app al frente."""
     WIDTH=380
+    size=1 # 1.3 con Aviso grande
     def __init__(self,root,api=None):
         self.shown=None
         self.photo=None
@@ -376,9 +377,9 @@ class Hud:
         c.coords('left',*(round(v*scale) for v in (simbolos.BAR,y,simbolos.BAR+wide*max(0,min(1,left or 0)),y+2.5)))
 
     def place(self):
-        if self.api:
-            return pantalla.front()
-        return 1,(0,0,self.top.winfo_screenwidth(),self.top.winfo_screenheight())
+        scale,edges=pantalla.front() if self.api else (1,(0,0,self.top.winfo_screenwidth(),self.top.winfo_screenheight()))
+        # Nunca más de dos tercios del alto del monitor.
+        return min(scale*self.size,max(scale,(edges[3]-edges[1])/1.5/362)),edges
 
     def hide(self):
         if self.shown is not None:

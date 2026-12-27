@@ -318,6 +318,22 @@ class Test(unittest.TestCase):
             self.assertEqual(len(copies),7)
             self.assertEqual(copies[-1].read_text(encoding='utf8'),first)
 
+    def test_large_notice(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'estado.json'
+            with patch.object(b,'state',b.State(path)):
+                a=self.app()
+                a.hud,a.tray=Mock(size=1),Mock()
+                a.tray_command('grande')
+                self.assertEqual((a.hud.size,a.tray.large,b.State(path)['grande']),(1.3,True,True))
+                a.tray_command('grande')
+                self.assertEqual((a.hud.size,b.State(path)['grande']),(1,False))
+        hud=c.Hud.__new__(c.Hud)
+        hud.api,hud.size=True,1.3
+        for scale,height,expected in ((1.75,1920,2.275),(1.75,1200,2.21),(1.5,700,1.5)):
+            with patch.object(pantalla,'front',return_value=(scale,(0,0,1920,height))):
+                self.assertAlmostEqual(hud.place()[0],expected,delta=.01)
+
     def test_text_fields(self):
         with patch.object(acciones.time,'strftime',side_effect=lambda f:{'%d-%m-%Y':'27-12-2026','%H:%M':'16:05'}[f]), \
                 patch.object(acciones,'type_text') as text:
