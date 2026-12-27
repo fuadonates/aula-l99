@@ -36,7 +36,7 @@ def symbols():
         except OSError:
             return ''
     return dict(font=encode(s.FOLDER/'simbolos.ttf'),codes=s.CODES,actions=s.ACTIONS,layers=s.LAYERS,text=s.TEXT,
-        logos=s.LOGOS,files={n:encode(s.FOLDER/'logos'/n) for n in set(s.LOGOS.values())},default=s.DEFAULT)
+        logos=s.LOGOS,white=[*s.WHITE],files={n:encode(s.FOLDER/'logos'/n) for n in set(s.LOGOS.values())},default=s.DEFAULT)
 
 def run():
     import webview
@@ -45,7 +45,7 @@ def run():
             if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=2000:
                 print('L99:'+json.dumps([cmd,arg]),flush=True)
     window=webview.create_window('Mini Numpad L99  |  Gemelo 3D',str(ROOT/'visor/index.html'),
-        js_api=Controls(),width=920,height=660,min_size=(630,430),background_color='#10161e')
+        js_api=Controls(),width=1000,height=800,min_size=(640,480),background_color='#e9dcc4')
     closed=threading.Event()
     window.events.closed+=closed.set
 

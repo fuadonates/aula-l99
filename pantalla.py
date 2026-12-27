@@ -1,0 +1,46 @@
+"""Escala de pantalla en Windows. Sin declararla, el sistema estira las ventanas y se ven borrosas."""
+import ctypes as ct
+from ctypes import wintypes as w
+
+class Info(ct.Structure):
+    _fields_=[('size',w.DWORD),('monitor',w.RECT),('work',w.RECT),('flags',w.DWORD)]
+
+def declare():
+    """Pide la resolución real de cada monitor. Va antes de crear la primera ventana."""
+    # Windows 10 1703 o posterior, Windows 8.1 y versiones anteriores.
+    for library,function,value in (('user32','SetProcessDpiAwarenessContext',ct.c_void_p(-4)),
+                                   ('shcore','SetProcessDpiAwareness',2),('user32','SetProcessDPIAware',None)):
+        try:
+            result=getattr(ct.WinDLL(library),function)(*([] if value is None else [value]))
+        except (AttributeError,OSError):
+            continue
+        # SetProcessDpiAwareness devuelve 0 si funcionó. Las otras dos, distinto de 0.
+        if (result==0)==(library=='shcore'):
+            return True
+    return False
+
+def scale(monitor):
+    """1 al 100 %, 1.5 al 150 %."""
+    x,y=ct.c_uint(96),ct.c_uint(96)
+    try:
+        if ct.WinDLL('shcore').GetDpiForMonitor(w.HMONITOR(monitor),0,ct.byref(x),ct.byref(y)):
+            return 1
+    except (AttributeError,OSError):
+        return 1
+    return x.value/96
+
+def primary():
+    """Escala del monitor principal y sus bordes: izquierda, arriba, derecha y abajo."""
+    api=ct.WinDLL('user32')
+    api.MonitorFromPoint.restype=w.HMONITOR
+    monitor=api.MonitorFromPoint(w.POINT(0,0),1)
+    info=Info(ct.sizeof(Info))
+    api.GetMonitorInfoW(w.HMONITOR(monitor),ct.byref(info))
+    r=info.monitor
+    return scale(monitor),(r.left,r.top,r.right,r.bottom)
+
+def window(handle):
+    """Escala del monitor donde está la mayor parte de una ventana."""
+    api=ct.WinDLL('user32')
+    api.MonitorFromWindow.restype=w.HMONITOR
+    return scale(api.MonitorFromWindow(w.HWND(handle),2))

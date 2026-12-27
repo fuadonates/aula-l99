@@ -1,7 +1,7 @@
 """Íconos y colores del aviso de capas. La fuente es un recorte de Lucide (iconos/LICENSE-lucide.txt)."""
-import json
+import colorsys, json
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 FOLDER=Path(__file__).resolve().parent/'iconos'
 MINT,AMBER='#72e4c3','#ffc070'
@@ -38,19 +38,25 @@ ACTIONS={
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
     'PowerShell':'square-terminal','GitHub':'folder-git-2','Pull requests':'git-pull-request',
     'VS Code':'code-xml','REAPER':'audio-lines','Calculadora':'calculator',
+    'Voz Claude':'mic','Chat Claude':'message-square',
     'Antigravity':'rocket','Codex':'terminal','DSH':'bot',
     'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge',
 }
 # Teclas y capas de una herramienta: su logo, con sus colores y proporciones.
 LOGOS={
-    'Claude':'claude.png','Claude app':'claude.png','Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
+    'Claude':'claude.png','Chat Claude':'claude.png','Claude app':'claude.png','Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
     'VS Code':'vscode.png','REAPER':'reaper.png','GitHub':'github.png','PowerShell':'powershell.png',
     'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png',
 }
 # Las escenas se distinguen mejor por su número.
 TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3'}
-BG,CELL,EDGE,INK,MUTED,OFF='#10161e','#1b2532','#2b3a4b','#eef3fa','#93a4b8','#52606f'
-S=3 # Se dibuja al triple y se reduce para suavizar los bordes.
+# Colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras.
+BG,DARK,INK,CREAM='#cbb594','#15171c','#27242a','#fbf0dc'
+FONTS=Path(__file__).resolve().parent/'visor'/'fuentes'
+TEXTFONT,BOLD='BarlowSemiCondensed-Medium.ttf','BarlowSemiCondensed-SemiBold.ttf'
+# Logos blancos: sobre una tecla clara se dibujan oscuros.
+WHITE={'chatgpt.png','github.png'}
+S=3 # Las formas se dibujan al triple y se reducen para suavizar los bordes.
 
 try:
     CODES=json.loads((FOLDER/'simbolos.json').read_text(encoding='utf8'))
@@ -58,88 +64,155 @@ except (OSError,ValueError):
     CODES={}
 
 def font(name,size):
-    try:
-        return ImageFont.truetype(name,size*S)
-    except OSError:
-        return ImageFont.load_default(size*S)
+    for path in (FONTS/name,name):
+        try:
+            return ImageFont.truetype(str(path),round(size))
+        except OSError:
+            pass
+    return ImageFont.load_default(round(size))
 
 def mix(a,b,t):
     a,b=[[int(c[i:i+2],16) for i in (1,3,5)] for c in (a,b)]
     return '#'+''.join(f'{round(x+(y-x)*t):02x}' for x,y in zip(a,b))
 
-def symbol(d,x,y,name,size,color):
-    name=name if name in CODES else DEFAULT
-    if name in CODES:
-        try:
-            f=ImageFont.truetype(str(FOLDER/'simbolos.ttf'),size*S)
-        except OSError:
-            return
-        d.text((x*S,y*S),chr(CODES[name]),font=f,fill=color,anchor='mm')
+def deep(color,light=.31):
+    """El mismo tono, oscuro para leerse sobre crema. Igual que deep() en el visor."""
+    hue,_,strength=colorsys.rgb_to_hls(*[int(color[i:i+2],16)/255 for i in (1,3,5)])
+    return '#'+''.join(f'{round(v*255):02x}' for v in colorsys.hls_to_rgb(hue,light,strength*.75))
 
-def logo(im,x,y,name,size):
-    """Pega el logo centrado. Devuelve False si falta el archivo."""
+def logo(im,x,y,name,size,ink=None):
+    """Pega el logo centrado. Con ink usa solo su silueta. Devuelve False si falta el archivo."""
     try:
         with Image.open(FOLDER/'logos'/name) as source:
-            mark=source.convert('RGBA').resize((size*S,size*S),Image.LANCZOS)
+            mark=source.convert('RGBA').resize((round(size),)*2,Image.LANCZOS)
     except OSError:
         return False
-    im.paste(mark,(round((x-size/2)*S),round((y-size/2)*S)),mark)
+    im.paste(ink or mark,(round(x-size/2),round(y-size/2),round(x-size/2)+mark.width,round(y-size/2)+mark.height),mark)
     return True
 
-def label(d,x,y,text,name,size,color,width,anchor='mm'):
-    f=font(name,size)
-    while d.textlength(text,font=f)>width*S and size>9:
-        size-=1
-        f=font(name,size)
-    d.text((x*S,y*S),text,font=f,fill=color,anchor=anchor)
+class Sheet:
+    """Lienzo en medidas al 100 %. Las formas se suavizan y los textos van encima, a la escala final."""
+    def __init__(self,size,scale):
+        self.size,self.k=[round(v*scale) for v in size],scale
+        self.im=Image.new('RGB',[v*S for v in self.size],BG)
+        self.d=ImageDraw.Draw(self.im)
 
-def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,looks=None):
+    def area(self,x,y,w,h):
+        return [round(v*self.k*S) for v in (x,y,x+w,y+h)]
+
+    def box(self,x,y,w,h,r,fill):
+        x0,y0,x1,y1=self.area(x,y,w,h)
+        self.d.rounded_rectangle((x0,y0,x1-1,y1-1),r*self.k*S,fill=fill)
+
+    def shade(self,x,y,w,h,r,top,bottom):
+        x0,y0,x1,y1=self.area(x,y,w,h)
+        mask=Image.new('L',(x1-x0,y1-y0))
+        ImageDraw.Draw(mask).rounded_rectangle((0,0,mask.width-1,mask.height-1),r*self.k*S,fill=255)
+        self.im.paste(ImageOps.colorize(Image.linear_gradient('L').resize(mask.size),top,bottom),(x0,y0),mask)
+
+    def finish(self):
+        """Pasa a la escala final. Desde acá se dibujan los textos, así quedan nítidos."""
+        self.im=self.im.resize(self.size,Image.LANCZOS)
+        self.d=ImageDraw.Draw(self.im)
+
+    def symbol(self,x,y,name,size,color):
+        name=name if name in CODES else DEFAULT
+        if name in CODES:
+            try:
+                f=ImageFont.truetype(str(FOLDER/'simbolos.ttf'),round(size*self.k))
+            except OSError:
+                return
+            self.d.text((x*self.k,y*self.k),chr(CODES[name]),font=f,fill=color,anchor='mm')
+
+    def logo(self,x,y,name,size,ink=None):
+        return logo(self.im,x*self.k,y*self.k,name,size*self.k,ink)
+
+    def label(self,x,y,text,size,color,width,name=BOLD,left=False):
+        """Texto centrado, o desde la izquierda. Se achica si no cabe. Devuelve su ancho."""
+        k,arrow=self.k,''
+        # Barlow no trae flechas ni otros alfabetos.
+        if text.endswith((' ←',' →')):
+            text,arrow=text[:-2],'arrow-left' if text[-1]=='←' else 'arrow-right'
+        if any(ord(c)>0x17f and c not in '–—‘’“”…−' for c in text):
+            name='seguisb.ttf'
+        while True:
+            f=font(name,size*k)
+            extra=size+3 if arrow else 0
+            wide=self.d.textlength(text,font=f)/k+extra
+            if wide<=width or size<=9:
+                break
+            size-=.5
+        start=x if left else x-wide/2
+        self.d.text((start*k,y*k),text,font=f,fill=color,anchor='lm')
+        if arrow:
+            self.symbol(start+wide-size/2,y,arrow,size,color)
+        return wide
+
+# Barra del tiempo restante, dentro de la pantalla del aviso: margen y altura.
+BAR=20
+def bar_top(height):
+    return 47 if height>100 else height-18
+
+def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,looks=None,scale=1):
     """Imagen del aviso. Sin celdas muestra un título y una línea de detalle.
 
+    size va en medidas al 100 % y la imagen sale multiplicada por scale.
     Sin icon usa el logo del título. looks trae el ícono o el color propio de cada tecla.
     """
     w,h=size
-    im=Image.new('RGB',(w*S,h*S),BG)
-    d=ImageDraw.Draw(im)
-    def box(x,y,bw,bh,r,**style):
-        d.rounded_rectangle((x*S,y*S,(x+bw)*S-1,(y+bh)*S-1),r*S,**style)
-    box(16,12,34,34,10,fill=mix(BG,color,.2))
-    own=LOGOS.get(title.removeprefix('Capa ')) if icon is None else None
-    if not own or not logo(im,33,29,own,22):
-        symbol(d,33,29,icon or DEFAULT,20,color)
-    if not cells:
-        label(d,62,21,title,'seguisb.ttf',16,INK,w-78,'lm')
-        label(d,62,42,detail,'segoeui.ttf',13,MUTED,w-78,'lm')
-        return im.resize(size,Image.LANCZOS)
-    label(d,62,29,title,'seguisb.ttf',18,INK,w-78,'lm')
-    cw,ch,gap=112,76,6
-    for i,key in enumerate('7894561230'):
+    p=Sheet(size,scale)
+    p.shade(0,0,w,h,0,'#d8c4a5','#bfa885')
+    screen=42 if cells else h-20
+    p.box(12,10,w-24,screen,9,'#a48e6e')
+    p.box(12,10,w-24,screen-1,9,DARK)
+    cw,ch,gap,keys=(w-40)/3,75,7,[]
+    for i,key in enumerate('7894561230' if cells else ''):
         action=cells[key]
         zero,on,free=key=='0',key==active,action=='Libre'
-        x,y=16+i%3*(cw+gap),64+i//3*(ch+gap)
-        bw,bh=(w-32,40) if zero else (cw,ch)
         look=(looks or {}).get(key,{})
-        custom=look.get('icono')
-        tint=look.get('color') or color
-        name=custom or ACTIONS.get(action,DEFAULT)
-        ink=OFF if free else tint
-        fill=mix(CELL,tint,.38) if on else mix(BG,CELL,.5) if free else CELL
-        box(x,y,bw,bh,10,fill=fill,outline=tint if on else mix(BG,EDGE,.5) if free else EDGE,width=S)
+        tint=deep(look.get('color') or color)
+        x,y=13+i%3*(cw+gap),62+i//3*(ch+gap)
+        bw,bh=(w-26,42) if zero else (cw,ch)
         if zero:
-            label(d,x+18,y+20,key,'seguisb.ttf',14,MUTED,20)
-            f=font('segoeui.ttf',14)
-            text=EXIT.get(action,action)
-            half=d.textlength(text,font=f)/S/2
-            symbol(d,x+bw/2-half-7,y+20,name,17,MUTED)
-            label(d,x+bw/2+8,y+20,text,'segoeui.ttf',14,INK,bw-90)
+            side,top,bottom,ink,number='#0d0e11','#34363d','#292b31',CREAM,'#c9bfae'
+        elif on:
+            side,top,bottom,ink,number=mix(tint,'#000000',.3),mix(tint,'#ffffff',.08),tint,'#ffffff','#ffffff'
+        elif free:
+            side,top,bottom,ink,number='#b39c79',BG,'#c6b08e','#8a7657','#6f5c40'
+        else:
+            side,top,bottom,ink,number='#9b8462',CREAM,'#f0e0c4',INK,'#75654d'
+        p.box(x,y+2,bw,bh,10,side if free else '#7e6b50')
+        p.box(x,y,bw,bh,10,side)
+        p.shade(x+3,y+1,bw-6,bh-7,8,top,bottom)
+        keys.append((key,action,look.get('icono'),x,y,bw,bh,ink,number,tint,on))
+    p.finish()
+    own=LOGOS.get(title.removeprefix('Capa ')) if icon is None else None
+    middle=30 if cells else h/2
+    if not own or not p.logo(35,middle,own,23):
+        p.symbol(35,middle,icon or DEFAULT,23,color)
+    if not cells:
+        p.label(56,middle-10,title,18,mix(color,'#ffffff',.25),w-82,left=True)
+        p.label(56,middle+9,detail,15,'#c9bfae',w-82,TEXTFONT,True)
+        return p.im
+    p.label(56,30,title,22,mix(color,'#ffffff',.25),w-82,left=True)
+    for key,action,custom,x,y,bw,bh,ink,number,tint,on in keys:
+        name=custom or ACTIONS.get(action,DEFAULT)
+        if key=='0':
+            middle=y+bh/2-2
+            p.label(x+18,middle,key,18,number,20)
+            half=p.label(x+bw/2+11,middle,EXIT.get(action,action),18,ink,bw-90)/2
+            p.symbol(x+bw/2-half-7,middle,name,20,ink)
             continue
-        label(d,x+13,y+14,key,'seguisb.ttf',13,OFF if free else MUTED,20)
+        p.label(x+15,y+15,key,16,number,20)
+        if action=='Libre':
+            continue
+        paint,mark='#ffffff' if on else tint,LOGOS.get(action)
         if action in TEXT and not custom:
-            label(d,x+bw/2,y+30,TEXT[action],'seguisb.ttf',26,ink,40)
-        elif custom or action not in LOGOS or not logo(im,x+bw/2,y+31,LOGOS[action],26):
-            symbol(d,x+bw/2,y+31,name,26,ink)
-        label(d,x+bw/2,y+60,action,'segoeui.ttf',13,OFF if free else INK,bw-10)
-    return im.resize(size,Image.LANCZOS)
+            p.label(x+bw/2,y+30,TEXT[action],34,paint,40)
+        elif custom or not mark or not p.logo(x+bw/2,y+30,mark,30,('#ffffff' if on else INK) if mark in WHITE else None):
+            p.symbol(x+bw/2,y+30,name,30,paint)
+        p.label(x+bw/2,y+bh-18,action,16,ink,bw-12)
+    return p.im
 
 MENU_TITLE='Elige una capa'
 # Dos toques del 0 en el menú abren la segunda página.

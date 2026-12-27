@@ -2,74 +2,93 @@
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mini Numpad L99</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#eef4ff;background:#0e141d;font:14px "Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column}
-header,footer,nav,.row{display:flex;align-items:center;gap:12px}header,footer{padding:14px 20px;justify-content:space-between;background:#111923}header{border-bottom:1px solid #2d3947}h1{font-size:18px;letter-spacing:1px;margin:0;white-space:nowrap}b{color:#7be7cf}.signal{color:#9eadc2;font-size:13px}.on{color:#7be7cf}
-button{background:#202c3b;border:1px solid #334255;border-radius:7px;padding:7px 12px;color:#dce7f6;cursor:pointer;font:600 13px "Segoe UI"}
-button:hover,button[aria-pressed=true]{color:#83efd6;background:#153d3a;border-color:#417b71}
-nav{gap:5px}main{min-height:0;flex:1;position:relative;background:radial-gradient(ellipse at 50% 40%,#344355,#192533 55%,#101823)}
-canvas{width:100%;height:100%;display:block;touch-action:none;outline-offset:-2px}
-#hint,#tag{color:#abbcd0;position:absolute;font-size:12px;pointer-events:none;bottom:10px}#hint{left:18px}#tag{right:18px}
-footer{border-top:1px solid #2b394b}small{display:block;font-size:11px;color:#a9bbd0;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:4px}#event{color:#89efd4;font-weight:600}#error{position:absolute;top:8px;left:16px;color:#ffc1a8}
-@media(max-width:740px){header,footer{padding:10px;gap:6px}.row{gap:6px;flex-wrap:wrap}button{padding:5px 8px}#tag{display:none}footer{font-size:12px}h1{font-size:15px}.signal{font-size:12px}}
-select,summary{background:#1c2938;border:1px solid #38495a;color:#f1f6ff;border-radius:7px;padding:7px;font:13px Segoe UI;cursor:pointer}
-details{position:relative}summary{list-style:none;padding:7px 12px}
-#menu{position:absolute;right:0;top:40px;z-index:3;display:grid;gap:5px;min-width:155px;background:#101922;padding:8px;border-radius:10px;box-shadow:0 6px 20px #0007}
-#tools{padding:8px 15px;border-top:1px solid #303c4a;display:flex;align-items:center;gap:7px}
-#toggle{background:#75e3c7;color:#0c2023;border:none;margin-left:auto;white-space:nowrap}
-#toggle.live{background:#ffbc9a}footer{padding:9px 15px;min-height:58px}#event{font-size:13px}
-dialog{color:#ebf5ff;background:#16222e;border:1px solid #425567;border-radius:12px;max-width:380px;padding:22px;line-height:1.55}
-dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:#102323}
-@media(max-width:780px){#tools{gap:4px;padding:6px}#tools button,#tools select{font-size:12px;padding:6px}#tag{display:none}footer{padding:7px}}
-#layers{max-width:800px;width:calc(100% - 24px);max-height:calc(100% - 16px);padding:16px 18px}#layers[open]{display:grid;gap:10px}
-#layers .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#layers .head h3{margin-right:auto}
-.split{display:grid;grid-template-columns:minmax(300px,1fr) minmax(250px,320px);gap:16px;align-items:start}
-#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.cell{position:relative;height:74px;padding:6px 4px;background:#1b2532;border:1px solid #2b3a4b;border-radius:10px;color:#eef3fa;font:12px "Segoe UI";display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:2px;min-width:0}
-.cell:hover{background:#243245;border-color:#4a6078;color:#fff}.cell[aria-pressed=true]{background:#243245;border-color:var(--tint);box-shadow:0 0 0 1px var(--tint);color:#fff}
-.cell b{position:absolute;left:9px;top:5px;font-size:12px;color:#93a4b8}.cell span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cell.free{color:#8292a5}.glyph{display:grid;place-items:center;width:28px;height:28px;font:26px/1 Simbolos;color:var(--tint)}.glyph.number{font:600 26px/1 "Segoe UI"}.glyph img{width:26px;height:26px}.free .glyph{color:#52606f}
-#panel{display:grid;gap:10px;min-width:0}#panel h4{margin:0;font-size:15px}#panel label,#panel .field{display:grid;gap:5px;font-size:12px;color:#a9bbd0;min-width:0}#panel select{width:100%}
-#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;max-height:112px;overflow:auto;padding:2px}
-#icons button{padding:0;height:32px;font:18px/1 Simbolos}#colors{display:flex;flex-wrap:wrap;gap:3px}#colors button{width:23px;height:23px;padding:0;border-radius:50%;background:var(--c);border:2px solid #16222e}
-#colors button:hover{border-color:#9fb2c8}#colors button[aria-pressed=true]{border-color:#fff}
-#stepList{display:grid;gap:4px;margin:0;padding:0;list-style:none}#stepList li{display:flex;align-items:center;justify-content:space-between;background:#1c2938;border-radius:7px;padding:3px 4px 3px 10px;color:#eef3fa;font-size:13px}#stepList button{padding:3px 9px}
-#layers textarea{background:#1c2938;border:1px solid #38495a;border-radius:7px;color:#f1f6ff;padding:7px;font:13px Segoe UI;width:100%;resize:vertical}
-#layers input{background:#1c2938;border:1px solid #38495a;border-radius:7px;color:#f1f6ff;padding:7px;font:13px Segoe UI;width:150px}
-#layers p{margin:0;font-size:12px;color:#a9bbd0}#saved{color:#89efd4!important;min-height:18px}#layers details>div{display:grid;gap:8px;padding-top:8px}#layers details summary{width:max-content}
-#left{display:grid;gap:12px;min-width:0}#left .row{gap:8px;flex-wrap:wrap}
-#layers .foot{display:flex;align-items:center;gap:10px;position:sticky;bottom:-16px;background:#16222e;padding:8px 0 16px;margin-bottom:-16px}#saved{margin-right:auto!important}#layers [hidden]{display:none!important}
-#layers :focus-visible{outline:2px solid #83efd6;outline-offset:1px}
-@media(max-width:640px){.split{grid-template-columns:1fr}}
+@font-face{font-family:Barlow;font-weight:500;src:url(fuentes/BarlowSemiCondensed-Medium.ttf)}
+@font-face{font-family:Barlow;font-weight:600;src:url(fuentes/BarlowSemiCondensed-SemiBold.ttf)}
+:root{--sand:#e9dcc4;--bar:#d8c4a5;--ink:#27242a;--mut:#5f5039;--cream:#fbf0dc;--dark:#15171c;--key:linear-gradient(#fbf0dc,#f0e0c4);--edge:0 2px 0 #a8916f;--red:#8a2b2b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--sand);font:500 16px/1.3 Barlow,"Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea,summary{font:inherit;color:var(--ink);background:var(--key);border:0;border-radius:8px;box-shadow:var(--edge);padding:7px 12px}
+button,summary,select{cursor:pointer}button,summary{font-weight:600}
+input,textarea{background:var(--cream);width:100%}textarea{resize:vertical}::placeholder{color:#75654d;opacity:1}
+button:hover:enabled,summary:hover,select:hover{background:#fff7e8}button:active:enabled{transform:translateY(1px);box-shadow:0 1px 0 #a8916f}
+button:disabled{color:#75654d;background:#dccaa9;box-shadow:none;cursor:default}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--dark);color:var(--cream);box-shadow:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}canvas:focus-visible{outline-color:var(--cream);outline-offset:-4px}
+header,footer,nav,.row{display:flex;align-items:center;gap:8px}
+header{padding:10px 16px;background:var(--bar);flex-wrap:wrap}h1{font-size:20px;margin:0;white-space:nowrap}
+.signal{color:var(--mut);margin:0 auto 0 6px;min-width:0}
+nav{gap:5px}details{position:relative}summary{list-style:none}
+#menu{position:absolute;right:0;top:44px;z-index:3;display:grid;gap:7px;min-width:165px;background:var(--bar);padding:10px;border-radius:10px;box-shadow:0 6px 20px #0006}
+#toggle{display:flex;align-items:center;gap:9px;background:none;box-shadow:none;padding:7px 4px}
+#toggle i{width:40px;height:23px;border-radius:12px;background:#8f7a5b;position:relative}#toggle i:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:var(--cream)}
+#toggle.live i{background:var(--red)}#toggle.live i:after{left:20px}
+#work{flex:1;min-height:0;display:flex;flex-direction:column}
+main{min-height:0;flex:1;position:relative;background:linear-gradient(#2b2d34,#15171c)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hint,#tag{color:#c9bfae;position:absolute;font-size:14px;pointer-events:none;bottom:10px}#hint{left:18px}#tag{right:18px}
+#error{position:absolute;top:8px;left:16px;color:#ffc1a8}
+#tools{padding:10px 16px 6px;display:flex;align-items:center;gap:8px}
+footer{padding:6px 16px 10px;justify-content:space-between}small{display:block;font-size:14px;color:var(--mut)}#event{font-weight:600}
+dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-width:400px;padding:22px}dialog::backdrop{background:#0009}h2,h3{margin:0;font-size:20px;font-weight:600}
+#confirm{background:var(--dark);color:var(--cream);box-shadow:none}
+.editing #tools,.editing footer,.editing #hint,.editing #tag{display:none}
+#layers{min-height:0;min-width:0;display:contents}
+#strip{display:flex;gap:3px;padding:8px 12px;background:var(--bar);overflow-x:auto;flex:none;scrollbar-width:thin}
+#strip button{flex:1 0 36px;height:42px;padding:0;background:none;box-shadow:none;display:grid;place-items:center}#strip button:hover{background:#e6d5b8}#strip button[aria-pressed=true]{background:var(--dark)}
+.glyph{display:grid;place-items:center;width:30px;height:30px;font:30px/1 Simbolos;color:var(--deep)}.glyph.number{font:600 32px/1 Barlow}.glyph img{width:100%;height:100%}.glyph img.white{filter:brightness(.15)}
+#strip .glyph{width:24px;height:24px;font-size:24px}[aria-pressed=true]>.glyph{color:var(--tint)}#strip [aria-pressed=true] img.white,.cell[aria-pressed=true] img.white{filter:none}
+#left,#panel{padding:14px 16px;overflow:auto;min-width:0}#left{display:grid;gap:12px;align-content:start}
+.pad{background:linear-gradient(#d8c4a5,#bfa885);border-radius:10px;padding:10px 13px 13px;width:100%;max-width:420px;margin:auto}
+#screen{display:flex;align-items:center;gap:9px;height:42px;margin:0 -1px 10px;padding:0 12px;border-radius:9px;background:var(--dark);color:var(--tint);font-size:21px;font-weight:600}#screen .glyph{width:23px;height:23px;font-size:23px;color:var(--tint)}#screen img.white{filter:none}
+#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 7px}
+.cell{position:relative;height:73px;padding:6px 5px 5px;border:solid #9b8462;border-width:1px 3px 6px;border-radius:10px;box-shadow:0 2px 0 #7e6b50;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;min-width:0;line-height:1.15}
+.cell b{position:absolute;left:9px;top:4px;color:#75654d}.cell span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.free{background:#cbb594;border-color:#b39c79;box-shadow:none;color:#5c4b31}.cell.free b{color:#5c4b31}.cell.free .glyph{visibility:hidden}
+.cell[aria-pressed=true],.cell[aria-pressed=true]:hover{background:var(--deep);border-color:color-mix(in srgb,var(--deep) 70%,#000);color:#fff}.cell[aria-pressed=true] b,.cell[aria-pressed=true] .glyph{color:#fff}
+#panel{display:grid;gap:12px;align-content:start}#panel label,.field{display:grid;gap:6px;color:var(--mut);min-width:0}#panel select{width:100%}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px 6px;max-height:142px;overflow:auto;padding:3px 3px 5px}
+#icons button{padding:0;height:36px;font:21px/1 Simbolos}
+#colors{display:flex;flex-wrap:wrap;gap:9px;padding:4px}#colors button{width:27px;height:27px;padding:0;border-radius:50%;box-shadow:none;background:linear-gradient(135deg,var(--c) 50%,var(--deep) 50%)}
+#colors button[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:2.5px}
+#stepList{display:grid;gap:7px;margin:0;padding:0;list-style:none}#stepList li{display:flex;align-items:center;gap:10px;min-height:40px;background:var(--key);box-shadow:var(--edge);border-radius:8px;padding:0 6px 0 12px;color:var(--ink)}#stepList .glyph{width:22px;height:22px;font-size:22px}#stepList button{margin-left:auto;background:none;box-shadow:none;font:19px/1 Simbolos;color:var(--mut);padding:8px}
+#layers p{margin:0;color:var(--mut);font-size:15px}#layers details>div{display:grid;gap:9px;padding-top:12px}#layers summary{width:max-content}
+#layers .more{width:100%;max-width:420px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:start}.more details[open]{width:100%}
+#foot{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--bar)}#saved{margin-right:auto!important;color:#1d5b3b!important;font-weight:600}
+.editing #work{display:grid;grid-template:minmax(150px,1fr) auto minmax(0,400px) auto/minmax(0,1fr) 380px}
+.editing main{grid-area:1/1}.editing #strip{grid-area:2/1/auto/-1}.editing #left{grid-area:3/1}.editing #panel{grid-area:3/2}.editing #foot{grid-area:4/1/auto/-1}.editing main{grid-column:1/-1}
+@media(max-width:740px){.editing #work{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.cell{font-size:14.5px}.pad{padding:10px}#tag,.signal{display:none}h1{margin-right:auto}}
+@media(max-height:620px){.editing #work{grid-template-rows:110px auto minmax(0,1fr) auto}}
 </style>
-<header><div class="row"><h1>AULA <b>L99</b></h1><span id="link" class="signal">Buscando teclado…</span></div>
-<nav><button data-view="perspective" aria-pressed="true">3D</button><button data-view="top">Superior</button><button data-view="display">Panel</button>
+<header><h1>Mini Numpad L99</h1><span id="link" class="signal">Buscando teclado…</span>
+<nav><button data-view="perspective" aria-pressed="true">3D</button><button data-view="top">Superior</button><button data-view="display">Panel</button></nav>
+<button id="edit" aria-pressed="false" disabled>Editar capas</button>
+<button id="toggle" disabled><span id="power">Apagado</span><i></i></button>
 <details id="more"><summary aria-label="Más opciones">•••</summary><div id="menu">
 <button>Manual</button><button>Fotos</button><button>Vista previa</button><button id="mini">Modo mini</button>
-</div></details></nav></header>
-<main><canvas id="scene" tabindex="0" aria-label="Teclado interactivo. Arrastra para girar y usa la rueda para acercar."></canvas>
+</div></details></header>
+<div id="work"><main><canvas id="scene" tabindex="0" aria-label="Teclado interactivo. Arrastra para girar y usa la rueda para acercar."></canvas>
 <div id="error" role="alert"></div><div id="hint">Arrastra para girar · Rueda para acercar · Clic para probar</div><div id="tag">Pantalla y luz simuladas</div></main>
-<div id="tools"><select aria-label="Equipo" id="team"></select><select aria-label="Perfil" id="mode"></select>
-<button id="probe" aria-pressed="false">Probar teclas</button><button id="light" aria-pressed="true">Luz virtual</button>
-<button id="edit" disabled>Editar capas</button>
-<button id="toggle" disabled>Activar Mini Numpad</button></div>
-<footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsa una tecla en esta ventana</span></div></footer>
-<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Toca dos veces el 0 para abrir las capas. Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
-<dialog id="layers" aria-labelledby="layersTitle"><div class="head"><h3 id="layersTitle">Capas del Mini Numpad</h3><select id="layer" aria-label="Capa"></select><button id="whole" aria-pressed="false">Aspecto de la capa</button></div>
-<div class="split"><div id="left"><div id="slots"></div>
-<details><summary>Nuevo atajo</summary><div><div class="row"><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsa la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button></div>
+<section id="layers" aria-label="Editor de capas" hidden><div id="strip" role="group" aria-label="Capa"></div>
+<div id="left"><div class="pad"><div id="screen"></div><div id="slots"></div></div>
+<div class="more"><details><summary>Nuevo atajo</summary><div><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsa la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button>
 <p>Después, elígelo como acción de una tecla. Las combinaciones con la tecla Windows se agregan en capas.json.</p></div></details>
 <details id="phraseBox"><summary>Nueva frase</summary><div><input id="phraseName" maxlength="20" placeholder="Nombre corto" aria-label="Nombre de la frase"><textarea id="phraseText" maxlength="500" rows="3" placeholder="Texto que se escribirá" aria-label="Texto de la frase"></textarea>
 <button id="phraseAdd" disabled>Guardar en la tecla</button>
-<p>Se escribe donde esté el cursor, sin enviarlo. Se guarda sin cifrar en este PC: no la uses para claves.</p></div></details></div>
-<div id="panel"><h4 id="what"></h4>
+<p>Se escribe donde esté el cursor, sin enviarlo. Se guarda sin cifrar en este PC: no la uses para claves.</p></div></details></div></div>
+<div id="panel"><div class="head"><h2 id="what"></h2><button id="whole" aria-pressed="false">Aspecto de la capa</button></div>
 <label id="actionField"><span id="actionLabel">Acción</span><select id="action"></select></label>
 <div class="field" id="routine"><span>Abre, en este orden</span><ol id="stepList"></ol><select id="step" aria-label="Agregar a la rutina"></select></div>
 <div class="field" id="textField"><label for="text">Texto que escribe</label><textarea id="text" maxlength="500" rows="4"></textarea><div class="row"><button id="textSave">Guardar texto</button><button id="textForget">Eliminar frase</button></div></div>
 <div class="field" id="iconField"><span>Ícono</span><div id="icons"></div></div>
 <div class="field" id="colorField"><span>Color</span><div id="colors"></div></div>
 <p id="note"></p>
-<button id="restore">Restaurar original</button></div></div>
-<div class="foot"><p id="saved" role="status"></p><button id="done">Cerrar</button></div></dialog>
+<button id="restore">Restaurar original</button></div>
+<div id="foot"><p id="saved" role="status"></p><button id="done">Cerrar editor</button></div></section></div>
+<div id="tools"><select aria-label="Equipo" id="team"></select><select aria-label="Perfil" id="mode"></select>
+<button id="probe" aria-pressed="false">Probar teclas</button><button id="light" aria-pressed="true">Luz virtual</button></div>
+<footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsa una tecla en esta ventana</span></div></footer>
+<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Toca dos veces el 0 para abrir las capas. Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 const el=id=>document.getElementById(id)
@@ -98,10 +117,15 @@ const MENU='Menú',MORE='Más capas',PAGES={[MENU]:'menu',[MORE]:'menu2'},FREE='
 const COLORS=['#72e4c3','#6cb6ff','#8fd3e8','#c9a4ff','#ff8fb8','#ff9c9c','#ff9d7a','#ffa264','#ffd166','#8be28b','#eef3fa']
 window.symbols=async a=>{
  art=a
+ art.images=Object.fromEntries(await Promise.all(Object.entries(a.files).map(async([n,data])=>{
+  const i=new Image();i.src='data:image/png;base64,'+data
+  return [n,await i.decode().then(()=>i,()=>null)]
+ })))
  const font=new FontFace('Simbolos',`url(data:font/ttf;base64,${a.font})`)
  document.fonts.add(await font.load())
  el('icons').replaceChildren(iconButton('','Original'),...Object.keys(a.codes).map(n=>iconButton(n,n)))
  if(window.current?.layers)editor()
+ window.redrawPanel?.()
 }
 const code=n=>String.fromCodePoint(art.codes[n]||art.codes[art.default])
 const button=(text,label,run)=>{
@@ -114,30 +138,55 @@ const iconButton=(name,label)=>{
  b.dataset.icon=name
  return b
 }
-const layerName=()=>el('layer').value
-const own=(layer,key)=>{const s=window.current.style[layer]||{};return (key?s.teclas?.[key]:s)||{}}
+let page=MENU
+const layerName=()=>page
+// El mismo tono, oscuro para leerse sobre crema. Igual que deep() en simbolos.py.
+function deep(c){
+ const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,sum=hi+lo
+ const h=!d?0:hi===r?(g-b)/d+6:hi===g?(b-r)/d+2:(r-g)/d+4
+ return `hsl(${(h%6)*60} ${d?d/(sum>1?2-sum:sum)*75:0}% 31%)`
+}
+const paint=(node,c)=>{node.style.setProperty('--tint',c);node.style.setProperty('--deep',deep(c));return node}
+/** Lo que se ve en una tecla: nombre, aspecto propio, si abre una capa y su color. */
+function legend(layer,k,actions){
+ const s=window.current,menu=layer in PAGES,name=(actions||(menu?s[PAGES[layer]]:s.layers[layer]))[k]||FREE,isLayer=menu&&name in s.layers
+ const look=isLayer?own(name):menu?{}:own(layer,k)
+ return {name,look,isLayer,tint:isLayer?layerColor(name):look.color||(menu?MINT:layerColor(layer))}
+}
+const own=(layer,key)=>{const s=window.current.style?.[layer]||{};return (key?s.teclas?.[key]:s)||{}}
 const layerColor=n=>own(n).color||art?.layers[n]?.[1]||MINT
+const iconName=(name,look,isLayer)=>look.icono||(isLayer?art.layers[name]?.[0]:art.actions[name]||(name in (window.current.texts||{})?'file-text':''))
 function glyph(name,look,isLayer){
  const g=document.createElement('span');g.className='glyph'
  if(!art)return g
- if(!look.icono&&art.logos[name]&&art.files[art.logos[name]]){
-  const i=new Image();i.src='data:image/png;base64,'+art.files[art.logos[name]];i.alt='';g.append(i)
+ const file=!look.icono&&art.logos[name]
+ if(file&&art.images[file]){
+  const i=new Image();i.src=art.images[file].src;i.alt='';i.classList.toggle('white',art.white.includes(file));g.append(i)
  }else if(!look.icono&&!isLayer&&art.text[name]){g.classList.add('number');g.textContent=art.text[name]}
- else g.textContent=code(look.icono||(isLayer?art.layers[name]?.[0]:art.actions[name]||(name in window.current.texts?'file-text':''))) 
+ else g.textContent=code(iconName(name,look,isLayer))
  return g
+}
+function pick(k){
+ chosen=k;editor()
+ el('slots').querySelector(`[data-key="${k}"]`).focus()
 }
 function editor(){
  const s=window.current,layer=layerName(),menu=layer in PAGES,cells=menu?s[PAGES[layer]]:s.layers[layer]
+ el('strip').replaceChildren(...[MENU,MORE,...Object.keys(s.layers)].map(n=>{
+  const b=button('',n,()=>{page=n;chosen='7';editor();[...el('strip').children].find(x=>x.title===n).focus()})
+  b.append(glyph(n,own(n),true));b.setAttribute('aria-pressed',n===layer)
+  return paint(b,layerColor(n))
+ }))
+ el('strip').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
+ paint(el('screen'),layerColor(layer)).replaceChildren(glyph(layer,own(layer),true),layer)
  el('slots').replaceChildren(...'789456123'.split('').map(k=>{
-  const name=cells[k]||FREE,isLayer=menu&&name in s.layers
+  const {name,look,isLayer,tint}=legend(layer,k)
   const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span')
-  const look=isLayer?own(name):menu?{}:own(layer,k)
   b.className='cell'+(name===FREE?' free':'');b.dataset.key=k
   b.setAttribute('aria-pressed',chosen===k);b.setAttribute('aria-label',`Tecla ${k}, ${name}`)
-  b.style.setProperty('--tint',isLayer?layerColor(name):look.color||(menu?MINT:layerColor(layer)))
   n.textContent=k;t.textContent=name==='App'?'App al frente':name;t.title=name
-  b.append(n,glyph(name,look,isLayer),t);b.onclick=()=>{chosen=k;editor()}
-  return b
+  b.append(n,glyph(name,look,isLayer),t);b.onclick=()=>pick(k)
+  return paint(b,tint)
  }))
  if(menu&&!chosen)chosen='7'
  const whole=!chosen,action=whole?'':cells[chosen]||FREE
@@ -153,7 +202,7 @@ function editor(){
  if(steps){
   el('stepList').replaceChildren(...steps.map((v,i)=>{
    const li=document.createElement('li')
-   li.append(v,button('Quitar','Quitar '+v,()=>send('rutina',JSON.stringify([action,steps.filter((_,j)=>j!==i)]))))
+   li.append(paint(glyph(v,{}),layerColor(layer)),v,button(art?code('trash-2'):'×','Quitar '+v,()=>send('rutina',JSON.stringify([action,steps.filter((_,j)=>j!==i)]))))
    li.lastChild.disabled=steps.length===1
    return li
   }))
@@ -170,19 +219,19 @@ function editor(){
  const original=whole?art?.layers[layer]?.[1]||MINT:layerColor(layer)
  el('colors').replaceChildren(...[...new Set([original,...COLORS])].map(c=>{
   const b=button('',c===original?'Color original':'Color '+c,()=>style({color:c===original?'':c}))
-  b.style.setProperty('--c',c);b.setAttribute('aria-pressed',c===(look.color||original))
+  b.style.setProperty('--c',c);paint(b,c);b.setAttribute('aria-pressed',c===(look.color||original))
   return b
  }))
  el('note').textContent=menu?'La capa que elijas cambia de lugar con la que estaba. Su ícono y color se eligen en la capa.':
   whole?'El color se aplica a todas las teclas que no tengan uno propio.':''
  el('note').hidden=!el('note').textContent
  el('restore').textContent=menu?'Restaurar el menú':whole?'Restaurar toda la capa':'Restaurar tecla'
+ window.redrawPanel?.()
 }
 const style=change=>{
  const look={...own(layerName(),chosen),...change}
  send('estilo',JSON.stringify([layerName(),chosen,look.icono||null,look.color||null]))
 }
-el('layer').onchange=()=>{chosen='7';editor()}
 el('whole').onclick=()=>{chosen=chosen?'':'7';editor()}
 el('action').onchange=()=>layerName() in PAGES?send('menu',JSON.stringify([layerName(),chosen,el('action').value])):send('capa',JSON.stringify([layerName(),chosen,el('action').value]))
 el('step').onchange=()=>{
@@ -203,8 +252,17 @@ el('restore').onclick=()=>{
  if(all&&Date.now()-sure>4000){sure=Date.now();el('restore').textContent='Pulsa otra vez para confirmar';return}
  sure=0;send('restaurar',JSON.stringify([layerName(),layerName() in PAGES?'':chosen]))
 }
-el('edit').onclick=()=>{el('saved').textContent='';editor();el('layers').showModal()}
-el('done').onclick=()=>el('layers').close()
+function editing(on){
+ el('layers').hidden=!on;document.body.classList.toggle('editing',on);el('edit').setAttribute('aria-pressed',on)
+ el('saved').textContent=''
+ if(on){
+  if(window.current.layer)page=window.current.layer
+  editor()
+ }
+ window.redrawPanel?.()
+}
+el('edit').onclick=()=>editing(el('layers').hidden)
+el('done').onclick=()=>{editing(false);el('edit').focus()}
 el('combo').onkeydown=e=>{
  if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey)return
  e.preventDefault();e.stopPropagation()
@@ -231,13 +289,14 @@ window.panelState=s=>{
  }
  el('toggle').disabled=false
  el('toggle').classList.toggle('live',s.active)
- el('toggle').textContent=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
+ el('power').textContent=s.active?'Activo':'Apagado'
+ el('toggle').title=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
+ el('toggle').setAttribute('aria-label',el('toggle').title)
  el('profile').textContent=(s.layer?'Capa '+s.layer:s.profile)+' · '+(s.active?'Activo':'Simulación')
  const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.menu2,s.style,s.routines,s.texts])
  el('edit').disabled=!names.length
  if(names.length&&fresh!==editable){
   editable=fresh
-  if(!el('layer').options.length)for(const v of [MENU,MORE,...names])el('layer').add(new Option(v,v))
   editor()
  }
  if(old&&old.info!==s.info){

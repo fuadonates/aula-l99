@@ -48,8 +48,8 @@ function face(parent,w,h,x,y,z,texture){
 box(scene,19.94,6.92,.56,0,0,-.32,0xa48a6e,.25)
 box(scene,19.98,6.93,.43,0,0,-.07,cream,.2)
 box(scene,19.57,6.53,.13,0,0,.14,0x897d74)
-const deck=box(scene,19.48,6.46,.055,0,0,.225,0x596578)
-deck.material.emissive.set(0x729eef)
+const deck=box(scene,19.48,6.46,.055,0,0,.225,0x8a7657)
+deck.material.emissive.set(0x5a4326)
 const shadow=paint(512,256),sc=shadow.ctx
 sc.filter='blur(14px)';sc.fillStyle='rgba(0,0,0,.84)';sc.fillRect(30,38,452,185)
 face(scene,22.8,9.8,.04,-.15,-.67,shadow.texture)
@@ -88,35 +88,67 @@ row(-1.53,0,[['ShiftLeft','⇧ Shift',2.25],...'ZXCVBNM',white('Comma',','),whit
 row(-2.53,0,[['ControlLeft','Ctrl',1.25],['MetaLeft','Win',1.25],['AltLeft','Alt',1.25],['Space','',6.25],['Fn','Fn',1.25],['ControlRight','Ctrl',1.25],.5,['ArrowLeft','←'],['ArrowDown','↓'],['ArrowRight','→']])
 const sx=8.095,sy=-.54
 box(scene,3.25,5.18,.21,sx,sy,.32,0x0e1018,.105)
-const lcd=paint(320,480),ctx=lcd.ctx
+const lcd=paint(640,960),ctx=lcd.ctx
+ctx.scale(2,2)
 const screen=face(scene,2.99,4.485,sx,sy,.431,lcd.texture)
 targets.push(screen)
 let active='',state={},seq=0
 const digits='7894561230'
+// Mismas medidas que el aviso (simbolos.py), en la proporción de la pantalla del teclado.
+const spots=[...digits].map((k,i)=>i===9?{k,x:13,y:425,w:294,h:42}:{k,x:13+i%3*100.4,y:62+Math.floor(i/3)*121,w:93.2,h:114})
+function fill(x,y,w,h,r,color,to){
+ if(to){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,color);g.addColorStop(1,to);color=g}
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+}
+function write(text,x,y,size,color,width,align='center'){
+ ctx.font=`600 ${size}px Barlow,"Segoe UI"`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle'
+ ctx.fillText(text,x,y,width)
+}
+/** Ícono, número o logo, centrado. */
+function mark(name,look,isLayer,x,y,size,color,light){
+ if(!art?.images)return
+ const file=!look.icono&&art.logos[name],image=file&&art.images[file]
+ if(image){
+  ctx.filter=art.white.includes(file)&&!light?'brightness(.15)':'none'
+  ctx.drawImage(image,x-size/2,y-size/2,size,size);ctx.filter='none'
+ }else if(!look.icono&&!isLayer&&art.text[name])write(art.text[name],x,y,size*1.15,color,size*2)
+ else{
+  ctx.font=`${size}px Simbolos`;ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillText(code(iconName(name,look,isLayer)),x,y)
+ }
+}
 function display(){
- ctx.fillStyle='#0c1520';ctx.fillRect(0,0,320,480)
- ctx.fillStyle='#7ce5cd';ctx.font='bold 22px Segoe UI';ctx.textAlign='left'
- ctx.fillText(state.layer?'Capa':'Mini Numpad',14,35)
- ctx.textAlign='right';ctx.fillStyle='#adbed3';ctx.font='18px Segoe UI'
- ctx.fillText(state.layer||state.profile||'Virtual',305,34)
- ctx.textAlign='center'
- for(let i=0;i<10;i++){
-  const k=digits[i],x=10+(i%3)*102,y=56+Math.floor(i/3)*105,w=i===9?300:96
-  ctx.fillStyle=k===active?'#58e1bd':state.layer?'#1d4a4a':'#23364c'
-  ctx.beginPath();ctx.roundRect(x,y,w,98,11);ctx.fill()
-  ctx.fillStyle=k===active?'#09211d':'#edf5ff';ctx.font='bold 44px Segoe UI'
-  ctx.fillText(k,x+w/2,y+52);ctx.font='600 17px Segoe UI'
-  ctx.fillText(state.actions?.[k]||'',x+w/2,y+80,w-9)
+ const edit=!el('layers').hidden,layer=edit?layerName():state.layer,on=edit?chosen:active
+ const actions=edit?null:state.actions||{},color=layer?layerColor(layer):MINT
+ fill(0,0,320,480,0,'#d8c4a5','#bfa885')
+ fill(12,10,296,42,9,'#a48e6e');fill(12,10,296,41,9,'#15171c')
+ const title=layer||state.profile||'Mini Numpad'
+ if(layer)mark(layer,own(layer),true,34,31,23,color,true)
+ write(title,layer?55:26,32,22,color,240,'left')
+ for(const {k,x,y,w,h} of spots){
+  const zero=k==='0',pressed=k===on
+  const {name,look,isLayer,tint}=zero?{name:edit?'Menú':actions[k]||'Libre',look:{},tint:color}:layer?legend(layer,k,actions):{name:actions[k]||'Libre',look:{},tint:MINT}
+  const free=name==='Libre',dark=deep(tint)
+  const [side,top,bottom,ink,number]=pressed?[dark,dark,dark,'#fff','#fff']:zero?['#0d0e11','#34363d','#292b31','#fbf0dc','#c9bfae']:
+   free?['#b39c79','#cbb594','#c6b08e','#5c4b31','#5c4b31']:['#9b8462','#fbf0dc','#f0e0c4','#27242a','#75654d']
+  fill(x,y+2,w,h,10,free?side:'#7e6b50');fill(x,y,w,h,10,side);fill(x+3,y+1,w-6,h-7,8,top,bottom)
+  if(zero){write(k,x+18,y+20,18,number,20);write(name,x+w/2,y+20,18,ink,220);continue}
+  write(k,x+15,y+16,17,number,20)
+  if(free)continue
+  mark(name,look,isLayer,x+w/2,y+48,36,pressed?'#fff':dark,pressed)
+  write(name==='App'?'App al frente':name,x+w/2,y+h-22,17,ink,w-12)
  }
  lcd.texture.needsUpdate=true;draw()
 }
+window.redrawPanel=display
+document.fonts.load('600 20px Barlow').then(display)
 const down=new Set(),timers=new Map()
 function press(code,on){
  const g=caps.get(code)
  if(!g)return
  if(on)down.add(code);else down.delete(code)
  g.position.z=on?.145:.26
- g.userData.top.material.color.set(on?0x43cbaa:g.userData.color)
+ g.userData.top.material.color.set(on?0xc05a4a:g.userData.color)
  draw()
 }
 function pulse(code){
@@ -169,10 +201,10 @@ canvas.onpointerup=e=>{
  const hit=ray.intersectObjects(targets,false)[0]
  if(!hit)return
  if(hit.object===screen){
-  const x=hit.uv.x*320-10,y=(1-hit.uv.y)*480-56
-  if(x<0||y<0||x>=300||y>=413||y%105>98)return
-  if(y<315&&x%102>96)return
-  const key=y>=315?'0':digits[Math.floor(y/105)*3+Math.floor(x/102)]
+  const x=hit.uv.x*320,y=(1-hit.uv.y)*480
+  const key=spots.find(s=>x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)?.k
+  if(!key)return
+  if(!el('layers').hidden){if(key!=='0')pick(key);return}
   num(key,'Simulación')
   if(window.current)send('tap',JSON.stringify([key,e.timeStamp]))
  }else{
@@ -187,7 +219,7 @@ function fit(){
  renderer.setSize(r.width,r.height,false)
  camera.aspect=r.width/r.height;camera.updateProjectionMatrix()
  const close=view==='display',angled=view==='perspective'
- const dist=Math.max(close?6.6:angled?11:9,(close?5.2:22)/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360))
+ const dist=Math.max(close?6.6:angled?9.4:9,(close?5.2:23.4)/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360))
  controls.target.set(close?sx:0,close?sy:0,.2)
  camera.position.set(angled?1.25:0,angled?-8:-.01,angled?13:10).setLength(dist).add(controls.target)
  controls.update();draw()
