@@ -85,7 +85,7 @@ dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-w
 <div class="field" id="colorField"><span>Color</span><div id="colors"></div></div>
 <p id="note"></p>
 <button id="restore">Restaurar original</button></div>
-<div id="foot"><p id="saved" role="status"></p><button id="done">Cerrar editor</button></div></section></div>
+<div id="foot"><p id="saved" role="status"></p><div class="row"><button id="undo" disabled>Deshacer</button><button id="done">Cerrar editor</button></div></div></section></div>
 <div id="tools"><select aria-label="Equipo" id="team"></select><select aria-label="Perfil" id="mode"></select>
 <button id="probe" aria-pressed="false">Probar teclas</button><button id="light" aria-pressed="true">Luz virtual</button></div>
 <footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsa una tecla en esta ventana</span></div></footer>
@@ -241,6 +241,7 @@ const style=change=>{
 }
 el('whole').onclick=()=>{chosen=chosen?'':'7';editor()}
 el('action').onchange=()=>layerName() in PAGES?send('menu',JSON.stringify([layerName(),chosen,el('action').value])):send('capa',JSON.stringify([layerName(),chosen,el('action').value]))
+el('undo').onclick=()=>send('deshacer')
 el('close').onchange=()=>send('cierre',JSON.stringify([layerName(),+el('close').value]))
 el('step').onchange=()=>{
  const name=el('action').value
@@ -302,7 +303,7 @@ window.panelState=s=>{
  el('toggle').setAttribute('aria-label',el('toggle').title)
  el('profile').textContent=(s.layer?'Capa '+s.layer:s.profile)+' · '+(s.active?'Activo':'Simulación')
  const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.menu2,s.style,s.routines,s.texts,s.close])
- el('edit').disabled=!names.length
+ el('edit').disabled=!names.length;el('undo').disabled=!s.undo
  if(names.length&&fresh!==editable){
   editable=fresh
   editor()
