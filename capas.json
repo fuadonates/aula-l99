@@ -57,6 +57,21 @@
         "2": "Silenciar",
         "3": "Volumen +"
       }
+    },
+    "NUX": {
+      "app": "",
+      "cierre_s": 20,
+      "teclas": {
+        "7": "Escena 1",
+        "8": "Escena 2",
+        "9": "Escena 3",
+        "4": "Preset ←",
+        "5": "Afinador",
+        "6": "Preset →",
+        "1": "Banco ←",
+        "2": "Libre",
+        "3": "Banco →"
+      }
     }
   },
   "atajos": {
@@ -96,6 +111,16 @@
     "Buscar": [17, 70],
     "Barra dirección": [17, 76]
   },
+  "nux": {
+    "Escena 1": ["escena", 1],
+    "Escena 2": ["escena", 2],
+    "Escena 3": ["escena", 3],
+    "Preset ←": ["mover", -1],
+    "Preset →": ["mover", 1],
+    "Banco ←": ["mover", -3],
+    "Banco →": ["mover", 3],
+    "Afinador": ["afinador", 0]
+  },
   "repetir": [
     "Volver",
     "Deshacer",
@@ -106,6 +131,14 @@
     "Volumen +",
     "Pestaña ←",
     "Pestaña →",
-    "Avanzar"
+    "Avanzar",
+    "Escena 1",
+    "Escena 2",
+    "Escena 3",
+    "Preset ←",
+    "Preset →",
+    "Banco ←",
+    "Banco →",
+    "Afinador"
   ]
 }

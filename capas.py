@@ -1,6 +1,7 @@
 """Capas del Mini Numpad: datos, validación y aviso flotante."""
 import json, os
 import tkinter as tk
+import nux
 
 MODIFIERS={16,17,18,91,92,160,161,162,163,164,165}
 FREE='Libre'
@@ -17,7 +18,7 @@ class Layers:
         self.path=path
         self.cfg=cfg
         self.error=None
-        self.data=dict(doble_ms=350,cierre_s=6,capas={},atajos={},repetir=[])
+        self.data=dict(doble_ms=350,cierre_s=6,capas={},atajos={},nux={},repetir=[])
         try:
             data=self.data|json.loads(path.read_text(encoding='utf-8-sig'))
             self.check(data)
@@ -31,10 +32,16 @@ class Layers:
         for name,keys in data['atajos'].items():
             if name in self.reserved() or not valid_keys(keys):
                 raise ValueError(f'atajo {name}')
+        for name,action in data['nux'].items():
+            if name in self.reserved() or name in data['atajos']:
+                raise ValueError(f'acción {name}')
+            nux.check(action)
         options=self.options(data)
         for name,layer in data['capas'].items():
             if not isinstance(layer['app'],str):
                 raise ValueError(f'app de {name}')
+            if not 2<=layer.get('cierre_s',data['cierre_s'])<=60:
+                raise ValueError(f'cierre_s de {name}')
             for key,action in layer['teclas'].items():
                 if key not in list('123456789') or action not in options:
                     raise ValueError(f'{name}, tecla {key}')
@@ -45,12 +52,15 @@ class Layers:
     def options(self,data=None):
         # Las acciones sostenidas quedan fuera: soltarlas depende de su tecla original.
         data=data or self.data
-        return [FREE,*sorted({*self.cfg['atajos'],*self.cfg['programas'],*data['atajos']},key=str.casefold)]
+        return [FREE,*sorted({*self.cfg['atajos'],*self.cfg['programas'],*data['atajos'],*data['nux']},key=str.casefold)]
 
     def available(self,app=None):
         """Capas para la app al frente. Sin app devuelve todas (simulación)."""
         names=[n for n in self.data['capas'] if app is None or not self.apps(n) or app in self.apps(n)]
         return sorted(names,key=lambda n:not self.data['capas'][n]['app'])
+
+    def seconds(self,name):
+        return self.data['capas'].get(name,{}).get('cierre_s',self.data['cierre_s'])
 
     def apps(self,name):
         return [a.strip() for a in self.data['capas'][name]['app'].lower().split(',') if a.strip()]
@@ -83,7 +93,7 @@ class Layers:
         name=name.strip()
         if not 1<=len(name)<=20:
             raise ValueError('El nombre debe tener entre 1 y 20 caracteres')
-        if name in self.reserved() or name in self.data['atajos']:
+        if name in self.reserved() or name in self.data['atajos'] or name in self.data['nux']:
             raise ValueError(f'Ya existe {name}')
         if not valid_keys(keys):
             raise ValueError('Combinación no válida')
