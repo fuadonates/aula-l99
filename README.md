@@ -50,7 +50,7 @@ Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las dem
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
-| 3 | Libre |
+| 3 | Apps |
 
 El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva sin número asignado toma la primera tecla libre.
 
@@ -68,7 +68,9 @@ El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva
 
 - La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas y Multimedia, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
 - Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar.
-- Un aviso en la esquina de la pantalla muestra la capa y sus teclas, o el tiempo restante de la voz. No recibe foco ni clics.
+- Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
+- Cada capa tiene su color. Los íconos y colores están en `simbolos.py`. Un atajo propio usa un teclado como ícono. La fuente `iconos/simbolos.ttf` es un recorte de [Lucide](https://lucide.dev), con licencia ISC y MIT.
+- Las herramientas usan sus logos, en `iconos/logos/`. Claude, ChatGPT, Codex, Antigravity, DeepSeek y GitHub salen de [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.107.0 (MIT), VS Code de [Devicon](https://github.com/devicons/devicon) (MIT), PowerShell de [su repositorio](https://github.com/PowerShell/PowerShell) (MIT) y REAPER del tema [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL v3). Son marcas de sus dueños.
 - **Editar capas**, en el gemelo 3D, cambia la acción de cada tecla y crea atajos nuevos. Se guarda en [capas.json](capas.json) sin tocar perfiles.json. Las acciones que se mantienen, como la voz, no se pueden asignar a una capa.
 - El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
@@ -92,9 +94,20 @@ El orden está en la sección `menu` de [capas.json](capas.json). Una capa nueva
 - **Reuniones**: solo envía con Zoom, Teams o una pestaña de Meet al frente. Si falta la reunión o la aplicación no tiene ese atajo, el aviso lo dice. Compartir no funciona en Meet, y en Zoom solo con el foco en la barra de la reunión. Chat no funciona en Teams.
 - **Git**: abre PowerShell en la `carpeta` de capas.json y deja la ventana abierta.
 
-La sección `acciones` admite `enlace` (https), `terminal`, `texto` (una línea), `pasos` (varios atajos seguidos) y `reunion`. Se asignan desde **Editar capas**.
+### Apps
 
-**Pendiente**: probar en Windows el menú y estas cinco capas.
+| Num | Abre |
+| --- | --- |
+| 7 / 8 / 9 | VS Code / Antigravity / Codex |
+| 4 / 5 / 6 | DSH (DeepSeek Harness) / PowerShell / GitHub |
+| 1 | REAPER |
+| 2 / 3 | Libre |
+
+Antigravity y DSH abren el acceso directo con ese nombre, del escritorio o del menú Inicio. Codex abre un chat nuevo con el enlace [codex://threads/new](https://learn.chatgpt.com/docs/reference/commands) de su app. **Pendiente**: probar esta capa en Windows y confirmar que la app de Codex está instalada.
+
+La sección `acciones` admite `enlace` (https o codex), `acceso` (nombre de un acceso directo), `terminal`, `texto` (una línea), `pasos` (varios atajos seguidos) y `reunion`. Se asignan desde **Editar capas**.
+
+**Pendiente**: probar en Windows estas cinco capas. Fuad confirmó que el menú abre.
 
 ### Capa NUX
 

@@ -1,6 +1,6 @@
 """Acciones de capa que no son un solo atajo: enlaces, terminal, texto, pasos y reuniones."""
 import ctypes as ct
-import shutil, subprocess, webbrowser
+import os, shutil, subprocess, webbrowser
 from ctypes import wintypes as w
 from pathlib import Path
 
@@ -17,7 +17,8 @@ def valid_keys(keys):
 def check(action):
     kind,value=action
     text=isinstance(value,str) and len(value)<=500 and value.isprintable()
-    if not (kind=='enlace' and text and value.startswith('https://') or
+    if not (kind=='enlace' and text and value.startswith(('https://','codex://')) or
+            kind=='acceso' and text and value and not set(value)&set('\\/:*?"<>|') or
             kind=='terminal' and text or
             kind=='texto' and text and value or
             kind=='pasos' and isinstance(value,list) and 1<=len(value)<=5 and all(map(valid_keys,value)) or
@@ -38,7 +39,28 @@ def open_terminal(folder,command):
     subprocess.Popen(args+(['-Command',command] if command else []),cwd=folder,creationflags=0x10)
 
 def open_link(url):
-    webbrowser.open(url)
+    if url.startswith('https://'):
+        webbrowser.open(url)
+        return
+    try:
+        os.startfile(url)
+    except OSError:
+        raise ValueError('Windows no tiene una app para este enlace') from None
+
+def shortcut_folders():
+    # Escritorio personal y público, y menú Inicio personal y público. Windows resuelve OneDrive.
+    for number,deep in ((0x10,False),(0x19,False),(0x02,True),(0x17,True)):
+        path=ct.create_unicode_buffer(260)
+        if ct.windll.shell32.SHGetFolderPathW(None,number,None,0,path)==0:
+            yield Path(path.value),deep
+
+def open_shortcut(name):
+    for folder,deep in shortcut_folders():
+        found=next((folder.rglob if deep else folder.glob)(name+'.lnk'),None)
+        if found:
+            os.startfile(found)
+            return
+    raise ValueError(f'No encontré el acceso {name}')
 
 class Key(ct.Structure):
     _fields_=[('vk',w.WORD),('scan',w.WORD),('flags',w.DWORD),('time',w.DWORD),('extra',ct.c_size_t)]

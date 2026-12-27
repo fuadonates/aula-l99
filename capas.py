@@ -1,11 +1,13 @@
 """Capas del Mini Numpad: datos, validación y aviso flotante."""
+import ctypes as ct
 import json, os
 import tkinter as tk
-import acciones, nux
+from PIL import ImageTk
+import acciones, nux, simbolos
 from acciones import valid_keys
 
 FREE,MENU,APP='Libre','Menú','App'
-BG,CELL,MINT,INK,MUTED='#10161e','#202c3a','#72e4c3','#eef3fa','#afbed0'
+BG='#10161e'
 
 class Layers:
     def __init__(self,path,cfg):
@@ -18,7 +20,7 @@ class Layers:
             self.check(data)
             self.data=data
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
-            self.error=f'Capas desactivadas. Revisá capas.json: {exc}'
+            self.error=f'Capas desactivadas. Revisa capas.json: {exc}'
 
     def check(self,data):
         if not (150<=data['doble_ms']<=1000 and 2<=data['cierre_s']<=60):
@@ -115,9 +117,10 @@ class Layers:
 
 class Hud:
     """Aviso siempre visible. No recibe foco ni clics: los atajos van a la app al frente."""
-    WIDTH=340
+    WIDTH=380
     def __init__(self,root,api=None):
         self.shown=None
+        self.photo=None
         self.top=tk.Toplevel(root,bg=BG)
         self.top.overrideredirect(True)
         self.top.attributes('-alpha',0,'-topmost',True)
@@ -129,39 +132,39 @@ class Hud:
             handle=api.GetParent(self.top.winfo_id())
             # WS_EX_LAYERED, TRANSPARENT, NOACTIVATE y TOOLWINDOW
             api.SetWindowLongW(handle,-20,api.GetWindowLongW(handle,-20)|0x80000|0x20|0x8000000|0x80)
+            round_corners(handle)
 
-    def show(self,title,detail,cells=None,active=None):
-        state=(title,detail,tuple(cells.items()) if cells else None,active)
-        if state==self.shown:
-            return
-        fresh=self.shown is None
-        self.shown=state
-        height=286 if cells else 66
+    def show(self,title,detail='',cells=None,active=None,icon=simbolos.DEFAULT,color=simbolos.MINT,left=None):
+        """left es la fracción de tiempo que queda, de 0 a 1."""
+        state=(title,detail,tuple(cells.items()) if cells else None,active,icon,color)
+        height=366 if cells else 72
         c=self.canvas
-        c.delete('all')
-        c.create_rectangle(0,0,4,height,fill=MINT,width=0)
-        c.create_text(18,22,text=title,anchor='w',fill=MINT,font=('Segoe UI',-17,'bold'))
-        if cells:
-            c.create_text(self.WIDTH-14,22,text=detail,anchor='e',fill=MUTED,font=('Segoe UI',-13))
-            for i,key in enumerate('7894561230'):
-                x,y=16+(i%3)*104,42+(i//3)*62
-                w,h=(308,42) if key=='0' else (100,58)
-                on=key==active
-                c.create_rectangle(x,y,x+w,y+h,fill=MINT if on else CELL,width=0)
-                c.create_text(x+(18 if key=='0' else w/2),y+(21 if key=='0' else 19),text=key,
-                              fill=BG if on else MINT,font=('Segoe UI',-18,'bold'))
-                c.create_text(x+w/2,y+(21 if key=='0' else 42),text=cells[key],
-                              fill=BG if on else INK if cells[key]!=FREE else '#75869a',font=('Segoe UI',-13))
-        else:
-            c.create_text(18,46,text=detail,anchor='w',fill=INK,font=('Segoe UI',-13))
-        x=self.top.winfo_screenwidth()-self.WIDTH-24
-        y=self.top.winfo_screenheight()-height-76
-        self.top.geometry(f'{self.WIDTH}x{height}+{x}+{y}')
-        if fresh:
-            self.top.attributes('-alpha',.96)
+        if state!=self.shown:
+            fresh=self.shown is None
+            self.shown=state
+            image=simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active)
+            self.photo=ImageTk.PhotoImage(image,master=self.top)
+            c.delete('all')
+            c.create_image(0,0,image=self.photo,anchor='nw')
+            c.create_rectangle(0,0,0,0,fill=color,width=0,tags='left')
+            x=self.top.winfo_screenwidth()-self.WIDTH-24
+            y=self.top.winfo_screenheight()-height-76
+            self.top.geometry(f'{self.WIDTH}x{height}+{x}+{y}')
+            if fresh:
+                # Opaco a la vista. Con 1 exacto Tk podría quitar el estilo que deja pasar los clics.
+                self.top.attributes('-alpha',.999)
+        y=54 if cells else height-3
+        c.coords('left',16,y,16+(self.WIDTH-32)*max(0,min(1,left or 0)),y+2)
 
     def hide(self):
         if self.shown is not None:
             self.shown=None
             self.top.attributes('-alpha',0)
             self.top.update_idletasks()
+
+def round_corners(handle):
+    """Esquinas redondeadas de Windows 11. En versiones anteriores quedan rectas."""
+    try:
+        ct.windll.dwmapi.DwmSetWindowAttribute(handle,33,ct.byref(ct.c_int(2)),4)
+    except (AttributeError,OSError):
+        pass

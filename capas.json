@@ -9,7 +9,8 @@
     "5": "Multimedia",
     "6": "Reuniones",
     "1": "Git",
-    "2": "NUX"
+    "2": "NUX",
+    "3": "Apps"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -157,6 +158,20 @@
         "2": "GitHub",
         "3": "Pull requests"
       }
+    },
+    "Apps": {
+      "app": "",
+      "teclas": {
+        "7": "VS Code",
+        "8": "Antigravity",
+        "9": "Codex",
+        "4": "DSH",
+        "5": "PowerShell",
+        "6": "GitHub",
+        "1": "REAPER",
+        "2": "Libre",
+        "3": "Libre"
+      }
     }
   },
   "atajos": {
@@ -218,6 +233,9 @@
     "Afinador": ["afinador", 0]
   },
   "acciones": {
+    "Antigravity": ["acceso", "Antigravity"],
+    "DSH": ["acceso", "DeepSeek Harness"],
+    "Codex": ["enlace", "codex://threads/new"],
     "Claude web": ["enlace", "https://claude.ai/new"],
     "Pegar y enviar": ["pasos", [[17, 86], [13]]],
     "Resumir": ["texto", "Resume lo siguiente en pocos puntos, en español: "],

@@ -9,6 +9,7 @@ import datos
 import capas as c
 import bandeja
 import nux
+import simbolos
 
 # Las pruebas no deben tocar lo que recuerda la app instalada.
 b.state=bandeja.State(Path(tempfile.mkdtemp())/'estado.json')
@@ -167,9 +168,7 @@ class Test(unittest.TestCase):
         a=self.layered()
         self.assertEqual(a.layer,c.MENU)
         self.assertEqual([a.actions[k] for k in '7894561230'],
-                         ['REAPER','Windows','Ventanas','IA','Multimedia','Reuniones','Git','NUX','Libre','Salir'])
-        a.press('3')
-        self.assertEqual(a.layer,c.MENU)
+                         ['REAPER','Windows','Ventanas','IA','Multimedia','Reuniones','Git','NUX','Apps','Salir'])
         a.press('7')
         self.assertEqual(a.layer,'REAPER')
         a.press('0')
@@ -429,6 +428,27 @@ class Test(unittest.TestCase):
                 self.assertEqual(a.layer,'Reuniones')
                 self.assertEqual(bool(a.notice),not keys)
 
+    def test_shortcuts_by_name(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(acciones.os,'startfile',create=True) as start:
+            desk,menu=Path(folder)/'desk',Path(folder)/'menu'
+            (menu/'sub').mkdir(parents=True)
+            desk.mkdir()
+            (desk/'Antigravity.lnk').touch()
+            (menu/'sub'/'DeepSeek Harness.lnk').touch()
+            with patch.object(acciones,'shortcut_folders',return_value=[(desk,False),(menu,True)]):
+                self.layered('',number='3').press('8')
+                self.assertEqual(start.call_args,call(desk/'Antigravity.lnk'))
+                self.layered('',number='3').press('4')
+                self.assertEqual(start.call_args,call(menu/'sub'/'DeepSeek Harness.lnk'))
+                self.assertRaises(ValueError,acciones.open_shortcut,'Nada')
+            start.side_effect=OSError
+            a=self.layered('',number='3')
+            a.press('9')
+            start.assert_called_with('codex://threads/new')
+            self.assertTrue(a.notice)
+        for bad in ('','..\\x','c:x'):
+            self.assertRaises(ValueError,acciones.check,['acceso',bad])
+
     def test_action_details(self):
         api=Mock()
         api.SendInput.side_effect=lambda n,inputs,size:n
@@ -446,6 +466,22 @@ class Test(unittest.TestCase):
         for bad in (['enlace','http://x.com'],['enlace','file:///c:/x'],['texto','a\nb'],['texto',''],
                     ['pasos',[[17]]],['reunion',{'Skype':[65]}],['otro','x']):
             self.assertRaises(ValueError,acciones.check,bad)
+
+    def test_symbols(self):
+        names={*b.layers.options(),*b.cfg['mantener'],'Menú','Salir'}-set(simbolos.TEXT)
+        self.assertEqual(names-set(simbolos.ACTIONS),set())
+        self.assertEqual({*b.layers.data['capas'],c.MENU}-set(simbolos.LAYERS),set())
+        used={*simbolos.ACTIONS.values(),*[v[0] for v in simbolos.LAYERS.values()],simbolos.DEFAULT,'triangle-alert'}
+        self.assertEqual(used-set(simbolos.CODES),set())
+        self.assertTrue((simbolos.FOLDER/'simbolos.ttf').is_file())
+        for name in simbolos.LOGOS.values():
+            self.assertTrue(simbolos.logo(Image.new('RGB',(99,99)),16,16,name,26))
+        self.assertFalse(simbolos.logo(Image.new('RGB',(99,99)),16,16,'nada.png',26))
+        cells=b.layers.actions('IA')
+        plain,on=[simbolos.render((380,366),'Capa IA',cells=cells|{'7':'Atajo propio'},active=k) for k in (None,'8')]
+        self.assertEqual(plain.size,(380,366))
+        self.assertNotEqual(plain.tobytes(),on.tobytes())
+        self.assertEqual(simbolos.render((380,72),'Aviso','Detalle').size,(380,72))
 
     def test_layer_editor(self):
         with tempfile.TemporaryDirectory() as folder:
