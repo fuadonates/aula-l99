@@ -29,11 +29,13 @@ def scale(monitor):
         return 1
     return x.value/96
 
-def primary():
-    """Escala del monitor principal y sus bordes: izquierda, arriba, derecha y abajo."""
+def front():
+    """Escala del monitor de la ventana al frente y sus bordes: izquierda, arriba, derecha y abajo."""
     api=ct.WinDLL('user32')
-    api.MonitorFromPoint.restype=w.HMONITOR
-    monitor=api.MonitorFromPoint(w.POINT(0,0),1)
+    api.GetForegroundWindow.restype=w.HWND
+    api.MonitorFromWindow.restype=w.HMONITOR
+    # Sin ventana al frente, o si no está en ninguno, usa el principal.
+    monitor=api.MonitorFromWindow(w.HWND(api.GetForegroundWindow()),1)
     info=Info(ct.sizeof(Info))
     api.GetMonitorInfoW(w.HMONITOR(monitor),ct.byref(info))
     r=info.monitor
