@@ -1,0 +1,72 @@
+{
+  "equipo": "Vivobook",
+  "base": {
+    "7": "Claude voz",
+    "8": "ChatGPT",
+    "9": "Claude rápido",
+    "4": "Dictado",
+    "5": "Pausa",
+    "6": "Siguiente",
+    "0": "Cambiar perfil"
+  },
+  "equipos": {
+    "Vivobook": {
+      "1": "VS Code",
+      "2": "Calculadora"
+    },
+    "Escritorio": {
+      "1": "REAPER",
+      "2": "Calculadora"
+    }
+  },
+  "perfiles": {
+    "Trabajo": {
+      "3": "Explorador"
+    },
+    "Música": {
+      "3": "REAPER",
+      "5": "Pausa",
+      "6": "Siguiente",
+      "2": "Anterior"
+    }
+  },
+  "ventanas": {
+    "reaper.exe": "Música",
+    "code.exe": "Trabajo"
+  },
+  "programas": {
+    "REAPER": "%ProgramFiles%\\REAPER (x64)\\reaper.exe",
+    "VS Code": "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+    "Calculadora": "%SystemRoot%\\System32\\calc.exe",
+    "Explorador": "%SystemRoot%\\explorer.exe"
+  },
+  "atajos": {
+    "ChatGPT": [
+      18,
+      32
+    ],
+    "Claude rápido": [
+      17,
+      18,
+      32
+    ],
+    "Pausa": [
+      179
+    ],
+    "Siguiente": [
+      176
+    ],
+    "Anterior": [
+      177
+    ]
+  },
+  "mantener": {
+    "Claude voz": [
+      163,
+      161
+    ],
+    "Dictado": [
+      163
+    ]
+  }
+}

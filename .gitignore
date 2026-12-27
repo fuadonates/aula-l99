@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+media/
+preview/
+mcp.local.json
+docs/fotos/
+*.pyc
+
+# Registros y adjuntos locales
+*.log
+.codex-attachments/
+
+# Manual del fabricante, 11 MB
+scarlett/Manual.pdf

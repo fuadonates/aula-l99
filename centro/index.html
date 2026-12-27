@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#f3f6fa;font:14px 'Segoe UI',sans-serif}header,nav,article,.line,footer{display:flex;align-items:center;gap:10px}header{padding:23px 24px 18px;justify-content:space-between}
+h1{font-size:23px;letter-spacing:-.65px;margin:0}button,input,select{font:600 13px 'Segoe UI';color:inherit;border:1px solid #354051;border-radius:8px;padding:8px 13px;background:#202b39}button{cursor:pointer}button:hover{background:#334860}button:disabled{opacity:.5;cursor:default}button.primary{color:#072621;background:#79ebca;border-color:transparent}button.primary:hover{background:#abf8e1}
+nav{margin:0 24px 13px;gap:4px}nav button{color:#abbccc;background:none;border:none}nav .on{background:#203c3b;color:#86eed1}input{font-weight:400;background:#151e29;min-width:0}#search{margin-left:auto;width:28%}
+article{border:1px solid #2a3646;background:#18212d;border-radius:14px;margin-bottom:10px;padding:10px;gap:14px}
+article:hover{border-color:#51677e}main{margin:0 24px}h2{font-size:17px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}small{font-size:13px;color:#adbdce}section{flex:1;min-width:0}
+.art{border-radius:9px;width:146px;height:78px;flex-shrink:0}footer{margin:12px 24px 20px;color:#9fb3c9;font-size:13px}
+dialog{background:#172231;color:white;border:1px solid #40536c;border-radius:14px;width:415px;padding:22px}dialog::backdrop{background:#0009}dialog button,dialog input,dialog select{margin-top:10px}dialog input,dialog select{width:100%}dialog h2{margin-bottom:10px}p{word-break:break-word;color:#b2c4d5}#remove{color:#ffacaa;margin-right:auto}#msg{color:#88ebcf}button.more{background:transparent;border:none;color:#acbfce}.line{justify-content:flex-end}
+@media(max-width:685px){main,nav,footer{margin-left:12px;margin-right:12px}header{padding:16px 12px}.art{width:90px;height:65px}article{gap:7px}button{padding:7px 9px}h1{font-size:20px}small{font-size:12px}}
+</style>
+<header><div class="line"><svg width="34" height="36" viewBox="0 0 34 36" fill="none" stroke="#74ecca" stroke-width="2.1" stroke-linejoin="round"><path d="M17 2 32 10 32 26 17 34 2 26 2 10Z M2 10 17 18 32 10 M17 18V34 M10 6 25 14 25 22"/></svg><h1>Gemelos digitales</h1></div><button class="primary" id="add">＋ Agregar proyecto</button></header>
+<nav><button class="on" data-filter="all">Todos</button><button data-filter="twin">Gemelos 3D</button><button data-filter="other">Proyectos</button><input type="search" placeholder="Buscar…" aria-label="Buscar proyecto" id="search"></nav>
+<main id="list"></main><footer><span id="count"></span><span id="msg" role="status"></span></footer>
+<dialog id="choose"><h2>Agregar proyecto</h2><p>Elegí un lanzador de confianza o la carpeta del proyecto. Los archivos quedan en su ubicación actual.</p>
+<button class="primary" id="file">Aplicación o HTML</button> <button id="folder">Carpeta</button> <button onclick="this.closest('dialog').close()">Cancelar</button></dialog>
+<dialog id="edit"><h2>Proyecto</h2><input id="name" aria-label="Nombre" maxlength="60"><select id="kind" aria-label="Categoría"><option value="twin">Gemelo 3D</option><option value="app">Aplicación</option><option value="folder">Carpeta</option></select><p id="path"></p>
+<button id="show">Ver carpeta</button><div class="line"><button id="remove">Quitar</button><button onclick="this.closest('dialog').close()">Cerrar</button><button id="save" class="primary">Guardar</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+let api,items=[],filter='all',selected
+function art(id){
+ let g='',bg='#253849'
+ const rect=(x,y,w,h,c,r=2)=>g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'
+ if(id==='aula'){
+  bg='#21413f';rect(9,18,128,48,'#968976',5);rect(9,15,128,47,'#efe2c7',5)
+  for(let y=0;y<5;y++)for(let x=0;x<12;x++){
+   if(y===4&&x>2&&x<9)continue
+   rect(13+x*8,19+y*8,7,7,y===4||x===0||x===11||(y===0&&x>3&&x<8)?'#283342':'#c6ad8c',1)
+   if(y>0&&y<4&&x>0&&x<11)rect(13+x*8,19+y*8,7,6,'#fff3d9',1)
+  }
+  rect(37,51,47,7,'#283342');rect(111,19,22,39,'#12222b')
+  for(let i=0;i<12;i++)rect(114+i%3*6,23+Math.floor(i/3)*8,4,6,i===0?'#78ffe3':'#528a99',1)
+ }else if(id==='nux'){
+  bg='#333152';rect(14,8,118,65,'#101522',6);rect(14,6,118,62,'#485167',6)
+  rect(23,12,44,24,'#0d1523');rect(26,15,38,18,'#267882');rect(29,19,24,2,'#aef2ed');rect(29,25,17,3,'#69d9cf')
+  rect(98,12,28,51,'#141b26',4)
+  for(let n=0;n<10;n++)rect(101,16+n*4.5,22,1.8,'#404655')
+  for(let n=0;n<6;n++)rect(72+n%2*11,13+Math.floor(n/2)*10,8,8,'#131f30',5)
+  for(let n=0;n<4;n++){rect(21+19*n,48,14,14,n===1?'#7afedd':'#202938',8);rect(24+19*n,51,8,8,'#d1dbe9',6)}
+ }else if(id==='scarlett'){
+  bg='#402435';rect(11,15,124,50,'#a60527',7);rect(11,12,124,45,'#ec2449',7)
+  rect(14,24,118,38,'#19191f',5)
+  for(const x of [31,56]){rect(x-7,27,14,14,'#60efaa',7);rect(x-6,28,12,12,'#3e3e47',6);rect(x,28,1,5,'#fff')}
+  for(const x of [25,40,52,63,120])rect(x-3,48,6,6,'#55545a',3)
+  rect(73,31,23,23,'#43434c',12);rect(84,31,1,7,'#eee')
+  rect(114,29,11,11,'#494952',6)
+ }else if(id==='vivo'){
+  bg='#24354c';rect(56,5,35,68,'#b4cfe9',7);rect(57,6,33,66,'#405470',7);rect(60,9,27,27,'#151e2f',16)
+  for(let i=0;i<3;i++)rect(64+i%2*10,13+Math.floor(i/2)*10,8,8,'#436794',5)
+  rect(76,25,4,4,'#fff2cc');rect(68,65,11,2,'#c6d8e7')
+ }else{rect(44,19,27,17,'#58b99f');rect(44,25,59,36,'#88ebce',4)}
+ return '<svg class="art" style="background:'+bg+'" viewBox="0 0 146 78"><g transform="rotate(-5 73 39)">'+g+'</g></svg>'
+}
+async function refresh(){items=await api.list_items();render()}
+function render(){
+ const shown=items.filter(i=>(filter==='all'||(filter==='twin')===(i.kind==='twin'))&&i.name.toLowerCase().includes($('search').value.trim().toLowerCase()))
+ $('list').replaceChildren()
+ for(const i of shown){
+  const row=document.createElement('article')
+  row.innerHTML=art(i.id)+'<section><h2></h2><small></small></section><button class="open"></button><button class="more">•••</button>'
+  row.querySelector('h2').textContent=i.name
+  row.querySelector('small').textContent=!i.ready?'Ruta no disponible':({aula:'Teclado · Three.js',nux:'Pedalera · Solo lectura',scarlett:'Interfaz de audio · 4.ª generación',vivo:'Diagnóstico ADB · Carpeta'}[i.id]||({twin:'Gemelo 3D',app:'Aplicación',folder:'Carpeta'}[i.kind]))
+  const btn=row.querySelector('.open')
+  btn.textContent=i.kind==='folder'?'Carpeta ↗':'Abrir ↗'
+  btn.disabled=!i.ready
+  btn.onclick=async()=>{btn.disabled=true;try{await api.launch(i.id);$('msg').textContent='Abriendo '+i.name}finally{btn.disabled=false}}
+  row.querySelector('.more').onclick=()=>edit(i)
+  row.querySelector('.more').ariaLabel='Opciones de '+i.name
+  $('list').append(row)
+ }
+ $('count').textContent=shown.length?'Mostrando '+shown.length+' de '+items.length:'No hay resultados'
+}
+function edit(i){selected=i;$('name').value=i.name;$('kind').value=i.kind;$('path').textContent=i.path;$('edit').showModal()}
+$('save').onclick=async()=>{if(!$('name').value.trim())return;await api.change(selected.id,$('name').value,$('kind').value);$('edit').close();await refresh()}
+$('remove').onclick=async()=>{if(confirm('¿Quitar de la biblioteca? Tus archivos se conservan.')){await api.change(selected.id,'','folder',true);$('edit').close();await refresh()}}
+$('show').onclick=()=>api.launch(selected.id,'folder')
+$('add').onclick=()=>$('choose').showModal()
+for(const id of ['file','folder'])$(id).onclick=async()=>{$('choose').close();const uid=await api.choose(id==='folder');if(uid){$('search').value='';document.querySelector('nav button').click();await refresh();edit(items.find(i=>i.id===uid))}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('nav button').forEach(t=>t.classList.toggle('on',t===b));render()})
+$('search').oninput=render
+window.onunhandledrejection=e=>alert(e.reason.message||'No se pudo completar la operación.')
+window.addEventListener('pywebviewready',()=>{api=window.pywebview.api;refresh()})
+</script></html>

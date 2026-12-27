@@ -1,0 +1,27 @@
+[
+  {
+    "id": "aula",
+    "name": "AULA L99",
+    "kind": "twin",
+    "path": "../botonera.py"
+  },
+  {
+    "id": "nux",
+    "name": "NUX MG-50Li",
+    "kind": "twin",
+    "path": "C:\\dev\\Compartido\\nux-mg-50li\\mcp\\scripts\\visor_app.ps1",
+    "folder": "C:\\dev\\Compartido\\nux-mg-50li"
+  },
+  {
+    "id": "scarlett",
+    "name": "Focusrite Scarlett Solo",
+    "kind": "twin",
+    "path": "../scarlett/Iniciar.cmd"
+  },
+  {
+    "id": "vivo",
+    "name": "Vivo X200 Pro",
+    "kind": "folder",
+    "path": "C:\\dev\\Compartido\\nux-mg-50li\\vivo-x200-pro"
+  }
+]

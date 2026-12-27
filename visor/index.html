@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AULA L99</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eef4ff;background:#0e141d;font:14px "Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column}
+header,footer,nav,.row{display:flex;align-items:center;gap:12px}header,footer{padding:14px 20px;justify-content:space-between;background:#111923}header{border-bottom:1px solid #2d3947}h1{font-size:18px;letter-spacing:1px;margin:0;white-space:nowrap}b{color:#7be7cf}.signal{color:#9eadc2;font-size:13px}.on{color:#7be7cf}
+button{background:#202c3b;border:1px solid #334255;border-radius:7px;padding:7px 12px;color:#dce7f6;cursor:pointer;font:600 13px "Segoe UI"}
+button:hover,button[aria-pressed=true]{color:#83efd6;background:#153d3a;border-color:#417b71}
+nav{gap:5px}main{min-height:0;flex:1;position:relative;background:radial-gradient(ellipse at 50% 40%,#344355,#192533 55%,#101823)}
+canvas{width:100%;height:100%;display:block;touch-action:none;outline-offset:-2px}
+#hint,#tag{color:#abbcd0;position:absolute;font-size:12px;pointer-events:none;bottom:10px}#hint{left:18px}#tag{right:18px}
+footer{border-top:1px solid #2b394b}small{display:block;font-size:11px;color:#a9bbd0;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:4px}#event{color:#89efd4;font-weight:600}#error{position:absolute;top:8px;left:16px;color:#ffc1a8}
+@media(max-width:740px){header,footer{padding:10px;gap:6px}.row{gap:6px;flex-wrap:wrap}button{padding:5px 8px}#tag{display:none}footer{font-size:12px}h1{font-size:15px}.signal{font-size:12px}}
+select,summary{background:#1c2938;border:1px solid #38495a;color:#f1f6ff;border-radius:7px;padding:7px;font:13px Segoe UI;cursor:pointer}
+details{position:relative}summary{list-style:none;padding:7px 12px}
+#menu{position:absolute;right:0;top:40px;z-index:3;display:grid;gap:5px;min-width:155px;background:#101922;padding:8px;border-radius:10px;box-shadow:0 6px 20px #0007}
+#tools{padding:8px 15px;border-top:1px solid #303c4a;display:flex;align-items:center;gap:7px}
+#toggle{background:#75e3c7;color:#0c2023;border:none;margin-left:auto;white-space:nowrap}
+#toggle.live{background:#ffbc9a}footer{padding:9px 15px;min-height:58px}#event{font-size:13px}
+dialog{color:#ebf5ff;background:#16222e;border:1px solid #425567;border-radius:12px;max-width:380px;padding:22px;line-height:1.55}
+dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:#102323}
+@media(max-width:780px){#tools{gap:4px;padding:6px}#tools button,#tools select{font-size:12px;padding:6px}#tag{display:none}footer{padding:7px}}
+</style>
+<header><div class="row"><h1>AULA <b>L99</b></h1><span id="link" class="signal">Buscando teclado…</span></div>
+<nav><button data-view="perspective" aria-pressed="true">3D</button><button data-view="top">Superior</button><button data-view="display">Panel</button>
+<details id="more"><summary aria-label="Más opciones">•••</summary><div id="menu">
+<button>Manual</button><button>Fotos</button><button>Vista previa</button><button id="mini">Modo mini</button>
+</div></details></nav></header>
+<main><canvas id="scene" tabindex="0" aria-label="Teclado interactivo. Arrastrá para girar y usá la rueda para acercar."></canvas>
+<div id="error" role="alert"></div><div id="hint">Arrastrá para girar · Rueda para acercar · Clic para probar</div><div id="tag">Pantalla y luz simuladas</div></main>
+<div id="tools"><select aria-label="Equipo" id="team"></select><select aria-label="Perfil" id="mode"></select>
+<button id="probe" aria-pressed="false">Probar teclas</button><button id="light" aria-pressed="true">Luz virtual</button>
+<button id="toggle" disabled>Activar Mini Numpad</button></div>
+<footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsá una tecla en esta ventana</span></div></footer>
+<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script>
+const el=id=>document.getElementById(id)
+const send=(cmd,arg='')=>window.pywebview.api.command(cmd,arg)
+for(const id of ['team','mode'])el(id).onchange=()=>send(id,el(id).value)
+el('menu').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return
+ el('more').open=false
+ if(e.target.id==='mini')send('mini')
+ else send('document',e.target.textContent)
+}
+document.addEventListener('click',e=>{if(!el('more').contains(e.target))el('more').open=false})
+el('toggle').onclick=()=>window.current.active?send('disable'):el('ask').showModal()
+el('confirm').onclick=()=>{
+ el('ask').close();el('probe').setAttribute('aria-pressed',false);send('enable')
+}
+el('probe').onclick=()=>{
+ const on=el('probe').getAttribute('aria-pressed')!=='true'
+ if(on)send('disable')
+ el('probe').setAttribute('aria-pressed',on)
+ el('scene').focus()
+ el('event').textContent=on?'Tocá un número del Mini Numpad':'Prueba finalizada'
+}
+window.onerror=msg=>el('error').textContent=msg
+window.linkState=s=>{
+ const data=[...(s.bt||[]).map(n=>'Bluetooth · '+n),...(s.usb?['USB']:[]),...s.ports]
+ el('link').textContent=data.join(' / ') || (s.bt===null?'Bluetooth sin verificar':'Sin enlace USB o Bluetooth detectado')
+ el('link').classList.toggle('on',!!data.length)
+}
+window.panelState=s=>{
+ const old=window.current
+ window.current=s
+ for(const id of ['team','mode']){
+  if(!el(id).options.length)for(const v of s[id+'s'])el(id).add(new Option(v,v))
+  el(id).value=s[id]
+ }
+ el('toggle').disabled=false
+ el('toggle').classList.toggle('live',s.active)
+ el('toggle').textContent=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
+ el('profile').textContent=s.profile+' · '+(s.active?'Activo':'Simulación')
+ window.refresh?.(s)
+ if(old?.info!==s.info||old?.seq!==s.seq)el('event').textContent=s.info
+}
+</script>
+<script type="module" src="./modelo.js"></script></html>

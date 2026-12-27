@@ -1,0 +1,426 @@
+"""Botonera local. Solo registra las teclas asignadas al activar el modo real."""
+import ctypes as ct
+from concurrent.futures import Future
+from ctypes import wintypes as w
+import os, json, queue, threading, subprocess, sys, time
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk, messagebox
+import psutil, win32process, win32gui, win32api
+
+ROOT=Path(__file__).resolve().parent
+config=ROOT/'perfiles.json'
+cfg=json.loads(config.read_text(encoding='utf-8-sig'))
+user=ct.windll.user32
+events=queue.Queue()
+stop=threading.Event()
+stop.set()
+
+def mapping(equipo,perfil):
+    return cfg['base'] | cfg['equipos'][equipo] | cfg['perfiles'][perfil]
+
+def foreground():
+    try:
+        pid=win32process.GetWindowThreadProcessId(win32gui.GetForegroundWindow())[1]
+        return psutil.Process(pid).name().lower()
+    except (psutil.Error,OSError,win32gui.error):
+        return ''
+
+def home_keys(ids,enable,api):
+    # Windows puede retirar Mayús al convertir Num 7 en Inicio.
+    for mod in (2,6):
+        ident=800+mod
+        if enable and ident not in ids:
+            if not api.RegisterHotKey(None,ident,0x4000|mod,36):
+                home_keys(ids,False,api)
+                raise RuntimeError('Conflicto con Ctrl + Inicio o Ctrl + Mayús + Inicio. Voz cancelada.')
+            ids[ident]=('7',mod)
+        elif not enable and ident in ids:
+            if not api.UnregisterHotKey(None,ident):
+                raise RuntimeError('No se pudo liberar Inicio. Desactivá la botonera.')
+            del ids[ident]
+
+def listen(keys,commands):
+    ids={}
+    try:
+        for key in keys:
+            for mod in (0,2,6):
+                ident=100+mod*10+int(key)
+                if not user.RegisterHotKey(None,ident,0x4000|mod,96+int(key)):
+                    events.put(('error',f'Conflicto de atajo en Num {key}'))
+                    return
+                ids[ident]=(key,mod)
+        events.put(('ok',None))
+        msg=w.MSG()
+        while not stop.wait(.018):
+            while not commands.empty():
+                enable,done=commands.get_nowait()
+                try:
+                    home_keys(ids,enable,user)
+                except Exception as exc:
+                    done.set_exception(exc)
+                else:
+                    done.set_result(None)
+            while user.PeekMessageW(ct.byref(msg),None,0x312,0x312,1):
+                if msg.wParam in ids:
+                    events.put(('key',ids[msg.wParam]))
+    finally:
+        for ident in ids:
+            user.UnregisterHotKey(None,ident)
+
+def keyevent(vk,up=False):
+    flags=int(vk==163 or vk>=176) | (2 if up else 0)
+    win32api.keybd_event(vk, user.MapVirtualKeyW(vk,0),flags,0)
+
+BG='#10161e'
+MINT='#72e4c3'
+INK='#eef3fa'
+MUTED='#afbed0'
+LABELS={'Claude voz':'Voz Claude','Claude rápido':'Chat Claude'}
+FONT='Segoe UI'
+
+class Pad(tk.Canvas):
+    def __init__(self,parent,key,command):
+        wide=key=='0'
+        width,height=(318,32) if wide else (102,52)
+        super().__init__(parent,width=width,height=height,bg=BG,bd=0,
+                         highlightthickness=0,takefocus=True,cursor='hand2')
+        self.key=key
+        self.selected=False
+        self.hover=False
+        self.base='#202c3a' if not wide else '#192531'
+        self.shape=self.create_polygon(0,9,0,0,9,0,width-9,0,width,0,width,9,
+            width,height-9,width,height,width-9,height,9,height,0,height,0,height-9,
+            smooth=True,fill=self.base)
+        self.create_text(99 if wide else 51,16 if wide else 15,text=key,
+                         font=(FONT,-16,'bold'),fill=MINT if key in '7498' else '#bdd1ee')
+        self.caption=self.create_text(173 if wide else 51,16 if wide else 36,
+                                      font=(FONT,-13,'bold'),fill=INK)
+        self.bind('<Enter>',lambda e:self.paint(True))
+        self.bind('<Leave>',lambda e:self.paint(False))
+        self.bind('<FocusIn>',lambda e:self.paint(True))
+        self.bind('<FocusOut>',lambda e:self.paint(False))
+        for event in ('<Button-1>','<Return>','<space>'):
+            self.bind(event,lambda e:command())
+
+    def paint(self,hover=None):
+        if hover is not None:
+            self.hover=hover
+        self.itemconfigure(self.shape,fill='#165349' if self.selected else
+                           '#32475c' if self.hover else self.base)
+
+    def show(self,action,selected):
+        self.itemconfigure(self.caption,text=LABELS.get(action,action))
+        self.selected=selected
+        self.paint()
+
+class App:
+    def __init__(self,r):
+        self.r=r
+        r.title('AULA L99  |  Mini 1.2')
+        r.configure(bg=BG)
+        r.resizable(False,False)
+        self.held=[]
+        self.until=0
+        self.worker=None
+        self.last=None
+        self.viewer=None
+        self.previous=None
+        self.sequence=0
+        self.simulated=True
+        self.team=tk.StringVar(value=cfg['equipo'])
+        self.mode=tk.StringVar(value='Auto')
+        self.profile='Trabajo'
+        body=tk.Frame(r,bg=BG)
+        body.pack(padx=10,pady=9)
+        bar=tk.Frame(body,bg=BG)
+        bar.pack(fill='x',padx=3)
+        style=dict(bg=BG,fg=INK,activebackground='#304052',activeforeground=INK,
+                   relief='flat',bd=0,highlightthickness=0,cursor='hand2',takefocus=True)
+        def dropdown(parent,**kw):
+            btn=tk.Menubutton(parent,**style,**kw)
+            menu=tk.Menu(btn,tearoff=False,bg='#202c3a',fg=INK,font=(FONT,-14),
+                         activebackground=MINT,activeforeground=BG)
+            btn.config(menu=menu)
+            return btn,menu
+        more,menu=dropdown(bar,text='•••',font=(FONT,-14,'bold'))
+        more.pack(side='right')
+        tk.Button(bar,text='Vista 3D',font=(FONT,-13,'bold'),command=self.open_viewer,
+                  **dict(style,fg=MINT)).pack(side='right',padx=4)
+        menu.add_command(label='Probar teclas',command=self.probe)
+        menu.add_separator()
+        for text,path in [('Manual','docs/AULA_L99_Manual.pdf'),('Fotos','docs/fotos'),('Vista previa','preview')]:
+            menu.add_command(label=text,command=lambda p=path:os.startfile(ROOT/p))
+        self.heading=tk.Label(bar,bg=BG,font=(FONT,-12,'bold'))
+        self.heading.pack(side='left')
+        selectors=tk.Frame(body,bg=BG)
+        selectors.pack(fill='x',pady=(5,6))
+        for i,(var,values) in enumerate([(self.team,list(cfg['equipos'])),(self.mode,['Auto',*cfg['perfiles']])]):
+            selectors.columnconfigure(i,weight=1,uniform='select')
+            btn,menu=dropdown(selectors,textvariable=var,font=(FONT,-13),indicatoron=True,
+                              anchor='w',padx=9,pady=4)
+            btn.config(bg='#1c2632')
+            btn.grid(row=0,column=i,padx=3,sticky='ew')
+            for value in values:
+                menu.add_radiobutton(label=value,variable=var,value=value,command=lambda:self.changed(None))
+        grid=tk.Frame(body,bg=BG)
+        grid.pack()
+        self.buttons={}
+        for i,key in enumerate('7894561230'):
+            pad=Pad(grid,key,lambda k=key:self.act(k,True))
+            pad.grid(row=i//3,column=i%3,padx=3,pady=3,columnspan=3 if key=='0' else 1)
+            self.buttons[key]=pad
+        self.info=tk.Label(body,text='Clic para simular una tecla',bg=BG,fg=MUTED,
+                           font=(FONT,-13),wraplength=314,justify='left',anchor='w',width=1,height=2)
+        self.info.pack(fill='x',padx=3,pady=2)
+        self.toggle=tk.Button(body,text='Activar Mini Numpad',font=(FONT,-14,'bold'),
+                              command=self.switch,pady=6,**style)
+        self.toggle.pack(fill='x',padx=3,pady=(0,2))
+        r.protocol('WM_DELETE_WINDOW',self.close)
+        self.redraw()
+        self.tick()
+
+    def open_viewer(self):
+        if self.viewer and self.viewer.poll() is None:
+            return
+        self.disable()
+        self.previous=None
+        self.inbox=queue.Queue()
+        self.outbox=queue.Queue(maxsize=8)
+        self.viewer=subprocess.Popen([sys.executable,str(ROOT/'gemelo.py')],
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+            text=True,encoding='utf-8',creationflags=subprocess.CREATE_NO_WINDOW)
+        proc=self.viewer
+        def read(inbox):
+            for line in proc.stdout:
+                if line.startswith('L99:'):
+                    inbox.put(json.loads(line[4:]))
+        def write(outbox):
+            try:
+                while proc.poll() is None:
+                    try:
+                        msg=outbox.get(timeout=.25)
+                    except queue.Empty:
+                        continue
+                    if msg is None:
+                        break
+                    proc.stdin.write(msg+chr(10))
+                    proc.stdin.flush()
+            except OSError:
+                pass
+            finally:
+                proc.stdin.close()
+        for func,q in [(read,self.inbox),(write,self.outbox)]:
+            threading.Thread(target=func,args=(q,),daemon=True).start()
+        self.r.withdraw()
+
+    def handle_view(self,cmd,arg):
+        if cmd=='mini':
+            self.disable()
+            self.outbox.put_nowait(None)
+            self.viewer=None
+            self.r.deiconify()
+        elif cmd=='disable':
+            self.disable()
+        elif cmd=='enable' and stop.is_set():
+            self.switch(confirmed=True)
+        elif cmd=='simulate' and arg in self.actions:
+            self.act(arg,True)
+        elif cmd=='team' and arg in cfg['equipos']:
+            self.team.set(arg)
+            self.changed(None)
+        elif cmd=='mode' and arg in ['Auto',*cfg['perfiles']]:
+            self.mode.set(arg)
+            self.disable()
+        elif cmd=='document' and arg in ('Manual','Fotos','Vista previa'):
+            path={'Manual':'docs/AULA_L99_Manual.pdf','Fotos':'docs/fotos','Vista previa':'preview'}[arg]
+            os.startfile(ROOT/path)
+
+    def update_viewer(self):
+        if not getattr(self,'viewer',None):
+            return
+        if self.viewer.poll() is not None:
+            error=self.viewer.returncode
+            self.viewer=None
+            if not error:
+                self.close()
+                return
+            self.disable()
+            self.r.deiconify()
+            self.info.config(text='Error 3D. Revisá preview/gemelo.log')
+            return
+        while not self.inbox.empty():
+            self.handle_view(*self.inbox.get_nowait())
+            if not self.viewer:
+                return
+        data=json.dumps(dict(team=self.team.get(),profile=self.profile,active=not stop.is_set(),
+            mode=self.mode.get(),teams=list(cfg['equipos']),modes=['Auto',*cfg['perfiles']],
+            info=self.info.cget('text'),seq=self.sequence,key=self.last,sim=self.simulated,
+            held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
+        if data!=self.previous and not self.outbox.full():
+            self.outbox.put_nowait(data)
+            self.previous=data
+
+    def probe(self):
+        self.disable()
+        window=tk.Toplevel(self.r)
+        window.title('AULA L99 | Prueba local')
+        tk.Label(window,text='Con Bloq Num encendido, tocá 7 en el Mini Numpad.\nSolo se muestran números y teclas de navegación.\nSin atajos globales ni activación de voz.',padx=22,pady=14).pack()
+        result=tk.StringVar(value='Esperando una tecla…')
+        tk.Label(window,textvariable=result,font=('Segoe UI',13,'bold'),pady=16).pack()
+        def show(event):
+            vk=event.keycode
+            if 96<=vk<=105 or 48<=vk<=57 or 33<=vk<=40 or vk in (12,45,46):
+                result.set(f'{event.keysym}   /   VK {vk}   /   Bloq Num {"sí" if win32api.GetKeyState(144)&1 else "no"}')
+        window.bind('<KeyPress>',show)
+        ttk.Button(window,text='Cerrar',command=window.destroy).pack(pady=10)
+        window.transient(self.r)
+        window.grab_set()
+        window.focus_set()
+
+    def changed(self,event):
+        self.disable()
+        cfg['equipo']=self.team.get()
+        config.write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf8')
+        self.redraw()
+
+    def redraw(self,profile=None):
+        self.profile=profile or (cfg['ventanas'].get(foreground(),'Trabajo') if self.mode.get()=='Auto' else self.mode.get())
+        self.actions=mapping(self.team.get(),self.profile)
+        idle=stop.is_set()
+        status='Simulación' if idle else 'Activo'
+        self.heading.config(text=f'●  {status}   /   {self.profile}',fg=MUTED if idle else MINT)
+        self.toggle.config(bg=MINT if idle else '#ffbc9a',fg=BG,
+                           activebackground='#effffd',activeforeground=BG)
+        for key,pad in self.buttons.items():
+            pad.show(self.actions.get(key,'Libre'),key==self.last)
+
+    def reserve_home(self,enable):
+        # RegisterHotKey y UnregisterHotKey deben ejecutarse en el mismo hilo.
+        done=Future()
+        self.commands.put((enable,done))
+        try:
+            done.result(timeout=1)
+        except TimeoutError:
+            stop.set()
+            raise RuntimeError('Sin respuesta del controlador de atajos. Reiniciá la botonera.')
+
+    def release(self):
+        for vk in reversed(self.held):
+            keyevent(vk,True)
+        self.held.clear()
+        if getattr(self,'home_reserved',False):
+            self.home_reserved=False
+            if not stop.is_set():
+                self.reserve_home(False)
+        self.info.config(text=f'Num {self.last} · Teclas liberadas' if getattr(self,'last',None) else 'Teclas liberadas')
+
+    def disable(self):
+        stop.set()
+        if self.worker:
+            self.worker.join(.5)
+        self.release()
+        while not events.empty():
+            events.get_nowait()
+        self.toggle.config(text='Activar Mini Numpad')
+        self.info.config(text='Simulación · Los clics solo muestran la acción.')
+        self.redraw()
+
+    def switch(self,confirmed=False):
+        if not stop.is_set():
+            self.disable()
+            return
+        if not confirmed and not messagebox.askokcancel('Activar atajos globales','Se reservarán las teclas asignadas del numpad de todos los teclados, también con Ctrl o Ctrl+Mayús. Durante la voz del 7, Ctrl+Inicio y Ctrl+Mayús+Inicio también la detienen. Los atajos de voz pueden activar el micrófono. Usá Bloq Num encendido.'):
+            return
+        stop.clear()
+        self.commands=queue.Queue()
+        self.worker=threading.Thread(target=listen,args=(list(self.actions),self.commands),daemon=True)
+        self.worker.start()
+        self.toggle.config(text='Desactivar y soltar teclas')
+        self.redraw()
+
+    def act(self,key,simulate=False):
+        self.sequence=getattr(self,'sequence',0)+1
+        self.simulated=simulate
+        if self.held:
+            self.release()
+            return
+        self.last=key
+        for k,pad in self.buttons.items():
+            pad.selected=k==key
+            pad.paint()
+        action=self.actions.get(key,'Libre')
+        if action=='Cambiar perfil':
+            self.mode.set('Música' if self.profile=='Trabajo' else 'Trabajo')
+            self.redraw()
+        if simulate:
+            self.info.config(text=f'Prueba · Num {key}   /   {action}')
+            return
+        self.info.config(text=f'Num {key}   /   {action}')
+        if action in cfg['mantener']:
+            if key=='7' and 161 in cfg['mantener'][action]:
+                self.reserve_home(True)
+                self.home_reserved=True
+            self.until=time.monotonic()+45
+            for v in cfg['mantener'][action]:
+                self.held.append(v)
+                keyevent(v)
+            self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Repetí para soltar (45 s)')
+        elif action in cfg['atajos']:
+            try:
+                for v in cfg['atajos'][action]:
+                    self.held.append(v)
+                    keyevent(v)
+            finally:
+                self.release()
+            self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Atajo enviado')
+        elif action in cfg['programas']:
+            exe=Path(os.path.expandvars(cfg['programas'][action]))
+            if not exe.is_file() or exe.suffix.lower()!='.exe':
+                raise ValueError('Revisá la ruta de '+action+' en perfiles.json')
+            subprocess.Popen([str(exe)])
+
+    def tick(self):
+        try:
+            if self.held and time.monotonic()>=self.until:
+                self.release()
+            if self.mode.get()=='Auto':
+                profile=cfg['ventanas'].get(foreground(),'Trabajo')
+                if profile!=self.profile:
+                    self.redraw(profile)
+            while not events.empty():
+                kind,value=events.get_nowait()
+                if kind=='error':
+                    self.disable()
+                    self.info.config(text=value)
+                elif kind=='ok':
+                    self.info.config(text='Activo · Los clics siguen siendo de prueba.')
+                elif not stop.is_set():
+                    key,mods=value
+                    if self.held or not mods:
+                        self.act(key)
+        except Exception as exc:
+            self.release()
+            self.info.config(text=str(exc))
+        self.r.after(65,self.tick)
+        try:
+            self.update_viewer()
+        except Exception as exc:
+            self.release()
+            self.info.config(text=str(exc))
+
+    def close(self):
+        self.disable()
+        if getattr(self,'viewer',None):
+            if not self.outbox.full():
+                self.outbox.put_nowait(None)
+        self.r.destroy()
+
+if __name__=='__main__':
+    root=tk.Tk()
+    app=App(root)
+    if '--mini' not in sys.argv and '--prueba' not in sys.argv:
+        app.open_viewer()
+    if '--prueba' in sys.argv:
+        root.after(150,app.probe)
+    root.mainloop()

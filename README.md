@@ -1,0 +1,86 @@
+# AULA L99 para Windows
+
+Abrí [Iniciar.cmd](Iniciar.cmd). El programa arranca en el gemelo Three.js en simulación. Elegí Vivobook o Escritorio. El equipo queda guardado en [perfiles.json](perfiles.json). El modo Auto sigue la ventana activa, con Música en REAPER y Trabajo en las demás aplicaciones.
+
+## Gemelo 3D para Windows
+
+- Arrastrá para rotar y usá la rueda para acercar. **3D** restablece el encuadre. **Superior** muestra la distribución. **Panel** acerca el Mini Numpad virtual. Los clics son de prueba. El 0 cambia el perfil.
+- **Probar teclas** desactiva los atajos y muestra códigos VK en la ventana enfocada. Las teclas comunes se iluminan mientras el visor tiene foco. Pueden proceder de cualquier teclado de Windows. No se guarda un historial.
+- **Activar Mini Numpad** pide confirmación. En modo activo, las pulsaciones registradas por Windows se reflejan también con el visor en segundo plano. El 7 intenta mantener Ctrl derecho y Mayús derecha. El 9 abre el chat rápido. La indicación de teclas pulsadas no confirma que Claude esté escuchando.
+- **•••** abre el manual, las fotos, la carpeta de vistas previas o el modo mini. Volvé al gemelo con **Vista 3D**. Para arrancar directamente en modo mini usá `.\.venv\Scripts\pythonw.exe botonera.py --mini`.
+- Se usa WebView2 con pywebview y Three.js r180 incluido en [visor/vendor](visor/vendor/LICENSE). El servidor del visor usa un puerto local temporal y es independiente del servidor MCP. La escena aproxima la unidad fotografiada. El panel y la iluminación son virtuales. No se lee el contenido físico ni se escriben ajustes al operar la escena.
+
+## Atajos físicos
+
+Abrí **Mini Numpad** en la pantalla del teclado, activá Bloq Num y pulsá **Activar Mini Numpad** en Windows. Los clics con el mouse siguen siendo de prueba. Minimizá la ventana para seguir usando los atajos. Cerrarla los desactiva.
+
+| Num | Acción inicial |
+| --- | --- |
+| 7 | Mantiene Ctrl derecho y Mayús derecha para voz de Claude |
+| 8 | Alt + Espacio para ChatGPT |
+| 9 | Ctrl + Alt + Espacio para chat rápido de Claude |
+| 4 | Mantiene Ctrl derecho para dictar |
+| 5 / 6 | Reproducir o pausar / siguiente |
+| 1 | VS Code en Vivobook, REAPER en Escritorio |
+| 2 | Calculadora en Trabajo, pista anterior en Música |
+| 3 | Explorador en Trabajo, REAPER en Música |
+| 0 | Alternar Trabajo y Música. Elegí Auto para volver al cambio por ventana |
+
+Los atajos de voz dependen de la configuración local de Quick Write. Otro toque asignado libera las teclas. Si Mayús cambia el código que emite el numpad, usá **Desactivar y soltar teclas**. Se liberan automáticamente tras 45 segundos. Evitá escribir mientras estén pulsadas. La app no graba ni envía mensajes. El 9 solo abre el chat. Alt + Espacio puede abrir el menú de Windows si ChatGPT no tiene asignado ese atajo.
+
+Windows reserva las teclas asignadas en todos los numpads, incluso con Ctrl o Ctrl + Mayús, mientras el modo real está activo. Si hay un conflicto la app vuelve a simulación. Editá las rutas y códigos de tecla virtual en perfiles.json con la app cerrada. Los números e iconos del teclado siguen siendo los de fábrica.
+
+## Servidor local MCP
+
+El entorno Python 3.11 ya está preparado en esta carpeta. Para otro equipo copiá el proyecto sin .venv, abrí Iniciar.cmd con Python 3.11 instalado y actualizá las rutas absolutas de [mcp.local.json](mcp.local.json). Para Claude Desktop integrá la entrada aula-l99 dentro de mcpServers conservando los otros servidores. El archivo es una configuración de ejemplo, no se modificó ningún cliente.
+
+Para un cliente MCP por stdio usá como comando la ruta completa de `.venv\Scripts\python.exe` y como argumento la de `server.py`. No requiere claves ni abre puertos de red.
+
+| Herramienta | Ejemplo de argumentos |
+| --- | --- |
+| estado | `{}` |
+| mostrar_texto | `{"titulo":"Trabajo","texto":"Revisar el informe a las 15 h"}` |
+| mostrar_imagen | `{"archivo":"paisaje.jpg","destino":"fondo","modo":"ajustar"}` |
+| subir_gif | `{"archivo":"ondas.gif","intervalo_ms":100,"modo":"rellenar"}` |
+| sync_hora | `{}` |
+| set_stats | `{"gpu":32,"temp_gpu":56,"humedad":50}` |
+
+Colocá los archivos en **media**. Las vistas previas se reemplazan en **preview**. Ajustar conserva la imagen completa con bandas negras. Rellenar recorta al centro. Salida de 320 × 480, GIF de 2 a 200 cuadros y velocidad uniforme. La vista previa muestra el encuadre antes de la reducción de color. El codificador puede rechazar animaciones por tamaño o formato. Solo la carga de CPU se mide automáticamente al llamar a set_stats. Los demás campos omitidos se envían en cero.
+
+### Antes de enviar
+
+Las llamadas preparan paquetes sin escribir. El envío requiere tanto `enviar=true` en la llamada como la variable de entorno correspondiente en 1 al iniciar el servidor. L99_RTC habilita hora y estadísticas. L99_FLASH habilita sobrescribir fondo, foto o animación. Habilitá solo la función que vayas a probar. Cerrá el software del fabricante o desconectá su sesión serie antes de usar el puerto. Conservá tus archivos originales, mantené el cable conectado y evitá actualizaciones frecuentes de imágenes. Una transferencia interrumpida puede bloquear el panel. No se instala firmware.
+
+**Validación local**. Se detectaron el AULA L99 USB 0C45:800A en la interfaz 3 y el panel EEEF:268A en COM5. El puerto se busca de nuevo en cada operación. El aislamiento de algunas aplicaciones puede ocultar HID. Se comprobó la simulación, la generación de paquetes y la conexión de un cliente MCP por stdio. Quedan pendientes la prueba física del Mini Numpad, las aplicaciones de voz, los modos inalámbricos y el envío al equipo. Ejecutá `.venv\Scripts\python.exe pruebas.py` para repetir las pruebas sin envío.
+
+## Pruebas en Windows del 22 de diciembre de 2026
+
+Ejecutá `.\.venv\Scripts\python.exe pruebas.py` desde PowerShell. Pasaron las 3 pruebas iniciales y las 7 de la versión ampliada. Los módulos de protocolo coincidieron con la revisión indicada abajo al normalizar los finales de línea.
+
+| Entorno | Resultado |
+| --- | --- |
+| Simulación | Se probaron los perfiles, el cambio automático con procesos simulados, las secuencias de 8 y 9 y la liberación de 7 y 4 por segundo toque, cierre, desactivación y límite de 45 s con reloj simulado. |
+| Windows | Las cuatro rutas de programas existen. Ctrl + Alt + Espacio abrió Quick Entry de Claude. Alt + Espacio no mostró una ventana identificable de ChatGPT. No se enviaron mensajes. |
+| USB | Windows detectó el teclado en interfaz 3 y el panel en COM5. El cliente MCP aislado detectó solo COM5. Sin escrituras. |
+| Receptor de 2,4 GHz | Pendiente. |
+| Bluetooth | WinRT confirmó AULA L99-1 conectado. El visor mostró el enlace y la simulación del 7 llegó al programa. Sin puerto del panel ni HID USB en esta prueba. Pendiente comprobar el Mini Numpad físico por Bluetooth. |
+
+En **Probar teclas** la botonera desactiva sus atajos globales. Con esa ventana enfocada y Bloq Num activo, Fuad confirmó con capturas que el 7 del Mini Numpad llega como VK 103 y el 4 como VK 100. La ventana muestra el último código reconocido sin guardarlo.
+
+Fuad confirmó con una captura que Mayús derecha + 7 táctil emite Inicio (VK 36) con Bloq Num activo. En la versión 1.1 solo durante la voz del 7 se reservan Ctrl+Inicio y Ctrl+Mayús+Inicio de todos los teclados para soltar los modificadores. Si hay conflicto se cancela la activación de voz. Windows aceptó el registro y la liberación temporal en una prueba sin pulsaciones. Pasaron 9 pruebas automatizadas. Falta verificar el segundo toque físico con voz activa. Si no se liberan las teclas, usá el mouse para pulsar **Desactivar y soltar teclas**.
+
+Las muestras locales de `preview/demo` son una tarjeta para foto, un fondo y una animación de ocho cuadros. No son copias del contenido actual del teclado. No se verificó una copia recuperable. Antes de cada envío confirmá el destino y pedí autorización específica.
+
+## Referencias de tu unidad
+
+- [Manual original de 29 páginas](docs/AULA_L99_Manual.pdf)
+- [Teclado encendido y menú Mini Numpad](docs/fotos/1000283722.jpg)
+- [Distribución y guía rápida](docs/fotos/1000283718.jpg) y [segunda copia original](docs/fotos/f75526b4-801e-4a73-b025-564c044da170-1_all_61553.jpg)
+- [Conexión e iluminación](docs/fotos/1000283720.jpg)
+- [Garantía en chino](docs/fotos/1000283719.jpg) y [en inglés](docs/fotos/1000283721.jpg)
+- [Captura de fondo principal](docs/capturas/fondo.png) y [captura de animación](docs/capturas/animacion.png)
+- [Prompt de continuidad](PROMPT.md)
+
+## Procedencia
+
+Código bajo [GPL v2](LICENSE). panel_protocol.py y rtc_protocol.py son copias de los módulos protocol.py de aula_l99_screen y aula_l99_hacky del [proyecto de gavindi](https://github.com/gavindi/Aula_L99_Linux/tree/30f170afa1757b26ff038b46c8eda19e8b340e42/tools). La adaptación de transportes a Windows está en server.py. Las fotos, el manual y las capturas conservan sus derechos originales. No publiques tus fotos ni tus rutas personales al compartir el código.
