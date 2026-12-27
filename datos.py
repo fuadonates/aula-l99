@@ -57,11 +57,13 @@ def leer_clima(lugar):
 class Lector:
     """Reúne los datos. El clima se renueva cada 15 min y, si falla, se reintenta al minuto."""
     def __init__(self,lugar=None):
-        self.lugar,self.clima,self.vence=lugar,None,0
-        psutil.cpu_percent()
+        self.lugar,self.clima,self.vence,self.medido=lugar,None,0,False
 
     def leer(self):
         gpu=leer_gpu()
+        # psutil guarda la lectura anterior por hilo. La primera mide 1 s en este mismo hilo.
+        cpu=psutil.cpu_percent(None if self.medido else 1)
+        self.medido=True
         if self.lugar and time.monotonic()>=self.vence:
             try:
                 self.clima=leer_clima(self.lugar)
@@ -70,7 +72,7 @@ class Lector:
                 self.clima=None
                 self.vence=time.monotonic()+60
         temp,humedad=self.clima or (None,None)
-        return dict(cpu=round(psutil.cpu_percent()),gpu=gpu,temp=temp,humedad=humedad)
+        return dict(cpu=round(cpu),gpu=gpu,temp=temp,humedad=humedad)
 
 def monitor(d):
     """La pantalla no admite un dato vacío: lo que falta viaja como cero."""

@@ -64,7 +64,7 @@ Abrí [Datos.cmd](Datos.cmd). Muestra una vista aproximada de Real-time Data con
 
 El uso de GPU sale de los contadores de Windows. En la vista lo que falta dice "sin dato". Al teclado se enviaría como cero, porque la pantalla no admite un campo vacío.
 
-El envío requiere autorización de Fuad, el cable, `L99_RTC=1` y `--enviar`. Si un envío falla el programa se detiene sin reintentar. Pendiente comprobar en el equipo la ventana, la lectura de GPU, el clima y el envío.
+El envío requiere autorización de Fuad, el cable, `L99_RTC=1` y `--enviar`. Si un envío falla el programa se detiene sin reintentar. En el equipo de Fuad se comprobaron la ventana y el clima, y la GPU devolvió un valor. Pendiente comparar CPU y GPU con el Administrador de tareas y probar el envío.
 
 ## Servidor local MCP
 

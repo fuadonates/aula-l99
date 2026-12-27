@@ -253,6 +253,14 @@ class Test(unittest.TestCase):
         self.assertEqual(datos.carga_gpu({'pid_1_luid_0_eng_0_engtype_3D':20.4,'pid_22_luid_0_eng_0_engtype_3D':30,
                                           'pid_1_luid_0_eng_1_engtype_Copy':40}),50)
 
+    @patch.object(datos.psutil,'cpu_percent',return_value=50)
+    @patch.object(datos,'leer_gpu',return_value=None)
+    def test_datos_cpu(self,gpu,cpu):
+        lector=datos.Lector()
+        cpu.assert_not_called()
+        self.assertEqual([lector.leer()['cpu'] for _ in range(3)],[50]*3)
+        self.assertEqual(cpu.call_args_list,[call(1),call(None),call(None)])
+
     def test_datos_clima(self):
         reloj=Mock(return_value=1000)
         with patch.object(datos,'leer_gpu',return_value=None), patch.object(datos.time,'monotonic',reloj), \
