@@ -29,6 +29,8 @@ def check(action):
             kind=='pasos' and isinstance(value,list) and 1<=len(value)<=5 and all(map(valid_keys,value)) or
             kind=='tempo' and type(value) is int and 0<abs(value)<=50 or
             kind=='tiempo' and type(value) is int and 0<=value<=180 or
+            kind=='subida' and value in (0,2,4,8) or
+            kind=='meta' and value in (20,40,60) or
             kind=='metronomo' and value in ('alternar','compas','marcar') or
             kind=='reunion' and isinstance(value,dict) and value and
             set(value)<={'Zoom','Teams','Meet'} and all(map(valid_keys,value.values()))):

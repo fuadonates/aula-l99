@@ -17,7 +17,8 @@
     "8": "Hub",
     "9": "Práctica",
     "4": "App 2",
-    "5": "Sistema"
+    "5": "Sistema",
+    "6": "Entrenador"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -322,6 +323,21 @@
         "2": "Texto de imagen",
         "3": "Configuración"
       }
+    },
+    "Entrenador": {
+      "app": "",
+      "cierre_s": 20,
+      "teclas": {
+        "7": "Tempo −",
+        "8": "Metrónomo",
+        "9": "Tempo +",
+        "4": "2 compases",
+        "5": "4 compases",
+        "6": "8 compases",
+        "1": "Meta +20",
+        "2": "Meta +40",
+        "3": "Tempo fijo"
+      }
     }
   },
   "atajos": {
@@ -482,7 +498,13 @@
     "Programar": ["rutina", ["VS Code"]],
     "Comentar": ["pasos", [[17, 75], [17, 67]]],
     "Descomentar": ["pasos", [[17, 75], [17, 85]]],
-    "Bluetooth": ["enlace", "ms-settings:bluetooth"]
+    "Bluetooth": ["enlace", "ms-settings:bluetooth"],
+    "2 compases": ["subida", 2],
+    "4 compases": ["subida", 4],
+    "8 compases": ["subida", 8],
+    "Tempo fijo": ["subida", 0],
+    "Meta +20": ["meta", 20],
+    "Meta +40": ["meta", 40]
   },
   "repetir": [
     "Volver",
@@ -551,6 +573,12 @@
     "Otra toma",
     "Zoom selección",
     "Ver todo",
-    "Subir nivel"
+    "Subir nivel",
+    "2 compases",
+    "4 compases",
+    "8 compases",
+    "Tempo fijo",
+    "Meta +20",
+    "Meta +40"
   ]
 }

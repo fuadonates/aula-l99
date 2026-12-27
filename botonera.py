@@ -709,8 +709,13 @@ class App:
                 for key,name in self.actions.items():
                     if layers.data['nux'].get(name,[''])[0]=='volver':
                         looks[key]=looks.get(key,{})|dict(texto=f'Volver a {nux.label(slot)}')
-            if self.layer=='Práctica':
+            if self.layer in ('Práctica','Entrenador'):
                 title=practice.describe()
+                if self.layer=='Entrenador':
+                    # Quedan a la vista los compases y la meta elegidos.
+                    for k,v in self.actions.items():
+                        if layers.data['acciones'].get(v) in (['subida',practice.bars],['meta',practice.goal]):
+                            looks[k]=looks.get(k,{})|dict(marcada=True)
                 if practice.on and not active:
                     active=next((k for k,v in self.actions.items() if v=='Metrónomo'),None)
             if self.layer=='NUX' and self.pedal_state and not active:
@@ -765,7 +770,7 @@ class App:
         if kind=='terminal':
             acciones.open_terminal(layers.data['carpeta'],value)
             return 'PowerShell abierto'
-        if kind in ('tempo','tiempo','metronomo'):
+        if kind in ('tempo','tiempo','metronomo','subida','meta'):
             return practice.run(kind,value,self.tapped)
         if kind=='texto':
             acciones.type_text(acciones.fill(value),user)

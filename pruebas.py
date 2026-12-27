@@ -456,6 +456,41 @@ class Test(unittest.TestCase):
         self.assertRaises(RuntimeError,p.run,'metronomo','alternar',0)
         self.assertFalse(p.on)
 
+    def test_trainer(self):
+        # El cambio de tempo cae en el primer golpe de su compás.
+        data=memoryview(practica.ramp([(60,4),(120,4)],4)).cast('h')
+        self.assertEqual(len(data),6*practica.RATE)
+        for second,strong in ((0,True),(3,False),(4,True),(4.5,False),(5.5,False)):
+            at=round(second*practica.RATE)
+            self.assertEqual(max(data[at:at+40])>18000,strong,second)
+        sound=Mock()
+        p=practica.Practice(sound)
+        with patch.object(practica.time,'monotonic',return_value=100) as now:
+            self.assertEqual(p.run('subida',2,0),'90 a 110 BPM · 4/4')
+            self.assertTrue(p.on)
+            self.assertEqual([v for v,_ in p.parts()],[90,95,100,105,110])
+            now.return_value=100+8*60/90+.01
+            self.assertEqual(p.current(),95)
+            now.return_value=100+practica.seconds(p.parts())+.01
+            self.assertEqual(p.current(),90)
+            self.assertEqual(p.run('meta',40,0),'90 a 130 BPM · 4/4')
+            self.assertEqual(p.run('subida',0,0),'90 BPM · 4/4')
+        p.tempo(238)
+        p.bars=2
+        self.assertEqual([v for v,_ in p.parts()],[238,240])
+        p.tempo(240)
+        self.assertEqual([v for v,_ in p.parts()],[240])
+        with patch.object(b,'practice',practica.Practice(Mock())):
+            a=self.layered('')
+            a.hud=Mock()
+            a.set_layer('Entrenador')
+            a.press('5')
+            b.stop.clear()
+            self.addCleanup(b.stop.set)
+            a.update_hud()
+            looks=a.hud.show.call_args.args[7]
+            self.assertEqual([k for k,v in looks.items() if v.get('marcada')],['5','1'])
+
     def test_practice_layer(self):
         with patch.object(b,'practice',practica.Practice(Mock())) as p:
             a=self.layered('')
@@ -1189,8 +1224,8 @@ class Test(unittest.TestCase):
             self.assertEqual(l.actions('Textos')['7'],c.FREE)
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
-            l.place(c.MORE,'6','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['6']),(c.FREE,'Git'))
+            l.place(c.MORE,'3','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['3']),(c.FREE,'Git'))
             l.place(c.MENU,'1','Textos')
             self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
             l.restore(c.MORE)
