@@ -42,11 +42,22 @@ def command():
     return subprocess.list2cmdline([str(marca.executable()),
                                     str(ROOT/'botonera.py'),'--bandeja'])
 
+def blocked():
+    """Desactivada desde el Administrador de tareas o Configuración, aunque la entrada siga."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,APPROVED) as key:
+            data=winreg.QueryValueEx(key,NAME)[0]
+            # Windows guarda un primer byte par si está activa e impar si no.
+            return bool(data) and bool(data[0]&1)
+    except OSError:
+        return False
+
 def autostart():
     import winreg
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER,RUN) as key:
-            return winreg.QueryValueEx(key,NAME)[0]==command()
+            return winreg.QueryValueEx(key,NAME)[0]==command() and not blocked()
     except OSError:
         return False
 
@@ -55,6 +66,9 @@ def set_autostart(on):
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER,RUN) as key:
         if on:
             winreg.SetValueEx(key,NAME,0,winreg.REG_SZ,command())
+            if blocked():
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER,APPROVED,0,winreg.KEY_SET_VALUE) as choices:
+                    winreg.DeleteValue(choices,NAME)
         else:
             try:
                 winreg.DeleteValue(key,NAME)
@@ -264,6 +278,8 @@ class Tray:
         return 0
 
     def menu(self):
+        # Pudo cambiar en Windows desde la última vez.
+        self.start_on=autostart()
         menu=self.gui.CreatePopupMenu()
         for ident,text,flags in [
                 (1,'Apagar Mini Numpad' if self.wanted else 'Activar Mini Numpad',0),(0,'',0x800),
