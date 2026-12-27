@@ -6,6 +6,7 @@ RATE=22050
 LENGTH=60 # Segundos por archivo. Al terminar se repite: mientras más largo, menos uniones.
 LOW,HIGH=30,240
 BARS=(4,3,2,6)
+STEP=5 # Cuánto sube el entrenador en cada tramo.
 
 def click(freq,volume):
     """Golpe corto que se apaga solo."""
@@ -14,13 +15,21 @@ def click(freq,volume):
 
 def track(bpm,beats):
     """Compases completos en PCM de 16 bits. Cada golpe se ubica desde el inicio, sin acumular error."""
-    count=max(1,round(LENGTH*bpm/60/beats))*beats
-    data=bytearray(2*round(count*60/bpm*RATE))
+    return ramp([(bpm,max(1,round(LENGTH*bpm/60/beats))*beats)],beats)
+
+def seconds(parts):
+    return sum(count*60/bpm for bpm,count in parts)
+
+def ramp(parts,beats):
+    """Tramos de (tempo, golpes) en un solo sonido: el cambio de tempo cae justo en el compás."""
+    data=bytearray(2*round(seconds(parts)*RATE))
     strong,weak=click(1600,.7),click(1000,.45)
-    for i in range(count):
-        at=2*round(i*60/bpm*RATE)
-        sound=weak if i%beats else strong
-        data[at:at+len(sound)]=sound
+    for n,(bpm,count) in enumerate(parts):
+        start=seconds(parts[:n])
+        for i in range(count):
+            at=2*round((start+i*60/bpm)*RATE)
+            sound=weak if i%beats else strong
+            data[at:at+len(sound)]=sound
     return bytes(data)
 
 class Practice:
@@ -32,6 +41,9 @@ class Practice:
         self.minutes=0
         self.folder=None
         self.turn=0
+        # Entrenador: compases por tramo (0 es tempo fijo) y cuánto sube en total.
+        self.bars,self.goal=0,20
+        self.since=0
 
     def sound(self,data):
         """Repite el sonido hasta el próximo. None lo corta."""
@@ -52,7 +64,33 @@ class Practice:
 
     def refresh(self):
         if self.on:
-            self.play(track(self.bpm,self.beats))
+            self.play(ramp(self.parts(),self.beats) if self.bars else track(self.bpm,self.beats))
+            self.since=time.monotonic()
+
+    def top(self):
+        return min(HIGH,self.bpm+self.goal)
+
+    def parts(self):
+        return [(v,self.bars*self.beats) for v in [*range(self.bpm,self.top(),STEP),self.top()]]
+
+    def current(self):
+        """Tempo que suena ahora. Al llegar arriba vuelve a empezar."""
+        if not (self.on and self.bars):
+            return self.bpm
+        left=(time.monotonic()-self.since)%seconds(self.parts())
+        for bpm,count in self.parts():
+            left-=count*60/bpm
+            if left<0:
+                break
+        return bpm
+
+    def start(self):
+        self.on=True
+        try:
+            self.refresh()
+        except (OSError,RuntimeError):
+            self.on=False
+            raise
 
     def tempo(self,bpm):
         bpm=max(LOW,min(HIGH,bpm))
@@ -78,16 +116,21 @@ class Practice:
             self.tempo(self.bpm+value)
         elif kind=='tiempo':
             self.minutes,self.ends=value,time.monotonic()+value*60 if value else None
+        elif kind=='subida':
+            self.bars=value
+            if value:
+                self.start()
+            else:
+                self.refresh()
+        elif kind=='meta':
+            self.goal=value
+            if self.bars:
+                self.refresh()
         elif value=='alternar':
             if self.on:
                 self.stop()
             else:
-                self.on=True
-                try:
-                    self.refresh()
-                except (OSError,RuntimeError):
-                    self.on=False
-                    raise
+                self.start()
         elif value=='compas':
             self.beats=BARS[(BARS.index(self.beats)+1)%len(BARS)]
             self.refresh()
@@ -96,7 +139,8 @@ class Practice:
         return self.describe()
 
     def describe(self):
-        text=f'{self.bpm} BPM · {self.beats}/{8 if self.beats==6 else 4}'
+        rise=f' a {self.top()}' if self.bars else ''
+        text=f'{self.current()}{rise} BPM · {self.beats}/{8 if self.beats==6 else 4}'
         if self.ends:
             left=max(0,math.ceil(self.ends-time.monotonic()))
             text+=f' · {left//60}:{left%60:02d}'

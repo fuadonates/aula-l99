@@ -9,7 +9,7 @@ MINT,AMBER='#72e4c3','#ffc070'
 DEFAULT='keyboard'
 # Capa: ícono y color.
 LAYERS={
-    'Sistema':('settings','#a9c7e8'),'YouTube':('circle-play','#ff8a80'),'Código':('code','#6cb6ff'),'Edición':('scissors','#ff9d7a'),'Carpetas':('folder','#ffd27a'),
+    'Entrenador':('trophy','#ffb0c8'),'Sistema':('settings','#a9c7e8'),'YouTube':('circle-play','#ff8a80'),'Código':('code','#6cb6ff'),'Edición':('scissors','#ff9d7a'),'Carpetas':('folder','#ffd27a'),
     'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Práctica':('music','#f2a7d8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
@@ -39,6 +39,7 @@ ACTIONS={
     'Copiar':'copy','Pegar':'clipboard-paste',
     'Tempo −':'chevrons-left','Tempo +':'chevrons-right','Metrónomo':'drum','Compás':'music-2','Marcar tempo':'target',
     'Parar tiempo':'circle-stop','Fecha':'calendar','Hora':'clock',
+    '2 compases':'music','4 compases':'music','8 compases':'music','Meta +20':'flag','Meta +40':'flame','Tempo fijo':'minimize',
     'Ajustes rápidos':'sliders-horizontal','Salida de audio':'speaker','Bluetooth':'radio','Proyectar':'screen-share','Notificaciones':'bell',
     'Grabar pantalla':'video','Emojis':'heart','Texto de imagen':'text-search','Configuración':'settings',
     'Más lento':'rewind','Pausar video':'pause','Más rápido':'fast-forward','Atrás 10 s':'undo-2','Desde el inicio':'skip-back','Adelante 10 s':'redo-2',
@@ -196,7 +197,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
     cw,ch,gap,keys=(w-40)/3,75,7,[]
     for i,key in enumerate('7894561230' if cells else ''):
         action=cells[key]
-        zero,on,free=key=='0',key==active,action=='Libre'
+        zero,on,free=key=='0',key==active or (looks or {}).get(key,{}).get('marcada',False),action=='Libre'
         look=(looks or {}).get(key,{})
         tint=deep(look.get('color') or color)
         x,y=13+i%3*(cw+gap),62+i//3*(ch+gap)

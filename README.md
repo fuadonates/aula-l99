@@ -171,6 +171,16 @@ Tocá el 0 dos veces, otra vez dos veces y después el 9. Sirve para practicar g
 - El sonido sale por el dispositivo de audio de Windows, no por la NUX ni por el metrónomo de REAPER. Se genera en `practica.py`, en tramos de un minuto que se repiten.
 - **Pendiente**: escucharlo en el PC, sobre todo la unión de cada minuto, y probarlo con la Focusrite y REAPER abiertos.
 
+### Entrenador
+
+En el 6 de Más capas. Sube el tempo solo, para llevar un ejercicio de lento a rápido sin soltar la guitarra.
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Tempo −5 / Metrónomo / Tempo +5 | Subir cada 2 / 4 / 8 compases | Meta +20 / Meta +40 / Tempo fijo |
+
+Elegir los compases lo pone en marcha. Sube de a 5 BPM, siempre al empezar un compás. Al terminar el tramo más rápido vuelve al tempo inicial. El aviso muestra el tempo actual y la meta. Usa el mismo metrónomo y compás de Práctica. **Pendiente**: escucharlo en el PC.
+
 ### Textos
 
 Escribe frases guardadas donde esté el cursor, sin enviarlas ni tocar el portapapeles. Trae Fecha en el 1 y Hora en el 2. En **Editar capas**, elegí la capa Textos, una tecla y **Nueva frase**. En cualquier frase, `{fecha}` y `{hora}` se cambian por las del momento, por ejemplo 27-12-2026 y 16:05. Admite 500 caracteres en una sola línea.

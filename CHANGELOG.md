@@ -7,6 +7,8 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Capa Entrenador: el metrónomo sube solo de a 5 BPM, cada 2, 4 u 8 compases,
+  hasta la meta elegida. En el 6 de Más capas (PR 33).
 - Capa Sistema: salida de audio, Bluetooth, pantallas, notificaciones y grabación
   de pantalla, en el 5 de Más capas (PR 32).
 - Capas YouTube, para estudiar con videos, y Carpetas, para el Explorador (PR 31).
