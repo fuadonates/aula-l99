@@ -157,6 +157,15 @@ class Layers:
             pages[p][k]=name
         return pages[PAGES[page]]
 
+    def sibling(self,name,app):
+        """Toques que llevan, desde esta capa, a la otra capa de la aplicación al frente, o vacío."""
+        for page,touches in ((MENU,'0'),(MORE,'000')):
+            for key,mark in self.data[PAGES[page]].items():
+                other=self.menu(app,page).get(key)
+                if app and mark in (APP,APP2) and other not in (FREE,name) and self.data['capas'].get(name,{}).get('app'):
+                    return f'{touches} {key} · {other}'
+        return ''
+
     def actions(self,name,app=None):
         keys=self.menu(app,name) if name in PAGES else self.data['capas'][name]['teclas']
         return {k:keys.get(k,FREE) for k in '789456123'}|{'0':'Salir' if name==MENU else MENU}

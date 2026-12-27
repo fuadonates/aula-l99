@@ -256,6 +256,24 @@ class Test(unittest.TestCase):
         a.press('4')
         self.assertEqual(self.send.call_args_list,[call(17),call(75),call(75,True),call(17,True),call(17),call(67),call(67,True),call(17,True)])
 
+    def test_sibling(self):
+        l=b.layers
+        self.assertEqual(l.sibling('VS Code','code.exe'),'000 4 · Código')
+        self.assertEqual(l.sibling('Código','code.exe'),'0 7 · VS Code')
+        self.assertEqual(l.sibling('Navegador','chrome.exe#youtube'),'0 7 · YouTube')
+        for name,app in (('Claude','claude.exe'),('Windows','code.exe'),('VS Code',None),(c.MENU,'code.exe'),('Práctica','')):
+            self.assertEqual(l.sibling(name,app),'',name)
+        # Los toques que se muestran llevan de verdad a la otra capa.
+        with patch.object(b,'front_place',return_value='code.exe'),patch.object(b.time,'monotonic',return_value=10) as now:
+            a=self.layered('code.exe')
+            a.layer_app='code.exe'
+            a.set_layer('VS Code')
+            for name in ('Código','VS Code'):
+                for key in l.sibling(a.layer,'code.exe').split(' · ')[0].replace(' ',''):
+                    now.return_value+=.1
+                    a.press(key)
+                self.assertEqual(a.layer,name)
+
     def test_stop_key(self):
         with patch.object(b,'practice',practica.Practice(Mock())) as practice:
             a=self.layered('')

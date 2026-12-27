@@ -735,7 +735,7 @@ class App:
                 name=self.actions.get(self.last) if self.flash and now<self.flash[1]+1.5 else None
                 self.hud.show(title,LABELS.get(name,name) or 'Fija · El 0 vuelve al menú',icon=icon,color=color)
                 return
-            self.hud.show(title,'',cells,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
+            self.hud.show(title,layers.sibling(self.layer,self.layer_app),cells,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer),looks)
         else:
             self.hud.hide()
 

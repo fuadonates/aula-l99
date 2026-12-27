@@ -87,6 +87,7 @@ El orden está en las secciones `menu` y `menu2` de [capas.json](capas.json). Ad
 | 2 | Pantalla completa | Dar formato | Quitar selección | Copiar ruta |
 | 3 | Capítulo siguiente | Panel de Git | Exportar (abre la ventana) | Propiedades |
 
+- Si la aplicación tiene dos capas, el título de cada una muestra a la derecha los toques que llevan a la otra, por ejemplo `000 4 · Código`.
 - **YouTube** aparece con una pestaña de YouTube al frente en Chrome, Edge o Brave, reconocida por su título. Usa los [atajos de YouTube](https://support.google.com/youtube/answer/7631406), que son letras sueltas: hacé clic en el video antes. Si el cursor está en el buscador o en un comentario, las letras se escriben ahí.
 - **Carpetas** aparece solo con una ventana del Explorador, no con el escritorio ni la barra de tareas.
 - **Código** usa los [atajos de VS Code](https://code.visualstudio.com/docs/reference/default-keybindings). No hay una tecla para subir cambios: VS Code no trae un atajo y buscarlo en la paleta podría elegir otra orden.
