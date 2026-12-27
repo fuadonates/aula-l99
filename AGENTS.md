@@ -44,6 +44,13 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 Los envíos están simulados. La prueba del servidor enumera los dispositivos
 conectados sin abrirlos.
 
+## Versiones
+
+Cada 10 PR fusionados después de la `v1.0.0` se sube una versión: `v1.0.1`,
+`v1.0.2` y así. Anotá cada PR en "Sin publicar" de
+[CHANGELOG.md](CHANGELOG.md), en Nuevo, Mejoras o Correcciones. La etiqueta
+`v1.0.0` espera a que Fuad confirme la prueba de la capa Claude.
+
 ## Para retomar
 
 Revisá `git status -sb`, `git log -3` y la ficha `aula-l99` del centro de trabajo
