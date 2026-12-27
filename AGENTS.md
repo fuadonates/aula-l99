@@ -11,6 +11,7 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 | `botonera.py`, `gemelo.py`, `visor/` | Gemelo 3D y atajos del Mini Numpad |
 | `perfiles.json` | Equipos, perfiles, programas y teclas |
 | `server.py` | Servidor MCP local con 6 herramientas |
+| `datos.py`, `Datos.cmd` | Datos en vivo del PC. Simula si no recibe `--enviar` |
 | `panel_protocol.py`, `rtc_protocol.py` | Protocolo de terceros. Conservar GPL v2 y atribución |
 | `centro/` | Lanzador de gemelos digitales |
 | `scarlett/` | Visor de la Focusrite Scarlett Solo |

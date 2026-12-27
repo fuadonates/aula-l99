@@ -1,9 +1,10 @@
-import asyncio, os, sys, tempfile, unittest
+import asyncio, os, queue, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest.mock import patch, Mock, call
 from PIL import Image
 import server as s
 import botonera as b
+import datos
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -112,6 +113,50 @@ class Test(unittest.TestCase):
                 self.assertRaises(PermissionError,s.mostrar_texto,'Test',enviar=True)
                 self.assertRaises(PermissionError,s.sync_hora,True)
         self.assertRaises(ValueError,s.set_stats,101)
+
+    def test_datos_gpu(self):
+        self.assertIsNone(datos.carga_gpu({}))
+        self.assertEqual(datos.carga_gpu({'pid_1_luid_0_eng_0_engtype_3D':20.4,'pid_22_luid_0_eng_0_engtype_3D':30,
+                                          'pid_1_luid_0_eng_1_engtype_Copy':40}),50)
+
+    def test_datos_clima(self):
+        reloj=Mock(return_value=1000)
+        with patch.object(datos,'leer_gpu',return_value=None), patch.object(datos.time,'monotonic',reloj), \
+                patch.object(datos,'leer_clima',side_effect=[(-3,80),datos.httpx.ConnectError('x'),(5,70)]) as clima:
+            lector=datos.Lector({'lat':0,'lon':0})
+            self.assertEqual(lector.leer()['temp'],-3)
+            lector.leer()
+            self.assertEqual(clima.call_count,1)
+            reloj.return_value+=900
+            self.assertIsNone(lector.leer()['temp'])
+            reloj.return_value+=60
+            self.assertEqual(lector.leer()['humedad'],70)
+
+    @patch.object(s.serial,'Serial')
+    @patch.object(s.hid,'device')
+    def test_datos_simulacion(self,hid,serial):
+        d=dict(cpu=42,gpu=None,temp=-3,humedad=80)
+        self.assertEqual(datos.dibujar(d,s.datetime(2026,12,27,9,5)).size,(320,480))
+        bloque=datos.rtc.build_rtc_blocks(s.datetime(2026,12,27),datos.monitor(d))[0]
+        self.assertEqual((bloque[13],bloque[15],bloque[17],bloque[21]),(42,0,253,80))
+        parar,salida=threading.Event(),queue.Queue()
+        lector=Mock()
+        lector.leer.side_effect=[d]
+        with patch.object(parar,'wait',side_effect=lambda t:parar.set()):
+            datos.ciclo(lector,False,5,salida,parar)
+        self.assertEqual(salida.get_nowait(),d)
+        hid.assert_not_called()
+        serial.assert_not_called()
+
+    def test_datos_fallo(self):
+        salida,lector=queue.Queue(),Mock()
+        lector.leer.return_value=dict(cpu=1,gpu=1,temp=1,humedad=1)
+        with patch.object(s,'clock',side_effect=IOError('cable')) as envio:
+            datos.ciclo(lector,True,5,salida,threading.Event())
+        self.assertIsInstance(salida.get_nowait(),IOError)
+        envio.assert_called_once()
+        with patch.dict(os.environ,L99_RTC='0'), patch.object(sys,'argv',['datos.py','--enviar']):
+            self.assertRaises(PermissionError,datos.main)
 
     def test_mcp(self):
         async def run():
