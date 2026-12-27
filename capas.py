@@ -333,10 +333,11 @@ def merge(base,own):
 class Hud:
     """Aviso siempre visible. No recibe foco ni clics: los atajos van a la app al frente."""
     WIDTH=380
+    KEEP=12
     size=1 # 1.3 con Aviso grande
     def __init__(self,root,api=None):
         self.shown=None
-        self.photo=None
+        self.photos={}
         self.api=api
         self.top=tk.Toplevel(root,bg=simbolos.BG)
         self.top.overrideredirect(True)
@@ -362,12 +363,17 @@ class Hud:
         if state!=self.shown:
             fresh=self.shown is None
             self.shown=state
-            image=simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active,looks,scale)
-            self.photo=ImageTk.PhotoImage(image,master=self.top)
+            # Los últimos avisos quedan listos: volver a un menú no lo dibuja otra vez.
+            key=state[:-1]
+            photo=self.photos.pop(key,None) or ImageTk.PhotoImage(
+                simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active,looks,scale),master=self.top)
+            self.photos[key]=photo
+            if len(self.photos)>self.KEEP:
+                del self.photos[next(iter(self.photos))]
             c.delete('all')
-            c.create_image(0,0,image=self.photo,anchor='nw')
+            c.create_image(0,0,image=photo,anchor='nw')
             c.create_rectangle(0,0,0,0,fill=color,width=0,tags='left')
-            w,h=image.size
+            w,h=photo.width(),photo.height()
             x,y=edges[2]-w-round(24*scale),edges[3]-h-round(76*scale)
             self.top.geometry(f'{w}x{h}+{x}+{y}')
             if fresh:

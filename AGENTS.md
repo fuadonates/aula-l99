@@ -51,8 +51,9 @@ conectados sin abrirlos.
 
 Cada 10 PR fusionados después de la `v1.0.0` se sube una versión: `v1.0.1`,
 `v1.0.2` y así. Anotá cada PR en "Sin publicar" de
-[CHANGELOG.md](CHANGELOG.md), en Nuevo, Mejoras o Correcciones. La etiqueta
-`v1.0.0` espera a que Fuad confirme la prueba de la capa Claude.
+[CHANGELOG.md](CHANGELOG.md), en Nuevo, Mejoras o Correcciones. La `v1.0.0`
+corresponde al commit `c5791c6` y la `v1.0.1` al `b3e83da`. Las etiquetas se
+suben desde el PC: el entorno en la nube no tiene permiso.
 
 ## Para retomar
 

@@ -30,10 +30,16 @@ def mapping(equipo,perfil):
 
 def foreground():
     try:
-        pid=win32process.GetWindowThreadProcessId(win32gui.GetForegroundWindow())[1]
-        return psutil.Process(pid).name().lower()
+        window=win32gui.GetForegroundWindow()
+        pid=win32process.GetWindowThreadProcessId(window)[1]
+        # Se consulta varias veces por segundo: el nombre se busca solo al cambiar de ventana.
+        if foreground.last[0]!=(window,pid):
+            foreground.last=(window,pid),psutil.Process(pid).name().lower()
+        return foreground.last[1]
     except (psutil.Error,OSError,win32gui.error):
         return ''
+
+foreground.last=None,''
 
 def front_title():
     try:
@@ -70,9 +76,18 @@ def home_keys(ids,enable,api):
                 raise RuntimeError('No se pudo liberar Inicio. Desactiva la botonera.')
             del ids[ident]
 
+def wake():
+    """Despierta al hilo de los atajos para que atienda una orden o termine."""
+    if listen.thread:
+        user.PostThreadMessageW(listen.thread,0,0,0)
+
 def listen(keys,commands):
     ids={}
+    msg=w.MSG()
     try:
+        # PeekMessage crea la cola de mensajes del hilo. Desde ahí se lo puede despertar.
+        user.PeekMessageW(ct.byref(msg),None,0,0,0)
+        listen.thread=ct.windll.kernel32.GetCurrentThreadId()
         for key in keys:
             for mod in (0,2,6):
                 ident=100+mod*10+int(key)
@@ -81,8 +96,15 @@ def listen(keys,commands):
                     return
                 ids[ident]=(key,mod)
         events.put(('ok',None))
-        msg=w.MSG()
-        while not stop.wait(.018):
+        while not stop.is_set():
+            # Duerme hasta que llegue un atajo o una orden. El límite cubre un aviso perdido.
+            user.MsgWaitForMultipleObjects(0,None,False,100,0x4FF)
+            if stop.is_set():
+                break
+            # Primero los mensajes: una orden que llegue después deja su propio aviso en la cola.
+            while user.PeekMessageW(ct.byref(msg),None,0,0,1):
+                if msg.message==0x312 and msg.wParam in ids:
+                    events.put(('key',ids[msg.wParam],time.monotonic()))
             while not commands.empty():
                 enable,done=commands.get_nowait()
                 try:
@@ -91,12 +113,11 @@ def listen(keys,commands):
                     done.set_exception(exc)
                 else:
                     done.set_result(None)
-            while user.PeekMessageW(ct.byref(msg),None,0x312,0x312,1):
-                if msg.wParam in ids:
-                    events.put(('key',ids[msg.wParam],time.monotonic()))
     finally:
+        listen.thread=None
         for ident in ids:
             user.UnregisterHotKey(None,ident)
+listen.thread=None
 
 def keyevent(vk,up=False):
     # Flechas, Inicio y Windows son teclas extendidas. Sin la marca pasan por numpad.
@@ -422,6 +443,7 @@ class App:
         # RegisterHotKey y UnregisterHotKey deben ejecutarse en el mismo hilo.
         done=Future()
         self.commands.put((enable,done))
+        wake()
         try:
             done.result(timeout=1)
         except TimeoutError:
@@ -440,6 +462,7 @@ class App:
 
     def disable(self):
         stop.set()
+        wake()
         pedal.clear()
         practice.stop()
         self.pending=None
@@ -902,7 +925,8 @@ class App:
         except Exception as exc:
             self.release()
             self.info.config(text=str(exc))
-        self.r.after(65,self.tick)
+        # Con una capa abierta o un 0 en espera se responde antes. En reposo se consulta menos.
+        self.r.after(25 if self.layer or self.pending or self.returning else 65,self.tick)
         try:
             self.update_viewer()
         except Exception as exc:

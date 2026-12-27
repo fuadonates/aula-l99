@@ -1,5 +1,6 @@
 """Íconos y colores del aviso de capas. La fuente es un recorte de Lucide (iconos/LICENSE-lucide.txt)."""
 import colorsys, json
+from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -67,6 +68,7 @@ try:
 except (OSError,ValueError):
     CODES={}
 
+@lru_cache(64)
 def font(name,size):
     for path in (FONTS/name,name):
         try:
@@ -84,15 +86,28 @@ def deep(color,light=.31):
     hue,_,strength=colorsys.rgb_to_hls(*[int(color[i:i+2],16)/255 for i in (1,3,5)])
     return '#'+''.join(f'{round(v*255):02x}' for v in colorsys.hls_to_rgb(hue,light,strength*.75))
 
+@lru_cache(64)
+def picture(name,size):
+    with Image.open(FOLDER/'logos'/name) as source:
+        return source.convert('RGBA').resize((size,)*2,Image.LANCZOS)
+
 def logo(im,x,y,name,size,ink=None):
     """Pega el logo centrado. Con ink usa solo su silueta. Devuelve False si falta el archivo."""
     try:
-        with Image.open(FOLDER/'logos'/name) as source:
-            mark=source.convert('RGBA').resize((round(size),)*2,Image.LANCZOS)
+        mark=picture(name,round(size))
     except OSError:
         return False
     im.paste(ink or mark,(round(x-size/2),round(y-size/2),round(x-size/2)+mark.width,round(y-size/2)+mark.height),mark)
     return True
+
+@lru_cache(32)
+def gradient(size,radius,top,bottom):
+    """Fondo de una tecla y su máscara. Las teclas iguales lo comparten."""
+    mask=Image.new('L',size)
+    ImageDraw.Draw(mask).rounded_rectangle((0,0,size[0]-1,size[1]-1),radius,fill=255)
+    # El degradado es vertical: se colorea una columna y se estira.
+    column=Image.linear_gradient('L').resize((1,size[1]))
+    return ImageOps.colorize(column,top,bottom).resize(size,Image.NEAREST),mask
 
 class Sheet:
     """Lienzo en medidas al 100 %. Las formas se suavizan y los textos van encima, a la escala final."""
@@ -110,13 +125,12 @@ class Sheet:
 
     def shade(self,x,y,w,h,r,top,bottom):
         x0,y0,x1,y1=self.area(x,y,w,h)
-        mask=Image.new('L',(x1-x0,y1-y0))
-        ImageDraw.Draw(mask).rounded_rectangle((0,0,mask.width-1,mask.height-1),r*self.k*S,fill=255)
-        self.im.paste(ImageOps.colorize(Image.linear_gradient('L').resize(mask.size),top,bottom),(x0,y0),mask)
+        im,mask=gradient((x1-x0,y1-y0),r*self.k*S,top,bottom)
+        self.im.paste(im,(x0,y0),mask)
 
     def finish(self):
         """Pasa a la escala final. Desde acá se dibujan los textos, así quedan nítidos."""
-        self.im=self.im.resize(self.size,Image.LANCZOS)
+        self.im=self.im.reduce(S)
         self.d=ImageDraw.Draw(self.im)
 
     def symbol(self,x,y,name,size,color):

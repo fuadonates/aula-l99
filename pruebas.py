@@ -890,8 +890,29 @@ class Test(unittest.TestCase):
             root.update()
             top=hud.top
             self.assertEqual((top.winfo_width(),top.winfo_height(),top.winfo_x(),top.winfo_y()),box)
-            self.assertEqual((hud.photo.width(),hud.photo.height()),box[:2])
+            photo=list(hud.photos.values())[-1]
+            self.assertEqual((photo.width(),photo.height()),box[:2])
             self.assertEqual(hud.canvas.coords('left')[2],round((simbolos.BAR+170)*scale))
+        # Volver a un aviso reciente no lo dibuja otra vez, y no se guardan sin límite.
+        with patch.object(simbolos,'render',wraps=simbolos.render) as draw, \
+                patch.object(pantalla,'front',return_value=(1,(0,0,1920,1080))):
+            for title in ('IA','Git','IA','Git'):
+                hud.show(title,'',cells)
+            self.assertEqual(draw.call_count,1)
+            for i in range(20):
+                hud.show(f'Aviso {i}')
+            self.assertEqual(len(hud.photos),c.Hud.KEEP)
+
+    def test_front_app(self):
+        b.foreground.last=None,''
+        with patch.object(b.win32gui,'GetForegroundWindow',side_effect=[1,1,2,2,1]), \
+                patch.object(b.win32process,'GetWindowThreadProcessId',side_effect=[(0,5),(0,5),(0,6),(0,6),(0,5)]), \
+                patch.object(b.psutil,'Process') as process:
+            process.return_value.name.side_effect=['Code.exe',b.psutil.AccessDenied(6),'reaper.exe','Code.exe']
+            # Se busca al cambiar de ventana. Un fallo no queda guardado.
+            self.assertEqual([b.foreground() for _ in range(5)],['code.exe','code.exe','','reaper.exe','code.exe'])
+            self.assertEqual(process.call_count,4)
+        b.foreground.last=None,''
 
     def test_mini_scale(self):
         root=b.tk.Tk()
