@@ -7,6 +7,8 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Los textos admiten `{fecha}` y `{hora}`. La capa Textos trae Fecha y Hora
+  en el 1 y el 2 (PR 25).
 - Una capa puede quedar fija hasta tocar el 0, por ejemplo la de REAPER para
   grabar. El editor también cambia cuánto tarda en cerrarse (PR 23).
 - **Ver todas las capas**, en el ícono junto al reloj, abre una hoja para

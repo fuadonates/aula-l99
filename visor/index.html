@@ -75,7 +75,7 @@ dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-w
 <p>Después, elígelo como acción de una tecla. Las combinaciones con la tecla Windows se agregan en capas.json.</p></div></details>
 <details id="phraseBox"><summary>Nueva frase</summary><div><input id="phraseName" maxlength="20" placeholder="Nombre corto" aria-label="Nombre de la frase"><textarea id="phraseText" maxlength="500" rows="3" placeholder="Texto que se escribirá" aria-label="Texto de la frase"></textarea>
 <button id="phraseAdd" disabled>Guardar en la tecla</button>
-<p>Se escribe donde esté el cursor, sin enviarlo. Se guarda sin cifrar en este PC: no la uses para claves.</p></div></details></div></div>
+<p>Se escribe donde esté el cursor, sin enviarlo. {fecha} y {hora} se cambian por las del momento. Se guarda sin cifrar en este PC: no la uses para claves.</p></div></details></div></div>
 <div id="panel"><div class="head"><h2 id="what"></h2><button id="whole" aria-pressed="false">Toda la capa</button></div>
 <label id="actionField"><span id="actionLabel">Acción</span><select id="action"></select></label>
 <div class="field" id="routine"><span>Abre, en este orden</span><ol id="stepList"></ol><select id="step" aria-label="Agregar a la rutina"></select></div>

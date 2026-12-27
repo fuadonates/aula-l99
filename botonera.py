@@ -727,7 +727,7 @@ class App:
         if kind in ('tempo','tiempo','metronomo'):
             return practice.run(kind,value,self.tapped)
         if kind=='texto':
-            acciones.type_text(value,user)
+            acciones.type_text(acciones.fill(value),user)
             return 'Texto escrito'
         if kind=='pasos':
             for i,keys in enumerate(value):

@@ -1,6 +1,6 @@
 """Acciones de capa que no son un solo atajo: enlaces, terminal, texto, pasos, reuniones y rutinas."""
 import ctypes as ct
-import os, shutil, subprocess, webbrowser
+import os, shutil, subprocess, time, webbrowser
 from ctypes import wintypes as w
 from pathlib import Path
 
@@ -94,6 +94,10 @@ class Union(ct.Union):
 
 class Input(ct.Structure):
     _fields_=[('kind',w.DWORD),('data',Union)]
+
+def fill(text):
+    """Cambia {fecha} y {hora} por las de este momento."""
+    return text.replace('{fecha}',time.strftime('%d-%m-%Y')).replace('{hora}',time.strftime('%H:%M'))
 
 def type_text(text,api):
     """Escribe como teclado Unicode. No toca el portapapeles."""
