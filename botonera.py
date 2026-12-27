@@ -9,7 +9,7 @@ from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, marca, nux, pantalla, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
-from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers
+from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
@@ -577,7 +577,7 @@ class App:
             elif not simulate and layers.data[PAGES[self.layer]].get(key)==APP:
                 # Con el nombre a la vista se sabe qué ventana está al frente y qué poner en capas.json.
                 self.layer_until=time.monotonic()+layers.seconds(self.layer)
-                self.notice=('Sin capa para esta app','Al frente: '+(self.layer_app or 'ninguna ventana'),time.monotonic()+4)
+                self.notice=('Sin capa para esta app','Al frente: '+(f'{program_name(self.layer_app)} ({self.layer_app})' if self.layer_app else 'ninguna ventana'),time.monotonic()+4)
                 self.info.config(text=f'{self.notice[0]}. {self.notice[1]}')
             return
         if action in layers.data['repetir'] or action==FREE:
@@ -618,7 +618,7 @@ class App:
                 cells=cells|{key:back[0]}
                 looks[key]=dict(icono=icon_back,color=color_back,texto=f'Ir a {back[0]}')
             elif key and self.layer_app:
-                looks[key]=dict(texto=self.layer_app.removesuffix('.exe'))
+                looks[key]=dict(texto=program_name(self.layer_app))
             active=self.flash[0] if self.flash and now<self.flash[1] else None
             if self.layer=='NUX' and self.pedal_state and not active:
                 # La escena en uso queda marcada.

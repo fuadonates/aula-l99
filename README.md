@@ -50,7 +50,7 @@ Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las dem
 
 | Num | Capa |
 | --- | --- |
-| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude o Antigravity. Cambia si pasás a otra ventana con el menú abierto. En una aplicación sin capa muestra **Ir a** y la última que sí tenía: al tocarlo trae esa ventana al frente y abre su capa. Si no hay ninguna abierta, muestra el nombre del programa al frente |
+| 7 | La de la aplicación al frente: VS Code, REAPER, Navegador, Claude, Antigravity o Terminal. Cambia si pasás a otra ventana con el menú abierto. En una aplicación sin capa muestra **Ir a** y la última que sí tenía: al tocarlo trae esa ventana al frente y abre su capa. Si no hay ninguna abierta, muestra el nombre del programa al frente. Los nombres legibles están en `PROGRAMS`, en `capas.py` |
 | 8 / 9 | Windows / Ventanas |
 | 4 / 5 / 6 | IA / Multimedia / Reuniones |
 | 1 / 2 | Git / NUX |
@@ -84,10 +84,18 @@ Capa **Antigravity**, con su app al frente:
 
 Son los atajos de la [app Antigravity](https://antigravity.google/docs/cheatsheet/). El editor Antigravity IDE es otro programa y usa los suyos. Aceptar paso y Rechazar paso se pueden asignar desde **Editar capas**: responden a lo que el agente pide permiso para hacer. **Pendiente**: confirmar en Windows que el proceso se llama `antigravity.exe` y probar sus teclas.
 
+Capa **Terminal**, con Windows Terminal al frente:
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Pestaña anterior / Abrir pestaña / Pestaña siguiente | Comando previo / Buscar texto / Dividir panel | Copiar / Paleta / Pegar |
+
+Son los [atajos de fábrica de Windows Terminal](https://github.com/microsoft/terminal/blob/main/src/cascadia/TerminalSettingsModel/defaults.json). Ninguna tecla ejecuta un comando: Comando previo solo lo escribe y falta pulsar Enter. Al pegar varias líneas, Windows Terminal pide confirmar si conserva su configuración de fábrica. Una terminal abierta como administrador no recibe los atajos, porque la app no tiene ese permiso. **Pendiente**: probarla en el PC.
+
 En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los de [Claude Code en el escritorio](https://code.claude.com/docs/en/desktop). Buscar chat (Ctrl + K) no figura en la documentación oficial. Las capturas de Fuad del 27 de diciembre de 2026 muestran que la capa aparece y abre. **Pendiente**: probar cada tecla.
 
 - La capa se cierra al usar una tecla o sola: a los 6 segundos, 10 en Ventanas, Multimedia y Claude, 20 en IA, Reuniones y NUX. Volumen, deshacer, pestañas y otras acciones de la lista `repetir` la dejan abierta.
-- Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar. **Ir a** abre la capa cuando la ventana ya está al frente; si Windows no la trae en 1 segundo, avisa y no envía nada. **Pendiente**: probarlo en el PC.
+- Las capas de una aplicación solo envían con esa aplicación al frente. Si cambió, se cierran sin enviar. **Ir a** abre la capa cuando la ventana ya está al frente; si Windows no la trae en 1 segundo, avisa y no envía nada. Las capturas de Fuad del 27 de diciembre de 2026 muestran **Ir a Claude** y el nombre del programa en el 7. **Pendiente**: confirmar que trae la ventana.
 - Un aviso opaco en la esquina de la pantalla muestra la capa y sus teclas con íconos, o el tiempo restante de la voz. La barra de color indica cuánto falta para que se cierre. No recibe foco ni clics.
 - El diseño usa los colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras. La letra es [Barlow Semi Condensed](https://github.com/jpt/barlow), con licencia OFL, en `visor/fuentes/`. En la capa NUX queda marcada la escena en uso.
 - El aviso sale en el monitor principal y se dibuja a su escala real (`pantalla.py`), así no se ve borroso al 125 % o 150 %. Si cambia la escala o el monitor principal, se vuelve a dibujar. La ventana mini se ajusta al pasar a un monitor con otra escala. **Pendiente**: probarlo en el PC con los dos monitores. Con Python para Windows bajo Wine se comprobaron el tamaño y la posición al 100 % y 150 %, con un solo monitor.

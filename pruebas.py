@@ -181,7 +181,7 @@ class Test(unittest.TestCase):
         self.assertEqual(a.actions['7'],c.FREE)
         a.press('7')
         self.assertEqual(a.layer,c.MENU)
-        self.assertEqual(a.notice[1],'Al frente: notepad.exe')
+        self.assertEqual(a.notice[1],'Al frente: Bloc de notas (notepad.exe)')
         a.press('8')
         self.assertIsNone(a.notice)
         self.assertEqual(a.layer,'Windows')
@@ -233,9 +233,21 @@ class Test(unittest.TestCase):
             leave()
             a.notice=None
             a.update_hud()
-            self.assertEqual(a.hud.show.call_args.args[7]['7'],{'texto':'notepad'})
+            self.assertEqual(a.hud.show.call_args.args[7]['7'],{'texto':'Bloc de notas'})
             self.assertIsNone(a.last_app)
             self.send.assert_not_called()
+
+    def test_terminal_layer(self):
+        self.assertEqual(c.program_name('miapp.exe'),'Miapp')
+        a=self.layered('windowsterminal.exe','7')
+        self.assertEqual(a.layer,'Terminal')
+        a.press('4')
+        self.assertEqual(self.send.call_args_list,[call(38),call(38,True)])
+        self.assertEqual(a.layer,'Terminal')
+        # Ninguna tecla ejecuta un comando ni interrumpe el que está en marcha.
+        for name in b.layers.data['capas']['Terminal']['teclas'].values():
+            self.assertNotEqual(b.layers.data['atajos'][name][-1],13)
+            self.assertNotEqual(b.layers.data['atajos'][name],[17,67])
 
     def test_layer_action(self):
         a=self.layered(number='7')

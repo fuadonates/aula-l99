@@ -8,6 +8,20 @@ from acciones import valid_keys
 
 FREE,MENU,MORE,APP='Libre','Menú','Más capas','App'
 PAGES={MENU:'menu',MORE:'menu2'}
+# Nombre a la vista de programas comunes sin capa propia.
+PROGRAMS={
+    'notepad.exe':'Bloc de notas','explorer.exe':'Explorador','applicationframehost.exe':'App de Windows',
+    'windowsterminal.exe':'Windows Terminal','powershell.exe':'PowerShell','pwsh.exe':'PowerShell','cmd.exe':'Símbolo de sistema',
+    'winword.exe':'Word','excel.exe':'Excel','powerpnt.exe':'PowerPoint','outlook.exe':'Outlook','olk.exe':'Outlook',
+    'ms-teams.exe':'Teams','teams.exe':'Teams','zoom.exe':'Zoom','firefox.exe':'Firefox','chatgpt.exe':'ChatGPT','codex.exe':'Codex',
+    'spotify.exe':'Spotify','discord.exe':'Discord','slack.exe':'Slack','whatsapp.exe':'WhatsApp','whatsapp.root.exe':'WhatsApp',
+    'notion.exe':'Notion','obs64.exe':'OBS','vlc.exe':'VLC','steam.exe':'Steam','snippingtool.exe':'Recortes',
+    'taskmgr.exe':'Admin. de tareas','systemsettings.exe':'Configuración',
+}
+
+def program_name(app):
+    """Nombre legible del programa. Si no está en la lista, el del archivo sin .exe."""
+    return PROGRAMS.get(app) or app.removesuffix('.exe').capitalize()
 
 class Layers:
     def __init__(self,path,cfg):
