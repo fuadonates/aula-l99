@@ -58,6 +58,14 @@ Los atajos de voz dependen de la configuración local de Quick Write. Otro toque
 
 Windows reserva las teclas asignadas en todos los numpads, incluso con Ctrl o Ctrl + Mayús, mientras el modo real está activo. Si hay un conflicto la app vuelve a simulación. Editá las rutas y códigos de tecla virtual en perfiles.json con la app cerrada. Los números e iconos del teclado siguen siendo los de fábrica.
 
+## Datos en vivo
+
+Abrí [Datos.cmd](Datos.cmd). Muestra una vista aproximada de Real-time Data con hora, fecha, CPU, GPU, temperatura exterior y humedad. Solo simula, no escribe en el teclado. La primera vez pide una ciudad para el clima y la guarda en `datos.local.json`, fuera de Git. Con Enter se omite. La ciudad y sus coordenadas se consultan en [Open-Meteo](https://open-meteo.com/). Para cambiarla usá `.\.venv\Scripts\python.exe datos.py --ciudad "Nombre"`.
+
+El uso de GPU sale de los contadores de Windows. En la vista lo que falta dice "sin dato". Al teclado se enviaría como cero, porque la pantalla no admite un campo vacío.
+
+El envío requiere autorización de Fuad, el cable, `L99_RTC=1` y `--enviar`. Si un envío falla el programa se detiene sin reintentar. Pendiente comprobar en el equipo la ventana, la lectura de GPU, el clima y el envío.
+
 ## Servidor local MCP
 
 El entorno Python 3.11 ya está preparado en esta carpeta. Para otro equipo copiá el proyecto sin .venv, abrí Iniciar.cmd con Python 3.11 instalado y actualizá las rutas absolutas de [mcp.local.json](mcp.local.json). Para Claude Desktop integrá la entrada aula-l99 dentro de mcpServers conservando los otros servidores. El archivo es una configuración de ejemplo, no se modificó ningún cliente.

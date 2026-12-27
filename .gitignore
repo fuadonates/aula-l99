@@ -3,6 +3,7 @@ __pycache__/
 media/
 preview/
 mcp.local.json
+datos.local.json
 docs/fotos/
 *.pyc
 
