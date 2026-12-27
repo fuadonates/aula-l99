@@ -1,6 +1,6 @@
 """Capas del Mini Numpad: datos, validación y aviso flotante."""
 import ctypes as ct
-import json, os
+import json, os, re
 import tkinter as tk
 from PIL import ImageTk
 import acciones, nux, simbolos
@@ -13,14 +13,28 @@ class Layers:
     def __init__(self,path,cfg):
         self.path=path
         self.cfg=cfg
+        self.own_path=path.with_name('capas.propias.json')
         self.error=None
-        self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},atajos={},nux={},acciones={},carpeta='',repetir=[])
+        self.own={}
+        self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},atajos={},nux={},acciones={},estilo={},carpeta='',repetir=[])
+        bad=(OSError,ValueError,TypeError,KeyError,AttributeError)
         try:
             data=self.data|json.loads(path.read_text(encoding='utf-8-sig'))
             self.check(data)
             self.data=data
-        except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+        except bad as exc:
             self.error=f'Capas desactivadas. Revisa capas.json: {exc}'
+        self.base=self.data
+        if self.error or not self.own_path.exists():
+            return
+        try:
+            own=json.loads(self.own_path.read_text(encoding='utf-8-sig'))
+            data=merge(self.base,own)
+            self.check(data)
+            self.own,self.data=own,data
+        except bad as exc:
+            # Las capas originales siguen. No se guarda encima para no perder lo propio.
+            self.error=f'Sin tus cambios de capas. Revisa capas.propias.json: {exc}'
 
     def check(self,data):
         if not (150<=data['doble_ms']<=1000 and 2<=data['cierre_s']<=60):
@@ -36,11 +50,21 @@ class Layers:
             if name in self.reserved() or name in data['atajos'] or name in data['nux']:
                 raise ValueError(f'acción {name}')
             acciones.check(action)
+            for step in action[1] if action[0]=='rutina' else ():
+                if step not in self.steps(data):
+                    raise ValueError(f'{name}: {step} no se puede usar en una rutina')
         if not isinstance(data['carpeta'],str):
             raise ValueError('carpeta')
         for key,name in data['menu'].items():
             if key not in list('123456789') or name!=APP and (name not in data['capas'] or data['capas'][name]['app']):
                 raise ValueError(f'menú, tecla {key}')
+        for name,look in data['estilo'].items():
+            if name not in data['capas'] or not set(look.get('teclas',{}))<=set('123456789'):
+                raise ValueError(f'estilo de {name}')
+            for part in (look,*look.get('teclas',{}).values()):
+                if not (re.fullmatch('[a-z0-9-]{1,40}',part.get('icono','x')) and
+                        re.fullmatch('#[0-9a-f]{6}',part.get('color','#000000'))):
+                    raise ValueError(f'ícono o color de {name}')
         options=self.options(data)
         for name,layer in data['capas'].items():
             if not isinstance(layer['app'],str):
@@ -85,25 +109,91 @@ class Layers:
         keys=self.menu(app) if name==MENU else self.data['capas'][name]['teclas']
         return {k:keys.get(k,FREE) for k in '789456123'}|{'0':'Salir' if name==MENU else MENU}
 
-    def save(self,data):
+    def look(self,name):
+        """Ícono y color de una capa. Sin ícono propio y con logo, el ícono es None."""
+        icon,color=simbolos.LAYERS.get(name,(simbolos.DEFAULT,simbolos.MINT))
+        own=self.data['estilo'].get(name,{})
+        return own.get('icono') or (None if name in simbolos.LOGOS else icon),own.get('color') or color
+
+    def looks(self,name,cells):
+        """Íconos y colores propios de cada tecla. En el menú son los de la capa que abre."""
+        if name==MENU:
+            return {k:dict(icono=self.look(v)[0],color=self.look(v)[1]) for k,v in cells.items() if v in self.data['capas']}
+        return self.data['estilo'].get(name,{}).get('teclas',{})
+
+    def steps(self,data=None):
+        """Lo que puede abrir una rutina. Sin atajos: irían a la app que quede al frente."""
+        data=data or self.data
+        return [*self.cfg['programas'],*(n for n,a in data['acciones'].items() if a[0] in ('acceso','enlace','terminal')),*data['nux']]
+
+    def change(self,edit):
+        """Aplica un cambio propio. Se guarda aparte de capas.json, que se actualiza con git pull."""
+        if self.error:
+            raise ValueError(self.error)
+        own=json.loads(json.dumps(self.own))
+        edit(own)
+        data=merge(self.base,own)
         self.check(data)
-        temp=self.path.with_suffix('.tmp')
-        temp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
-        os.replace(temp,self.path)
-        self.data=data
+        temp=self.own_path.with_suffix('.tmp')
+        temp.write_text(json.dumps(own,ensure_ascii=False,indent=2),encoding='utf8')
+        os.replace(temp,self.own_path)
+        self.own,self.data=own,data
+
+    def known(self,name,key=''):
+        if name not in self.data['capas'] or key and key not in list('123456789'):
+            raise ValueError('Esa capa o tecla no existe')
 
     def assign(self,name,key,action):
-        if self.error:
-            raise ValueError(self.error)
-        data=json.loads(json.dumps(self.data))
-        if name not in data['capas']:
-            raise ValueError('Esa capa no existe')
-        data['capas'][name]['teclas'][key]=action
-        self.save(data)
+        self.known(name,key)
+        def edit(own):
+            branch(own,'capas',name,'teclas')[key]=action
+            # El ícono propio era de la acción anterior.
+            branch(own,'estilo',name,'teclas').pop(key,None)
+        self.change(edit)
+
+    def place(self,key,name):
+        """Pone una capa en una tecla del menú. La que estaba ahí pasa al lugar de la otra."""
+        menu=dict(self.data['menu'])
+        old=next((k for k,v in menu.items() if v==name),None)
+        if key in menu and old:
+            menu[old]=menu[key]
+        elif old:
+            raise ValueError('Elige una tecla que ya tenga una capa')
+        menu[key]=name
+        self.change(lambda own:own.update(menu=menu))
+
+    def style(self,name,key='',icon=None,color=None):
+        self.known(name,key)
+        def edit(own):
+            target=branch(own,'estilo',name,'teclas',key) if key else branch(own,'estilo',name)
+            for field,value in (('icono',icon),('color',color)):
+                if value:
+                    target[field]=value
+                else:
+                    target.pop(field,None)
+        self.change(edit)
+
+    def routine(self,name,steps):
+        if self.data['acciones'].get(name,[''])[0]!='rutina':
+            raise ValueError('Esa rutina no existe')
+        self.change(lambda own:branch(own,'acciones').update({name:['rutina',steps]}))
+
+    def restore(self,name,key=''):
+        """Vuelve a lo que trae capas.json."""
+        if name==MENU:
+            self.change(lambda own:own.pop('menu',None))
+            return
+        self.known(name,key)
+        def edit(own):
+            if key:
+                branch(own,'capas',name,'teclas').pop(key,None)
+                branch(own,'estilo',name,'teclas').pop(key,None)
+            else:
+                for part in ('capas','estilo'):
+                    branch(own,part).pop(name,None)
+        self.change(edit)
 
     def add(self,name,keys):
-        if self.error:
-            raise ValueError(self.error)
         name=name.strip()
         if not 1<=len(name)<=20:
             raise ValueError('El nombre debe tener entre 1 y 20 caracteres')
@@ -111,9 +201,19 @@ class Layers:
             raise ValueError(f'Ya existe {name}')
         if not valid_keys(keys):
             raise ValueError('Combinación no válida')
-        data=json.loads(json.dumps(self.data))
-        data['atajos'][name]=keys
-        self.save(data)
+        self.change(lambda own:branch(own,'atajos').update({name:keys}))
+
+def branch(data,*names):
+    for name in names:
+        data=data.setdefault(name,{})
+    return data
+
+def merge(base,own):
+    """Suma los cambios propios a lo que trae capas.json."""
+    result=dict(base)
+    for key,value in own.items():
+        result[key]=merge(result[key],value) if isinstance(value,dict) and isinstance(result.get(key),dict) else value
+    return result
 
 class Hud:
     """Aviso siempre visible. No recibe foco ni clics: los atajos van a la app al frente."""
@@ -134,15 +234,15 @@ class Hud:
             api.SetWindowLongW(handle,-20,api.GetWindowLongW(handle,-20)|0x80000|0x20|0x8000000|0x80)
             round_corners(handle)
 
-    def show(self,title,detail='',cells=None,active=None,icon=simbolos.DEFAULT,color=simbolos.MINT,left=None):
+    def show(self,title,detail='',cells=None,active=None,icon=simbolos.DEFAULT,color=simbolos.MINT,left=None,looks=None):
         """left es la fracción de tiempo que queda, de 0 a 1."""
-        state=(title,detail,tuple(cells.items()) if cells else None,active,icon,color)
+        state=(title,detail,tuple(cells.items()) if cells else None,active,icon,color,json.dumps(looks))
         height=366 if cells else 72
         c=self.canvas
         if state!=self.shown:
             fresh=self.shown is None
             self.shown=state
-            image=simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active)
+            image=simbolos.render((self.WIDTH,height),title,detail,icon,color,cells,active,looks)
             self.photo=ImageTk.PhotoImage(image,master=self.top)
             c.delete('all')
             c.create_image(0,0,image=self.photo,anchor='nw')

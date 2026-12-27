@@ -70,6 +70,21 @@
         "3": "Volumen +"
       }
     },
+    "Claude": {
+      "app": "claude.exe",
+      "cierre_s": 10,
+      "teclas": {
+        "7": "Sesión ←",
+        "8": "Nuevo chat",
+        "9": "Sesión →",
+        "4": "Dictar",
+        "5": "Buscar chat",
+        "6": "Enviar",
+        "1": "Modelo",
+        "2": "Detener",
+        "3": "Pegar y enviar"
+      }
+    },
     "NUX": {
       "app": "",
       "cierre_s": 20,
@@ -169,8 +184,8 @@
         "5": "PowerShell",
         "6": "GitHub",
         "1": "REAPER",
-        "2": "Libre",
-        "3": "Libre"
+        "2": "Tocar guitarra",
+        "3": "Programar"
       }
     }
   },
@@ -220,7 +235,13 @@
     "Retroceder": [37],
     "Adelantar": [39],
     "Dictar": [91, 72],
-    "Enviar": [13]
+    "Enviar": [13],
+    "Sesión ←": [17, 16, 9],
+    "Sesión →": [17, 9],
+    "Nuevo chat": [17, 78],
+    "Buscar chat": [17, 75],
+    "Modelo": [17, 16, 73],
+    "Detener": [27]
   },
   "nux": {
     "Escena 1": ["escena", 1],
@@ -253,7 +274,11 @@
     "Ramas": ["terminal", "git branch -vv"],
     "PowerShell": ["terminal", ""],
     "GitHub": ["enlace", "https://github.com/fuadonates/aula-l99"],
-    "Pull requests": ["enlace", "https://github.com/fuadonates/aula-l99/pulls"]
+    "Pull requests": ["enlace", "https://github.com/fuadonates/aula-l99/pulls"],
+    "Claude app": ["acceso", "Claude"],
+    "Focusrite": ["acceso", "Focusrite Control 2"],
+    "Tocar guitarra": ["rutina", ["REAPER", "Focusrite"]],
+    "Programar": ["rutina", ["VS Code", "PowerShell", "Claude app"]]
   },
   "repetir": [
     "Volver",
@@ -265,6 +290,8 @@
     "Volumen +",
     "Pestaña ←",
     "Pestaña →",
+    "Sesión ←",
+    "Sesión →",
     "Avanzar",
     "Escena 1",
     "Escena 2",

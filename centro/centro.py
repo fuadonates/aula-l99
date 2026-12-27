@@ -84,7 +84,7 @@ class Library:
         if not p.exists():
             raise FileNotFoundError('No se encontró el archivo o la carpeta.')
         if action=='open' and uid=='aula':
-            if existing('AULA L99  |  Gemelo 3D') or existing('AULA L99  |  Mini 1.2'):
+            if existing('Mini Numpad L99  |  Gemelo 3D'):
                 return
             subprocess.Popen([str(AULA/'.venv/Scripts/pythonw.exe'),str(p),'--gemelo'],cwd=AULA)
         elif action=='open' and uid=='scarlett':

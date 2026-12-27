@@ -1,4 +1,4 @@
-"""Acciones de capa que no son un solo atajo: enlaces, terminal, texto, pasos y reuniones."""
+"""Acciones de capa que no son un solo atajo: enlaces, terminal, texto, pasos, reuniones y rutinas."""
 import ctypes as ct
 import os, shutil, subprocess, webbrowser
 from ctypes import wintypes as w
@@ -21,6 +21,7 @@ def check(action):
             kind=='acceso' and text and value and not set(value)&set('\\/:*?"<>|') or
             kind=='terminal' and text or
             kind=='texto' and text and value or
+            kind=='rutina' and isinstance(value,list) and 1<=len(value)<=8 and all(isinstance(v,str) for v in value) or
             kind=='pasos' and isinstance(value,list) and 1<=len(value)<=5 and all(map(valid_keys,value)) or
             kind=='reunion' and isinstance(value,dict) and value and
             set(value)<={'Zoom','Teams','Meet'} and all(map(valid_keys,value.values()))):
@@ -54,12 +55,26 @@ def shortcut_folders():
         if ct.windll.shell32.SHGetFolderPathW(None,number,None,0,path)==0:
             yield Path(path.value),deep
 
+def open_start_app(name):
+    """Apps del menú Inicio sin acceso directo, como las de la Microsoft Store."""
+    try:
+        from win32com.client import Dispatch
+        items=Dispatch('Shell.Application').NameSpace('shell:AppsFolder').Items()
+        found=next((i.Path for i in items if i.Name.lower()==name.lower()),None)
+    except Exception:
+        return False
+    if found:
+        os.startfile('shell:AppsFolder\\'+found)
+    return bool(found)
+
 def open_shortcut(name):
     for folder,deep in shortcut_folders():
         found=next((folder.rglob if deep else folder.glob)(name+'.lnk'),None)
         if found:
             os.startfile(found)
             return
+    if open_start_app(name):
+        return
     raise ValueError(f'No encontré el acceso {name}')
 
 class Key(ct.Structure):

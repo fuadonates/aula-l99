@@ -2,11 +2,14 @@
 import json, os, queue, subprocess, sys, threading, time
 from pathlib import Path
 import psutil
+import marca
+from marca import NAME
 
 ROOT=Path(__file__).resolve().parent
 CLASS='AulaL99Bandeja'
 RUN=r'Software\Microsoft\Windows\CurrentVersion\Run'
-NAME='AULA L99'
+APPROVED=r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+OLD_NAME='AULA L99'
 WM_TRAY,WM_SHOW,WM_NOTE,WM_OPEN,WM_EXIT=0x8001,0x8002,0x8003,0x8004,0x8005
 MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir'}
 
@@ -36,7 +39,7 @@ class State:
             pass
 
 def command():
-    return subprocess.list2cmdline([str(Path(sys.executable).with_name('pythonw.exe')),
+    return subprocess.list2cmdline([str(marca.executable()),
                                     str(ROOT/'botonera.py'),'--bandeja'])
 
 def autostart():
@@ -57,6 +60,32 @@ def set_autostart(on):
                 winreg.DeleteValue(key,NAME)
             except FileNotFoundError:
                 pass
+
+def update_autostart():
+    """Pasa la entrada anterior al nombre y al ejecutable actuales. Respeta lo elegido en Windows."""
+    import winreg
+    access=winreg.KEY_READ|winreg.KEY_SET_VALUE
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,RUN,0,access) as key:
+            for name in (OLD_NAME,NAME):
+                try:
+                    value=winreg.QueryValueEx(key,name)[0]
+                except OSError:
+                    continue
+                if str(ROOT/'botonera.py').lower() not in str(value).lower():
+                    continue
+                if name==OLD_NAME:
+                    try:
+                        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,APPROVED,0,access) as choices:
+                            data,kind=winreg.QueryValueEx(choices,name)
+                            winreg.SetValueEx(choices,NAME,0,kind,data)
+                    except OSError:
+                        pass
+                winreg.SetValueEx(key,NAME,0,winreg.REG_SZ,command())
+                if name==OLD_NAME:
+                    winreg.DeleteValue(key,name)
+    except OSError:
+        pass
 
 def take_turn():
     """Reserva el turno de única copia. Si ya hay otra, suelta el suyo para no retenerlo."""
@@ -179,7 +208,7 @@ class Tray:
 
     def data(self,active,flags=7):
         return (self.window,1,flags,WM_TRAY,self.icons[bool(active)],
-                'AULA L99 · Mini Numpad '+('activo' if active else 'apagado'))
+                NAME+' · '+('activo' if active else 'apagado'))
 
     def on_show(self,*args):
         active=self.wanted

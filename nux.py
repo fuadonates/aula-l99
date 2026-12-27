@@ -2,10 +2,11 @@
 
 Protocolo: docs/PROTOCOL-MG50LI.md de fuadonates/nux-mg50li-mcp (firmware V1.1.1).
 """
-import queue, threading, time
+import queue, struct, threading, time
 
 ASK=[0xF0,0x00,0x21,0x7A,0x70,0x15,0x00,0xF7]
 REPLY=bytes([0xF0,0x00,0x21,0x7A,0x70,0x15,0x02])
+STORED=[0xF0,0x00,0x21,0x7A,0x70,0x0B]
 SLOTS=297
 IDLE=3
 
@@ -26,8 +27,21 @@ def check(action):
               kind=='mover' and 0<abs(value)<SLOTS or kind=='afinador' and value==0)):
         raise ValueError(f'{kind} {value}')
 
-def describe(state):
-    return f'{label(state[0])} · Escena {state[1]}'
+def describe(state,name=''):
+    return f'{label(state[0])} {name}'.strip()+f' · Escena {state[1]}'
+
+def pack(data):
+    """Bytes de 8 bits a bytes MIDI de 7, desde el bit menos significativo."""
+    total=int.from_bytes(data,'little')
+    return [total>>7*i&127 for i in range((len(data)*8+6)//7)]
+
+def unpack(data):
+    total=sum(v<<7*i for i,v in enumerate(data))
+    return total.to_bytes(len(data)*7//8+1,'little')[:len(data)*7//8]
+
+def name_header(slot):
+    # Preset, escena 1, tercer bloque de la escena (desde el byte 272 de 343). Ahí está el nombre.
+    return struct.pack('<HBBII',slot,0,0,272,343)
 
 class Port:
     """Windows entrega el puerto MIDI a un solo programa. Se abre solo mientras se usa."""
@@ -70,6 +84,26 @@ class Port:
                     return slot,scene+1
         return None
 
+    def name(self,slot,timeout=.6):
+        """Nombre guardado del preset, o '' si no llega. Solo lee."""
+        while self.input.get_message() is not None:
+            pass
+        header=name_header(slot)
+        self.output.send_message([*STORED,0,*pack(header),0xF7])
+        limit=time.monotonic()+timeout
+        while time.monotonic()<limit:
+            event=self.input.get_message()
+            if event is None:
+                time.sleep(.004)
+                continue
+            data=bytes(event[0])
+            if data.startswith(bytes([*STORED,2])) and data[-1]==0xF7:
+                body=unpack(data[7:-1])
+                if body[:12]==header and len(body)>=82:
+                    text=body[58:82].split(b'\0')[0].decode('ascii','ignore')
+                    return ''.join(c for c in text if c.isprintable()).strip()
+        return ''
+
     def run(self,kind,value):
         """Envía una acción y devuelve (texto, estado leído)."""
         if kind=='afinador':
@@ -98,8 +132,9 @@ class Port:
 
 class Pedal:
     """Atiende las acciones en otro hilo para no frenar el numpad."""
-    def __init__(self,report,load=None):
+    def __init__(self,report,load=None,named=None):
         self.report=report
+        self.named=named
         self.load=load or self.library
         self.jobs=queue.Queue()
         self.thread=None
@@ -136,7 +171,11 @@ class Pedal:
                 continue
             try:
                 port=port or Port(self.load())
-                self.report(*port.run(*job))
+                text,now=port.run(*job)
+                self.report(text,now)
+                if now and self.named and self.jobs.empty():
+                    # Después del cambio, para no demorar los toques seguidos.
+                    self.named(now[0],port.name(now[0]))
             except Exception as exc:
                 # Tras un fallo, los toques en espera ya no parten del preset esperado.
                 self.clear()
