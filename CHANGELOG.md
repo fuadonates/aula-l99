@@ -5,12 +5,15 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
-Todavía no hay cambios.
+### Mejoras
 
-## 1.0.1 (pendiente de etiqueta)
+- El aviso se dibuja más rápido, y volver a un menú reciente no lo dibuja otra
+  vez. Los atajos se atienden al llegar, sin consultar 55 veces por segundo (PR 27).
 
-Reúne los PR 17 a 26. La etiqueta se crea después de la `v1.0.0`, cuando Fuad los
-haya probado en el PC.
+## 1.0.1 (27-12-2026)
+
+Reúne los PR 17 a 26. Fuad confirmó ese día que funciona en su PC, sin detallar
+cada función.
 
 ### Nuevo
 
@@ -38,12 +41,11 @@ haya probado en el PC.
 - El 7 del menú ya no queda vacío: vuelve a la última aplicación con capa, o
   muestra el nombre del programa al frente (PR 17).
 
-## 1.0.0 (pendiente de etiqueta)
+## 1.0.0 (27-12-2026)
 
 Reúne los PR 1 a 15 sobre el gemelo 3D, los atajos físicos, la voz y el conector
-del panel que ya existían. La etiqueta `v1.0.0` se crea cuando Fuad termine de probar
-la capa Claude. Lo que falta comprobar en el PC está marcado como pendiente en el
-[README](README.md).
+del panel que ya existían. Fuad confirmó la prueba en su PC, sin detallar cada
+tecla. Lo que falta comprobar está marcado como pendiente en el [README](README.md).
 
 ### Nuevo
 
