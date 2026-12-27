@@ -1,0 +1,52 @@
+# Cambios
+
+Cada 10 PR fusionados sale una versión nueva: 1.0.1, 1.0.2 y así. La cuenta
+parte después de la 1.0.0.
+
+## Sin publicar
+
+Todavía no hay cambios.
+
+## 1.0.0 (pendiente de etiqueta)
+
+Reúne los PR 1 a 15 sobre el gemelo 3D, los atajos físicos, la voz y el conector
+del panel que ya existían. La etiqueta `v1.0.0` se crea cuando Fuad termine de probar
+la capa Claude. Lo que falta comprobar en el PC está marcado como pendiente en el
+[README](README.md).
+
+### Nuevo
+
+- Capas de atajos con dos toques en el 0, un aviso flotante y un menú con
+  números. Otros dos toques dentro del menú abren la segunda página (PR 2, 8 y 12).
+- Capas para la aplicación al frente: VS Code, REAPER, Navegador, Claude y
+  Antigravity (PR 2, 7, 11 y 12).
+- Capas Windows, Ventanas, IA, Multimedia, Reuniones, Git, Apps y Textos
+  (PR 2, 8, 9 y 12).
+- Capa NUX para la MG-50Li por USB MIDI: escenas, presets, bancos, afinador y
+  nombre del preset (PR 5 y 11).
+- Rutinas Tocar guitarra y Programar, que abren varias aplicaciones con una
+  tecla (PR 11).
+- Editor visual de capas en el gemelo 3D. Los cambios quedan en
+  `capas.propias.json`, fuera de Git (PR 2 y 11).
+- Ícono junto al reloj e inicio con Windows, siempre activado y en segundo plano
+  (PR 7 y 8).
+- Ventana con los datos en vivo del PC: hora, CPU, GPU y clima. Solo simula, por
+  cable o por el receptor 2.4G. No se ha enviado nada al teclado (PR 1 y 4).
+
+### Mejoras
+
+- La aplicación se llama Mini Numpad L99 en Windows, con ejecutable e ícono
+  propios, en vez de Python (PR 11).
+- Diseño Teclas L99 en el aviso, la ventana mini, el gemelo 3D y el editor (PR 14).
+- Íconos por tecla, logos de cada herramienta y una barra con el tiempo que le
+  queda al aviso (PR 9).
+- `Iniciar.cmd` reemplaza la copia abierta cuando hay una versión más nueva (PR 10).
+- El menú sigue a la ventana al frente y dice qué programa no tiene capa (PR 15).
+
+### Correcciones
+
+- El aviso se ve nítido en monitores con escala (PR 14).
+- El 8 de la Capa Windows abre el Explorador. Antes enviaba Win + V, que una
+  directiva de Windows bloquea en el PC (PR 3).
+- Las flechas, Inicio y las teclas Windows ya no se confunden con las del numpad (PR 2).
+- La primera lectura de CPU ya no sale errónea (PR 4).
