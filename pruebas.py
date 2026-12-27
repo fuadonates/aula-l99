@@ -168,9 +168,7 @@ class Test(unittest.TestCase):
         a=self.layered()
         self.assertEqual(a.layer,c.MENU)
         self.assertEqual([a.actions[k] for k in '7894561230'],
-                         ['REAPER','Windows','Ventanas','IA','Multimedia','Reuniones','Git','NUX','Libre','Salir'])
-        a.press('3')
-        self.assertEqual(a.layer,c.MENU)
+                         ['REAPER','Windows','Ventanas','IA','Multimedia','Reuniones','Git','NUX','Apps','Salir'])
         a.press('7')
         self.assertEqual(a.layer,'REAPER')
         a.press('0')
@@ -429,6 +427,27 @@ class Test(unittest.TestCase):
                 self.assertEqual(self.send.call_args_list,[call(v) for v in keys]+[call(v,True) for v in reversed(keys)],(app,key))
                 self.assertEqual(a.layer,'Reuniones')
                 self.assertEqual(bool(a.notice),not keys)
+
+    def test_shortcuts_by_name(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(acciones.os,'startfile',create=True) as start:
+            desk,menu=Path(folder)/'desk',Path(folder)/'menu'
+            (menu/'sub').mkdir(parents=True)
+            desk.mkdir()
+            (desk/'Antigravity.lnk').touch()
+            (menu/'sub'/'DeepSeek Harness.lnk').touch()
+            with patch.object(acciones,'shortcut_folders',return_value=[(desk,False),(menu,True)]):
+                self.layered('',number='3').press('8')
+                self.assertEqual(start.call_args,call(desk/'Antigravity.lnk'))
+                self.layered('',number='3').press('4')
+                self.assertEqual(start.call_args,call(menu/'sub'/'DeepSeek Harness.lnk'))
+                self.assertRaises(ValueError,acciones.open_shortcut,'Nada')
+            start.side_effect=OSError
+            a=self.layered('',number='3')
+            a.press('9')
+            start.assert_called_with('codex://threads/new')
+            self.assertTrue(a.notice)
+        for bad in ('','..\\x','c:x'):
+            self.assertRaises(ValueError,acciones.check,['acceso',bad])
 
     def test_action_details(self):
         api=Mock()

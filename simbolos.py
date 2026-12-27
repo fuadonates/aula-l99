@@ -11,7 +11,7 @@ LAYERS={
     'Menú':('layout-grid',MINT),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
-    'Git':('git-branch','#ffa264'),'NUX':('guitar','#ffd166'),
+    'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),
 }
 ACTIONS={
     'Libre':'dot','Salir':'log-out','Menú':'layout-grid','Cambiar perfil':'repeat',
@@ -33,10 +33,15 @@ ACTIONS={
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
     'PowerShell':'square-terminal','GitHub':'folder-git-2','Pull requests':'git-pull-request',
     'VS Code':'code-xml','REAPER':'audio-lines','Calculadora':'calculator',
+    'Antigravity':'rocket','Codex':'terminal','DSH':'bot',
     'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge',
 }
-# Teclas que abren una herramienta: su logo, con sus colores y proporciones.
-LOGOS={'Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png'}
+# Teclas y capas de una herramienta: su logo, con sus colores y proporciones.
+LOGOS={
+    'Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
+    'VS Code':'vscode.png','REAPER':'reaper.png','GitHub':'github.png','PowerShell':'powershell.png',
+    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png',
+}
 # Las escenas se distinguen mejor por su número.
 TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3'}
 BG,CELL,EDGE,INK,MUTED,OFF='#10161e','#1b2532','#2b3a4b','#eef3fa','#93a4b8','#52606f'
@@ -90,7 +95,9 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None):
     def box(x,y,bw,bh,r,**style):
         d.rounded_rectangle((x*S,y*S,(x+bw)*S-1,(y+bh)*S-1),r*S,**style)
     box(16,12,34,34,10,fill=mix(BG,color,.2))
-    symbol(d,33,29,icon,20,color)
+    own=LOGOS.get(title.removeprefix('Capa '))
+    if not own or not logo(im,33,29,own,22):
+        symbol(d,33,29,icon,20,color)
     if not cells:
         label(d,62,21,title,'seguisb.ttf',16,INK,w-78,'lm')
         label(d,62,42,detail,'segoeui.ttf',13,MUTED,w-78,'lm')

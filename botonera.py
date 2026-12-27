@@ -507,7 +507,10 @@ class App:
         """Ejecuta una acción de capa y devuelve el resultado para mostrar."""
         if kind=='enlace':
             acciones.open_link(value)
-            return 'Abierto en el navegador'
+            return 'Enlace abierto'
+        if kind=='acceso':
+            acciones.open_shortcut(value)
+            return 'Abierto'
         if kind=='terminal':
             acciones.open_terminal(layers.data['carpeta'],value)
             return 'PowerShell abierto'
