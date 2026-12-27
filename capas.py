@@ -1,0 +1,145 @@
+"""Capas del Mini Numpad: datos, validación y aviso flotante."""
+import json, os
+import tkinter as tk
+
+MODIFIERS={16,17,18,91,92,160,161,162,163,164,165}
+FREE='Libre'
+BG,CELL,MINT,INK,MUTED='#10161e','#202c3a','#72e4c3','#eef3fa','#afbed0'
+
+def valid_keys(keys):
+    # Un número del numpad volvería a disparar los atajos de la botonera.
+    return (isinstance(keys,list) and 1<=len(keys)<=4 and len(set(keys))==len(keys)
+            and all(type(v) is int and 1<=v<=254 and not 96<=v<=105 for v in keys)
+            and keys[-1] not in MODIFIERS and all(v in MODIFIERS for v in keys[:-1]))
+
+class Layers:
+    def __init__(self,path,cfg):
+        self.path=path
+        self.cfg=cfg
+        self.error=None
+        self.data=dict(doble_ms=350,cierre_s=6,capas={},atajos={},repetir=[])
+        try:
+            data=self.data|json.loads(path.read_text(encoding='utf-8-sig'))
+            self.check(data)
+            self.data=data
+        except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+            self.error=f'Capas desactivadas. Revisá capas.json: {exc}'
+
+    def check(self,data):
+        if not (150<=data['doble_ms']<=1000 and 2<=data['cierre_s']<=60):
+            raise ValueError('tiempos fuera de rango')
+        for name,keys in data['atajos'].items():
+            if name in self.reserved() or not valid_keys(keys):
+                raise ValueError(f'atajo {name}')
+        options=self.options(data)
+        for name,layer in data['capas'].items():
+            if not isinstance(layer['app'],str):
+                raise ValueError(f'app de {name}')
+            for key,action in layer['teclas'].items():
+                if key not in list('123456789') or action not in options:
+                    raise ValueError(f'{name}, tecla {key}')
+
+    def reserved(self):
+        return {FREE,'Cambiar perfil',*self.cfg['atajos'],*self.cfg['programas'],*self.cfg['mantener']}
+
+    def options(self,data=None):
+        # Las acciones sostenidas quedan fuera: soltarlas depende de su tecla original.
+        data=data or self.data
+        return [FREE,*sorted({*self.cfg['atajos'],*self.cfg['programas'],*data['atajos']},key=str.casefold)]
+
+    def available(self,app=None):
+        """Capas para la app al frente. Sin app devuelve todas (simulación)."""
+        names=[n for n in self.data['capas'] if app is None or not self.apps(n) or app in self.apps(n)]
+        return sorted(names,key=lambda n:not self.data['capas'][n]['app'])
+
+    def apps(self,name):
+        return [a.strip() for a in self.data['capas'][name]['app'].lower().split(',') if a.strip()]
+
+    def actions(self,name,app=None):
+        names=self.available(app)
+        following=names[names.index(name)+1:] if name in names else []
+        keys=self.data['capas'][name]['teclas']
+        return {k:keys.get(k,FREE) for k in '789456123'}|{'0':'Capa '+following[0] if following else 'Salir'}
+
+    def save(self,data):
+        self.check(data)
+        temp=self.path.with_suffix('.tmp')
+        temp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
+        os.replace(temp,self.path)
+        self.data=data
+
+    def assign(self,name,key,action):
+        if self.error:
+            raise ValueError(self.error)
+        data=json.loads(json.dumps(self.data))
+        if name not in data['capas']:
+            raise ValueError('Esa capa no existe')
+        data['capas'][name]['teclas'][key]=action
+        self.save(data)
+
+    def add(self,name,keys):
+        if self.error:
+            raise ValueError(self.error)
+        name=name.strip()
+        if not 1<=len(name)<=20:
+            raise ValueError('El nombre debe tener entre 1 y 20 caracteres')
+        if name in self.reserved() or name in self.data['atajos']:
+            raise ValueError(f'Ya existe {name}')
+        if not valid_keys(keys):
+            raise ValueError('Combinación no válida')
+        data=json.loads(json.dumps(self.data))
+        data['atajos'][name]=keys
+        self.save(data)
+
+class Hud:
+    """Aviso siempre visible. No recibe foco ni clics: los atajos van a la app al frente."""
+    WIDTH=340
+    def __init__(self,root,api=None):
+        self.shown=None
+        self.top=tk.Toplevel(root,bg=BG)
+        self.top.overrideredirect(True)
+        self.top.attributes('-alpha',0,'-topmost',True)
+        self.top.geometry(f'{self.WIDTH}x60+0+0')
+        self.canvas=tk.Canvas(self.top,bg=BG,bd=0,highlightthickness=0)
+        self.canvas.pack(fill='both',expand=True)
+        if api:
+            self.top.update_idletasks()
+            handle=api.GetParent(self.top.winfo_id())
+            # WS_EX_LAYERED, TRANSPARENT, NOACTIVATE y TOOLWINDOW
+            api.SetWindowLongW(handle,-20,api.GetWindowLongW(handle,-20)|0x80000|0x20|0x8000000|0x80)
+
+    def show(self,title,detail,cells=None,active=None):
+        state=(title,detail,tuple(cells.items()) if cells else None,active)
+        if state==self.shown:
+            return
+        fresh=self.shown is None
+        self.shown=state
+        height=286 if cells else 66
+        c=self.canvas
+        c.delete('all')
+        c.create_rectangle(0,0,4,height,fill=MINT,width=0)
+        c.create_text(18,22,text=title,anchor='w',fill=MINT,font=('Segoe UI',-17,'bold'))
+        if cells:
+            c.create_text(self.WIDTH-14,22,text=detail,anchor='e',fill=MUTED,font=('Segoe UI',-13))
+            for i,key in enumerate('7894561230'):
+                x,y=16+(i%3)*104,42+(i//3)*62
+                w,h=(308,42) if key=='0' else (100,58)
+                on=key==active
+                c.create_rectangle(x,y,x+w,y+h,fill=MINT if on else CELL,width=0)
+                c.create_text(x+(18 if key=='0' else w/2),y+(21 if key=='0' else 19),text=key,
+                              fill=BG if on else MINT,font=('Segoe UI',-18,'bold'))
+                c.create_text(x+w/2,y+(21 if key=='0' else 42),text=cells[key],
+                              fill=BG if on else INK if cells[key]!=FREE else '#75869a',font=('Segoe UI',-13))
+        else:
+            c.create_text(18,46,text=detail,anchor='w',fill=INK,font=('Segoe UI',-13))
+        x=self.top.winfo_screenwidth()-self.WIDTH-24
+        y=self.top.winfo_screenheight()-height-76
+        self.top.geometry(f'{self.WIDTH}x{height}+{x}+{y}')
+        if fresh:
+            self.top.attributes('-alpha',.96)
+
+    def hide(self):
+        if self.shown is not None:
+            self.shown=None
+            self.top.attributes('-alpha',0)
+            self.top.update_idletasks()

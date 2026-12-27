@@ -1,0 +1,110 @@
+{
+  "doble_ms": 350,
+  "cierre_s": 6,
+  "capas": {
+    "VS Code": {
+      "app": "code.exe",
+      "teclas": {
+        "7": "Paleta",
+        "8": "Ir a archivo",
+        "9": "Buscar todo",
+        "4": "Volver",
+        "5": "Depurar",
+        "6": "Definición",
+        "1": "Guardar",
+        "2": "Barra lateral",
+        "3": "Panel"
+      }
+    },
+    "REAPER": {
+      "app": "reaper.exe",
+      "teclas": {
+        "7": "Grabar",
+        "8": "Play / Stop",
+        "9": "Marcador",
+        "4": "Ir al inicio",
+        "5": "Repetición",
+        "6": "Dividir",
+        "1": "Deshacer",
+        "2": "Rehacer",
+        "3": "Guardar"
+      }
+    },
+    "Navegador": {
+      "app": "chrome.exe, msedge.exe",
+      "teclas": {
+        "7": "Pestaña ←",
+        "8": "Nueva pestaña",
+        "9": "Pestaña →",
+        "4": "Volver",
+        "5": "Recargar",
+        "6": "Avanzar",
+        "1": "Reabrir pestaña",
+        "2": "Buscar",
+        "3": "Barra dirección"
+      }
+    },
+    "Windows": {
+      "app": "",
+      "teclas": {
+        "7": "Recorte",
+        "8": "Portapapeles",
+        "9": "Ver tareas",
+        "4": "Escritorio ←",
+        "5": "Ver escritorio",
+        "6": "Escritorio →",
+        "1": "Volumen −",
+        "2": "Silenciar",
+        "3": "Volumen +"
+      }
+    }
+  },
+  "atajos": {
+    "Paleta": [17, 16, 80],
+    "Ir a archivo": [17, 80],
+    "Buscar todo": [17, 16, 70],
+    "Volver": [18, 37],
+    "Depurar": [116],
+    "Definición": [123],
+    "Guardar": [17, 83],
+    "Barra lateral": [17, 66],
+    "Panel": [17, 74],
+    "Grabar": [17, 82],
+    "Play / Stop": [32],
+    "Marcador": [77],
+    "Ir al inicio": [36],
+    "Repetición": [82],
+    "Dividir": [83],
+    "Deshacer": [17, 90],
+    "Rehacer": [17, 16, 90],
+    "Recorte": [91, 16, 83],
+    "Portapapeles": [91, 86],
+    "Ver tareas": [91, 9],
+    "Escritorio ←": [17, 91, 37],
+    "Ver escritorio": [91, 68],
+    "Escritorio →": [17, 91, 39],
+    "Volumen −": [174],
+    "Silenciar": [173],
+    "Volumen +": [175],
+    "Pestaña ←": [17, 16, 9],
+    "Nueva pestaña": [17, 84],
+    "Pestaña →": [17, 9],
+    "Recargar": [17, 82],
+    "Avanzar": [18, 39],
+    "Reabrir pestaña": [17, 16, 84],
+    "Buscar": [17, 70],
+    "Barra dirección": [17, 76]
+  },
+  "repetir": [
+    "Volver",
+    "Deshacer",
+    "Rehacer",
+    "Escritorio ←",
+    "Escritorio →",
+    "Volumen −",
+    "Volumen +",
+    "Pestaña ←",
+    "Pestaña →",
+    "Avanzar"
+  ]
+}
