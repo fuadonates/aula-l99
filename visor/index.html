@@ -30,17 +30,17 @@ dialog::backdrop{background:#0009}h3{margin:0}#confirm{background:#84edd4;color:
 <details id="more"><summary aria-label="Más opciones">•••</summary><div id="menu">
 <button>Manual</button><button>Fotos</button><button>Vista previa</button><button id="mini">Modo mini</button>
 </div></details></nav></header>
-<main><canvas id="scene" tabindex="0" aria-label="Teclado interactivo. Arrastrá para girar y usá la rueda para acercar."></canvas>
-<div id="error" role="alert"></div><div id="hint">Arrastrá para girar · Rueda para acercar · Clic para probar</div><div id="tag">Pantalla y luz simuladas</div></main>
+<main><canvas id="scene" tabindex="0" aria-label="Teclado interactivo. Arrastra para girar y usa la rueda para acercar."></canvas>
+<div id="error" role="alert"></div><div id="hint">Arrastra para girar · Rueda para acercar · Clic para probar</div><div id="tag">Pantalla y luz simuladas</div></main>
 <div id="tools"><select aria-label="Equipo" id="team"></select><select aria-label="Perfil" id="mode"></select>
 <button id="probe" aria-pressed="false">Probar teclas</button><button id="light" aria-pressed="true">Luz virtual</button>
 <button id="edit" disabled>Editar capas</button>
 <button id="toggle" disabled>Activar Mini Numpad</button></div>
-<footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsá una tecla en esta ventana</span></div></footer>
-<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Tocá dos veces el 0 para abrir las capas. Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
+<footer><div><small>Botonera</small><span id="profile">Sincronizando…</span></div><div><small>Entrada</small><span id="event" role="status">Pulsa una tecla en esta ventana</span></div></footer>
+<dialog id="ask"><h3>Activar Mini Numpad</h3><p>Toca dos veces el 0 para abrir las capas. Se reservan los números de todos los teclados numéricos, también con Ctrl o Ctrl + Mayús. El 7 y el 4 pueden activar el micrófono. Durante el 7, Ctrl + Inicio y Ctrl + Mayús + Inicio también sueltan las teclas.</p><div class="row"><button onclick="el('ask').close()">Cancelar</button><button id="confirm">Activar atajos</button></div></dialog>
 <dialog id="layers"><div class="row" style="justify-content:space-between"><h3>Capas del Mini Numpad</h3><select id="layer" aria-label="Capa"></select></div>
-<p>Tocá dos veces el 0 para abrirlas. Tus atajos directos no cambian acá.</p><div id="slots"></div>
-<h4>Nuevo atajo</h4><div class="row"><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsá la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button></div>
+<p>Toca dos veces el 0 para abrirlas. Tus atajos directos no cambian acá.</p><div id="slots"></div>
+<h4>Nuevo atajo</h4><div class="row"><input id="name" maxlength="20" placeholder="Nombre" aria-label="Nombre del atajo"><input id="combo" readonly placeholder="Pulsa la combinación" aria-label="Combinación"><button id="add" disabled>Guardar atajo</button></div>
 <p>Las combinaciones con la tecla Windows se agregan en capas.json.</p>
 <p id="saved" role="status"></p><button id="done">Cerrar</button></dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -64,7 +64,7 @@ el('probe').onclick=()=>{
  if(on)send('disable')
  el('probe').setAttribute('aria-pressed',on)
  el('scene').focus()
- el('event').textContent=on?'Tocá un número del Mini Numpad':'Prueba finalizada'
+ el('event').textContent=on?'Toca un número del Mini Numpad':'Prueba finalizada'
 }
 let editable='',combo=[]
 function slots(){

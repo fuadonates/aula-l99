@@ -7,7 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import acciones, nux
+import acciones, nux, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart
 from capas import FREE, MENU, Hud, Layers
 
@@ -49,7 +49,7 @@ def home_keys(ids,enable,api):
             ids[ident]=('7',mod)
         elif not enable and ident in ids:
             if not api.UnregisterHotKey(None,ident):
-                raise RuntimeError('No se pudo liberar Inicio. Desactivá la botonera.')
+                raise RuntimeError('No se pudo liberar Inicio. Desactiva la botonera.')
             del ids[ident]
 
 def listen(keys,commands):
@@ -137,6 +137,7 @@ class App:
     hud=None
     pedal_state=None
     notice=None
+    flash=None
     tray=None
 
     def __init__(self,r):
@@ -292,7 +293,7 @@ class App:
                 return
             self.disable()
             self.r.deiconify()
-            self.info.config(text='Error 3D. Revisá preview/gemelo.log')
+            self.info.config(text='Error 3D. Revisa preview/gemelo.log')
             return
         while not self.inbox.empty():
             self.handle_view(*self.inbox.get_nowait())
@@ -350,7 +351,7 @@ class App:
             done.result(timeout=1)
         except TimeoutError:
             stop.set()
-            raise RuntimeError('Sin respuesta del controlador de atajos. Reiniciá la botonera.')
+            raise RuntimeError('Sin respuesta del controlador de atajos. Reinicia la botonera.')
 
     def release(self):
         for vk in reversed(self.held):
@@ -383,7 +384,7 @@ class App:
         self.pending=None
         if self.layer:
             self.set_layer(None)
-        if not confirmed and not messagebox.askokcancel('Activar atajos globales','Se reservarán las teclas asignadas del numpad de todos los teclados, también con Ctrl o Ctrl+Mayús. Durante la voz del 7, Ctrl+Inicio y Ctrl+Mayús+Inicio también la detienen. Los atajos de voz pueden activar el micrófono. Usá Bloq Num encendido.'):
+        if not confirmed and not messagebox.askokcancel('Activar atajos globales','Se reservarán las teclas asignadas del numpad de todos los teclados, también con Ctrl o Ctrl+Mayús. Durante la voz del 7, Ctrl+Inicio y Ctrl+Mayús+Inicio también la detienen. Los atajos de voz pueden activar el micrófono. Usa Bloq Num encendido.'):
             return
         state.set(aceptado=True)
         stop.clear()
@@ -400,8 +401,8 @@ class App:
             self.pedal_state=None
             pedal.send('leer')
         self.redraw(self.profile)
-        self.info.config(text='Capa cerrada' if not name else 'Elegí una capa con un número. El 0 sale.' if name==MENU
-                         else f'Capa {name} · Elegí una tecla. El 0 vuelve al menú.')
+        self.info.config(text='Capa cerrada' if not name else 'Elige una capa con un número. El 0 sale.' if name==MENU
+                         else f'Capa {name} · Elige una tecla. El 0 vuelve al menú.')
         self.update_hud()
 
     def flush(self):
@@ -455,6 +456,8 @@ class App:
                 self.set_layer(action)
             return
         if action in layers.data['repetir'] or action==FREE:
+            if action!=FREE:
+                self.flash=(key,time.monotonic()+.25)
             self.layer_until=time.monotonic()+layers.seconds(self.layer)
             self.act(key,simulate,action)
         else:
@@ -471,15 +474,18 @@ class App:
         elif self.held:
             name=self.actions.get(self.last,'')
             self.hud.show(f'{LABELS.get(name,name)} · {max(0,int(self.until-now)+1)} s',
-                          f'Repetí Num {self.last} para soltar las teclas')
+                          f'Repite Num {self.last} para soltar las teclas',
+                          icon=simbolos.ACTIONS.get(name,simbolos.DEFAULT),left=(self.until-now)/45)
         elif self.notice and now<self.notice[2]:
             # La ventana mini suele estar oculta: el motivo se ve en el aviso.
-            self.hud.show(*self.notice[:2])
+            self.hud.show(*self.notice[:2],icon='triangle-alert',color=simbolos.AMBER,left=(self.notice[2]-now)/4)
         elif self.layer:
-            title='Elegí una capa' if self.layer==MENU else f'Capa {self.layer}'
+            title=simbolos.MENU_TITLE if self.layer==MENU else f'Capa {self.layer}'
             if self.layer=='NUX' and self.pedal_state:
                 title='NUX · '+nux.describe(self.pedal_state)
-            self.hud.show(title,f'{max(0,int(self.layer_until-now)+1)} s',self.actions)
+            icon,color=simbolos.LAYERS.get(self.layer,(simbolos.DEFAULT,simbolos.MINT))
+            active=self.flash[0] if self.flash and now<self.flash[1] else None
+            self.hud.show(title,'',self.actions,active,icon,color,(self.layer_until-now)/layers.seconds(self.layer))
         else:
             self.hud.hide()
 
@@ -516,7 +522,7 @@ class App:
             return 'Atajos enviados'
         name=acciones.meeting(foreground(),front_title())
         if not name:
-            raise ValueError('Poné la reunión al frente')
+            raise ValueError('Pon la reunión al frente')
         if name not in value:
             raise ValueError(f'{name} no tiene este atajo')
         self.chord(value[name])
@@ -549,7 +555,7 @@ class App:
             for v in cfg['mantener'][action]:
                 self.held.append(v)
                 keyevent(v)
-            self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Repetí para soltar (45 s)')
+            self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Repite para soltar (45 s)')
         elif action in cfg['atajos'] or action in layers.data['atajos']:
             self.chord(cfg['atajos'].get(action) or layers.data['atajos'][action])
             self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Atajo enviado')
@@ -566,7 +572,7 @@ class App:
         elif action in cfg['programas']:
             exe=Path(os.path.expandvars(cfg['programas'][action]))
             if not exe.is_file() or exe.suffix.lower()!='.exe':
-                raise ValueError('Revisá la ruta de '+action+' en perfiles.json')
+                raise ValueError('Revisa la ruta de '+action+' en perfiles.json')
             subprocess.Popen([str(exe)])
 
     def tray_command(self,name):

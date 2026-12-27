@@ -9,6 +9,7 @@ import datos
 import capas as c
 import bandeja
 import nux
+import simbolos
 
 # Las pruebas no deben tocar lo que recuerda la app instalada.
 b.state=bandeja.State(Path(tempfile.mkdtemp())/'estado.json')
@@ -446,6 +447,19 @@ class Test(unittest.TestCase):
         for bad in (['enlace','http://x.com'],['enlace','file:///c:/x'],['texto','a\nb'],['texto',''],
                     ['pasos',[[17]]],['reunion',{'Skype':[65]}],['otro','x']):
             self.assertRaises(ValueError,acciones.check,bad)
+
+    def test_symbols(self):
+        names={*b.layers.options(),*b.cfg['mantener'],'Menú','Salir'}-set(simbolos.TEXT)
+        self.assertEqual(names-set(simbolos.ACTIONS),set())
+        self.assertEqual({*b.layers.data['capas'],c.MENU}-set(simbolos.LAYERS),set())
+        used={*simbolos.ACTIONS.values(),*[v[0] for v in simbolos.LAYERS.values()],simbolos.DEFAULT,'triangle-alert'}
+        self.assertEqual(used-set(simbolos.CODES),set())
+        self.assertTrue((simbolos.FOLDER/'simbolos.ttf').is_file())
+        cells=b.layers.actions('IA')
+        plain,on=[simbolos.render((380,366),'Capa IA',cells=cells|{'7':'Atajo propio'},active=k) for k in (None,'8')]
+        self.assertEqual(plain.size,(380,366))
+        self.assertNotEqual(plain.tobytes(),on.tobytes())
+        self.assertEqual(simbolos.render((380,72),'Aviso','Detalle').size,(380,72))
 
     def test_layer_editor(self):
         with tempfile.TemporaryDirectory() as folder:

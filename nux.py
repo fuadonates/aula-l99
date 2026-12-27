@@ -43,7 +43,7 @@ class Port:
                 try:
                     side.open_port(found[0])
                 except Exception as exc:
-                    raise RuntimeError('La NUX está ocupada. Cerrá NUX Audio u otro programa que la use.') from exc
+                    raise RuntimeError('La NUX está ocupada. Cierra NUX Audio u otro programa que la use.') from exc
         except BaseException:
             self.close()
             raise
@@ -109,7 +109,7 @@ class Pedal:
         try:
             import rtmidi
         except ImportError as exc:
-            raise RuntimeError('Falta python-rtmidi. Abrí la app con Iniciar.cmd para instalarlo.') from exc
+            raise RuntimeError('Falta python-rtmidi. Abre la app con Iniciar.cmd para instalarlo.') from exc
         return rtmidi
 
     def send(self,kind,value=0):
