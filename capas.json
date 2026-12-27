@@ -14,7 +14,8 @@
   },
   "menu2": {
     "7": "Textos",
-    "8": "Hub"
+    "8": "Hub",
+    "9": "Práctica"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {
@@ -117,6 +118,21 @@
         "1": "Copiar",
         "2": "Paleta",
         "3": "Pegar"
+      }
+    },
+    "Práctica": {
+      "app": "",
+      "cierre_s": 20,
+      "teclas": {
+        "7": "Tempo −",
+        "8": "Metrónomo",
+        "9": "Tempo +",
+        "4": "Compás",
+        "5": "Marcar tempo",
+        "6": "Afinador",
+        "1": "5 min",
+        "2": "25 min",
+        "3": "Parar tiempo"
       }
     },
     "Textos": {
@@ -328,6 +344,14 @@
     "PowerShell": ["terminal", ""],
     "GitHub": ["enlace", "https://github.com/fuadonates/aula-l99"],
     "Pull requests": ["enlace", "https://github.com/fuadonates/aula-l99/pulls"],
+    "Tempo −": ["tempo", -5],
+    "Tempo +": ["tempo", 5],
+    "Metrónomo": ["metronomo", "alternar"],
+    "Compás": ["metronomo", "compas"],
+    "Marcar tempo": ["metronomo", "marcar"],
+    "5 min": ["tiempo", 5],
+    "25 min": ["tiempo", 25],
+    "Parar tiempo": ["tiempo", 0],
     "Claude app": ["acceso", "Claude"],
     "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],
@@ -357,6 +381,14 @@
     "Preset →",
     "Banco ←",
     "Banco →",
+    "Tempo −",
+    "Tempo +",
+    "Metrónomo",
+    "Compás",
+    "Marcar tempo",
+    "5 min",
+    "25 min",
+    "Parar tiempo",
     "Afinador",
     "Último preset",
     "Maximizar",

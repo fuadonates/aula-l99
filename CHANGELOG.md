@@ -7,6 +7,7 @@ parte después de la 1.0.0.
 
 ### Nuevo
 
+- Capa Práctica, con metrónomo y temporizador (PR 20).
 - Capa Terminal, para Windows Terminal. Ninguna tecla ejecuta comandos (PR 18).
 - Más capas abre el Hub Trabajo Compartido con el 8 (PR 18).
 - En la capa NUX, el 2 vuelve al último preset usado (PR 18).

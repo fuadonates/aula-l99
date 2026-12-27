@@ -7,7 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
-import acciones, marca, nux, pantalla, simbolos
+import acciones, marca, nux, pantalla, practica, simbolos
 from bandeja import State, Tray, autostart, first_instance, set_autostart, update_autostart
 from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
@@ -22,6 +22,8 @@ stop=threading.Event()
 stop.set()
 pedal=nux.Pedal(lambda text,state:events.put(('nux',(text,state))),
                 named=lambda slot,name:events.put(('nombre',(slot,name))))
+
+practice=practica.Practice()
 
 def mapping(equipo,perfil):
     return cfg['base'] | cfg['equipos'][equipo] | cfg['perfiles'][perfil]
@@ -155,6 +157,7 @@ class App:
     seen=None
     last_app=None
     returning=None
+    tapped=0
     pending=None
     hud=None
     pedal_state=None
@@ -430,6 +433,7 @@ class App:
     def disable(self):
         stop.set()
         pedal.clear()
+        practice.stop()
         self.pending=None
         self.layer=None
         if self.worker:
@@ -526,6 +530,7 @@ class App:
         # El doble toque se mide con la hora del toque. La app puede procesarlo tarde.
         now=time.monotonic()
         when=now if when is None else when
+        self.tapped=when
         closed,self.closed=self.closed,None
         if self.held:
             self.act(key,simulate)
@@ -628,6 +633,10 @@ class App:
                 for key,name in self.actions.items():
                     if layers.data['nux'].get(name,[''])[0]=='volver':
                         looks[key]=looks.get(key,{})|dict(texto=f'Volver a {nux.label(slot)}')
+            if self.layer=='Práctica':
+                title=practice.describe()
+                if practice.on and not active:
+                    active=next((k for k,v in self.actions.items() if v=='Metrónomo'),None)
             if self.layer=='NUX' and self.pedal_state and not active:
                 # La escena en uso queda marcada.
                 active=next((k for k,v in self.actions.items() if v==f'Escena {self.pedal_state[1]}'),None)
@@ -675,6 +684,8 @@ class App:
         if kind=='terminal':
             acciones.open_terminal(layers.data['carpeta'],value)
             return 'PowerShell abierto'
+        if kind in ('tempo','tiempo','metronomo'):
+            return practice.run(kind,value,self.tapped)
         if kind=='texto':
             acciones.type_text(value,user)
             return 'Texto escrito'
@@ -803,6 +814,11 @@ class App:
                 self.remember()
             if self.returning:
                 self.come_back()
+            minutes=practice.finished()
+            if minutes:
+                self.notice=('Tiempo cumplido',f'Pasaron {minutes} minutos',time.monotonic()+8)
+                if self.tray:
+                    self.tray.notify(f'Tiempo cumplido: {minutes} minutos.')
             now=time.monotonic()
             if self.layer and now>=self.layer_until:
                 self.set_layer(None)

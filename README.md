@@ -46,7 +46,7 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 
 ### Capas
 
-Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7 y el Hub Trabajo Compartido en el 8.
+Tocá dos veces el 0 para ver el menú y un número para elegir la capa. Las demás teclas cambian de función. Dentro de una capa el 0 vuelve al menú, y en el menú cierra. Dos toques del 0 en el menú abren **Más capas**, la segunda página, con Textos en el 7 el Hub Trabajo Compartido en el 8 y Práctica en el 9.
 
 | Num | Capa |
 | --- | --- |
@@ -124,6 +124,19 @@ En la capa Claude, los atajos de sesión, chat nuevo, modelo y detener son los d
 - **Multimedia**: Retroceder y Adelantar envían las flechas a la ventana al frente.
 - **Reuniones**: solo envía con Zoom, Teams o una pestaña de Meet al frente. Si falta la reunión o la aplicación no tiene ese atajo, el aviso lo dice. Compartir no funciona en Meet, y en Zoom solo con el foco en la barra de la reunión. Chat no funciona en Teams.
 - **Git**: abre PowerShell en la `carpeta` de capas.json y deja la ventana abierta.
+
+### Práctica
+
+Tocá el 0 dos veces, otra vez dos veces y después el 9. Sirve para practicar guitarra con cualquier aplicación al frente.
+
+| 7 / 8 / 9 | 4 / 5 / 6 | 1 / 2 / 3 |
+| --- | --- | --- |
+| Tempo −5 / Metrónomo / Tempo +5 | Compás (4/4, 3/4, 2/4, 6/8) / Marcar tempo / Afinador de la NUX | 5 minutos / 25 minutos / Parar el tiempo |
+
+- El aviso muestra el tempo, el compás y el tiempo que queda. El metrónomo y el temporizador siguen con la capa cerrada. Apagar el Mini Numpad detiene el metrónomo.
+- Marcar tempo promedia los últimos toques, desde el tercero.
+- El sonido sale por el dispositivo de audio de Windows, no por la NUX ni por el metrónomo de REAPER. Se genera en `practica.py`, en tramos de un minuto que se repiten.
+- **Pendiente**: escucharlo en el PC, sobre todo la unión de cada minuto, y probarlo con la Focusrite y REAPER abiertos.
 
 ### Textos
 

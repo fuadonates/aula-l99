@@ -11,6 +11,7 @@ import bandeja
 import marca
 import nux
 import pantalla
+import practica
 import simbolos
 
 # Las pruebas no deben tocar lo que recuerda la app instalada.
@@ -249,6 +250,68 @@ class Test(unittest.TestCase):
         for bad in ('Enviar','Estado','Nada','Claude'):
             data['menu2']['9']=bad
             self.assertRaises(ValueError,b.layers.check,data)
+
+    def test_practice(self):
+        sound=Mock()
+        p=practica.Practice(sound)
+        # Los golpes caen en su lugar, con el primero de cada compás más fuerte.
+        for bpm,beats in ((90,4),(133,3),(240,6)):
+            data=memoryview(practica.track(bpm,beats)).cast('h')
+            count=round(len(data)/practica.RATE*bpm/60)
+            self.assertEqual(count%beats,0)
+            for i in (0,1,beats,count-1):
+                at=round(i*60/bpm*practica.RATE)
+                self.assertEqual(max(data[at-9:at],default=0) if i else 0,0)
+                self.assertEqual(max(data[at:at+40])>18000,i%beats==0)
+        self.assertEqual(p.run('tempo',5,0),'95 BPM · 4/4')
+        sound.assert_not_called()
+        p.run('metronomo','alternar',0)
+        self.assertEqual(p.run('metronomo','compas',0),'95 BPM · 3/4')
+        self.assertEqual(sound.call_count,2)
+        for when in (10,10.5,11,11.5):
+            p.run('metronomo','marcar',when)
+        self.assertEqual(p.bpm,120)
+        # Un toque aislado, después de una pausa, no cambia el tempo.
+        p.run('metronomo','marcar',20)
+        self.assertEqual(p.bpm,120)
+        p.stop()
+        sound.assert_called_with(None)
+        p.tempo(999)
+        self.assertEqual(p.bpm,240)
+        with patch.object(practica.time,'monotonic',return_value=100) as now:
+            self.assertEqual(p.run('tiempo',5,0),'240 BPM · 3/4 · 5:00')
+            now.return_value=399
+            self.assertIsNone(p.finished())
+            now.return_value=400
+            self.assertEqual((p.finished(),p.finished()),(5,None))
+        sound.side_effect=RuntimeError
+        self.assertRaises(RuntimeError,p.run,'metronomo','alternar',0)
+        self.assertFalse(p.on)
+
+    def test_practice_layer(self):
+        with patch.object(b,'practice',practica.Practice(Mock())) as p:
+            a=self.layered('')
+            a.hud=Mock()
+            a.set_layer('Práctica')
+            for key in '989':
+                a.press(key)
+            self.assertEqual((a.layer,p.on,p.bpm),('Práctica',True,100))
+            a.hud.reset_mock()
+            a.flash=None
+            b.stop.clear()
+            self.addCleanup(b.stop.set)
+            a.update_hud()
+            self.assertEqual(a.hud.show.call_args.args[0],'100 BPM · 4/4')
+            self.assertEqual(a.hud.show.call_args.args[3],'8')
+            a.set_layer(None)
+            self.assertTrue(p.on)
+            p.minutes,p.ends=5,.01
+            with patch.object(b,'front_window',return_value=0):
+                a.tick()
+            self.assertEqual(a.notice[0],'Tiempo cumplido')
+            a.disable()
+            self.assertFalse(p.on)
+            self.send.assert_not_called()
 
     def test_terminal_layer(self):
         self.assertEqual(c.program_name('miapp.exe'),'Miapp')
@@ -826,12 +889,12 @@ class Test(unittest.TestCase):
             self.assertEqual(l.actions('Textos')['7'],c.FREE)
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
-            l.place(c.MORE,'9','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['9']),(c.FREE,'Git'))
+            l.place(c.MORE,'4','Git')
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['4']),(c.FREE,'Git'))
             l.place(c.MENU,'1','Textos')
             self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
             l.restore(c.MORE)
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos','8':'Hub'}))
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)),('Git',{'7':'Textos','8':'Hub','9':'Práctica'}))
 
     def test_profiles(self):
         self.assertNotEqual(b.mapping("Vivobook","Trabajo")["1"],b.mapping("Escritorio","Trabajo")["1"])

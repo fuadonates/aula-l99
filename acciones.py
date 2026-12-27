@@ -23,6 +23,9 @@ def check(action):
             kind=='texto' and text and value or
             kind=='rutina' and isinstance(value,list) and 1<=len(value)<=8 and all(isinstance(v,str) for v in value) or
             kind=='pasos' and isinstance(value,list) and 1<=len(value)<=5 and all(map(valid_keys,value)) or
+            kind=='tempo' and type(value) is int and 0<abs(value)<=50 or
+            kind=='tiempo' and type(value) is int and 0<=value<=180 or
+            kind=='metronomo' and value in ('alternar','compas','marcar') or
             kind=='reunion' and isinstance(value,dict) and value and
             set(value)<={'Zoom','Teams','Meet'} and all(map(valid_keys,value.values()))):
         raise ValueError(f'{kind} {value}')
