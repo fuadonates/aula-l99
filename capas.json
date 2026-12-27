@@ -138,7 +138,10 @@
     "Textos": {
       "app": "",
       "cierre_s": 20,
-      "teclas": {}
+      "teclas": {
+        "1": "Fecha",
+        "2": "Hora"
+      }
     },
     "NUX": {
       "app": "",
@@ -352,6 +355,8 @@
     "5 min": ["tiempo", 5],
     "25 min": ["tiempo", 25],
     "Parar tiempo": ["tiempo", 0],
+    "Fecha": ["texto", "{fecha}"],
+    "Hora": ["texto", "{hora}"],
     "Claude app": ["acceso", "Claude"],
     "Hub": ["acceso", "Hub Trabajo Compartido"],
     "Focusrite": ["acceso", "Focusrite Control 2"],

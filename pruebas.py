@@ -318,6 +318,14 @@ class Test(unittest.TestCase):
             self.assertEqual(len(copies),7)
             self.assertEqual(copies[-1].read_text(encoding='utf8'),first)
 
+    def test_text_fields(self):
+        with patch.object(acciones.time,'strftime',side_effect=lambda f:{'%d-%m-%Y':'27-12-2026','%H:%M':'16:05'}[f]), \
+                patch.object(acciones,'type_text') as text:
+            self.assertEqual(acciones.fill('Reunión {fecha} a las {hora} {otro}'),'Reunión 27-12-2026 a las 16:05 {otro}')
+            a=self.app()
+            a.run_action(*b.layers.data['acciones']['Fecha'])
+            self.assertEqual(text.call_args.args[0],'27-12-2026')
+
     def test_sheet(self):
         names=hoja.pages(b.layers)
         self.assertEqual(sorted(names),sorted([c.MENU,c.MORE,*b.layers.data['capas']]))
@@ -947,7 +955,8 @@ class Test(unittest.TestCase):
             self.assertIn('Nada',own.read_text(encoding='utf8'))
 
     def test_second_page(self):
-        with patch.object(b,'foreground',return_value='notepad.exe'),patch.object(b.time,'monotonic',return_value=10) as now:
+        with patch.object(b,'foreground',return_value='notepad.exe'),patch.object(b.time,'monotonic',return_value=10) as now, \
+                patch.dict(b.layers.data['capas']['Textos'],teclas={}):
             a=self.app()
             def tap(key,after=.1):
                 now.return_value+=after

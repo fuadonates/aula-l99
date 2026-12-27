@@ -143,7 +143,7 @@ Tocá el 0 dos veces, otra vez dos veces y después el 9. Sirve para practicar g
 
 ### Textos
 
-Escribe frases guardadas donde esté el cursor, sin enviarlas ni tocar el portapapeles. Empieza vacía. En **Editar capas**, elegí la capa Textos, una tecla y **Nueva frase**. Admite 500 caracteres en una sola línea.
+Escribe frases guardadas donde esté el cursor, sin enviarlas ni tocar el portapapeles. Trae Fecha en el 1 y Hora en el 2. En **Editar capas**, elegí la capa Textos, una tecla y **Nueva frase**. En cualquier frase, `{fecha}` y `{hora}` se cambian por las del momento, por ejemplo 27-12-2026 y 16:05. Admite 500 caracteres en una sola línea.
 
 Las frases quedan en `capas.propias.json`, solo en este PC y sin cifrar. No sirve para claves. Con el mismo editor se cambian los textos de Resumir, Corregir y Explicar de la capa IA. **Pendiente**: probarla en Windows.
 

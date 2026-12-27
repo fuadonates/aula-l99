@@ -36,7 +36,7 @@ ACTIONS={
     'Abrir pestaña':'plus','Comando previo':'history','Buscar texto':'text-search','Dividir panel':'panels-top-left',
     'Copiar':'copy','Pegar':'clipboard-paste',
     'Tempo −':'chevrons-left','Tempo +':'chevrons-right','Metrónomo':'drum','Compás':'music-2','Marcar tempo':'target',
-    'Parar tiempo':'circle-stop',
+    'Parar tiempo':'circle-stop','Fecha':'calendar','Hora':'clock',
     'Tocar guitarra':'guitar','Programar':'code',
     'Micrófono':'mic','Cámara':'video','Compartir':'screen-share','Levantar mano':'hand','Chat reunión':'message-circle',
     'Estado':'activity','Actualizar':'download','Historial':'history','Diferencias':'git-compare','Ramas':'git-branch',
