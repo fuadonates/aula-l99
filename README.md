@@ -50,6 +50,26 @@ Tocá dos veces el 0 para que las demás teclas cambien de función. Se abre pri
 - El 0 simple conserva su función y responde unos 0,4 segundos después, porque espera el segundo toque. Se ajusta con `doble_ms`. Las demás teclas no tienen espera.
 - Los atajos suponen la configuración de fábrica de cada programa.
 
+### Capa NUX
+
+Tocá el 0 dos veces y seguí tocándolo hasta llegar a **Capa NUX**. Controla la NUX MG-50Li por USB, sin importar qué aplicación esté al frente.
+
+| Num | Acción |
+| --- | --- |
+| 7 / 8 / 9 | Escena 1 / 2 / 3 |
+| 4 / 6 | Preset anterior / siguiente |
+| 1 / 3 | Banco anterior / siguiente, con la misma letra |
+| 5 | Abrir o cerrar el afinador |
+| 2 | Libre |
+
+- La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 la cierra.
+- El aviso muestra el preset y la escena que informa la pedalera después de cada cambio.
+- Windows entrega el puerto MIDI a un solo programa. Cerrá NUX Audio antes de usarla. La app lo suelta 3 segundos después del último cambio.
+- No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
+- Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.
+
+**Prueba del 27 de diciembre de 2026**. Fuad confirmó que la capa funciona con la pedalera conectada. Pendiente confirmar el afinador: su mensaje sale de la lista MIDI oficial.
+
 Si capas.json tiene un error, las capas se desactivan y los atajos directos siguen funcionando.
 
 **Prueba en Windows del 27 de diciembre de 2026**. En simulación funcionaron el doble clic en el 0, el cambio de capa, el cierre automático y el editor. Fuad confirmó por Bluetooth con el teclado físico el doble toque del 0, el aviso flotante, el volumen y el segundo toque del 7 con la voz activa. Pendiente probar los atajos de VS Code, REAPER y el navegador.

@@ -7,6 +7,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
+import nux
 from capas import FREE, Hud, Layers
 
 ROOT=Path(__file__).resolve().parent
@@ -17,6 +18,7 @@ user=ct.windll.user32
 events=queue.Queue()
 stop=threading.Event()
 stop.set()
+pedal=nux.Pedal(lambda text,state:events.put(('nux',(text,state))))
 
 def mapping(equipo,perfil):
     return cfg['base'] | cfg['equipos'][equipo] | cfg['perfiles'][perfil]
@@ -125,10 +127,11 @@ class App:
     layer_until=0
     pending=None
     hud=None
+    pedal_state=None
 
     def __init__(self,r):
         self.r=r
-        r.title('AULA L99  |  Mini 1.3')
+        r.title('AULA L99  |  Mini 1.4')
         r.configure(bg=BG)
         r.resizable(False,False)
         self.held=[]
@@ -351,6 +354,7 @@ class App:
 
     def disable(self):
         stop.set()
+        pedal.clear()
         self.pending=None
         self.layer=None
         if self.worker:
@@ -380,7 +384,10 @@ class App:
 
     def set_layer(self,name):
         self.layer=name
-        self.layer_until=time.monotonic()+layers.data['cierre_s']
+        self.layer_until=time.monotonic()+layers.seconds(name)
+        if name=='NUX' and not self.layer_sim:
+            self.pedal_state=None
+            pedal.send('leer')
         self.redraw(self.profile)
         self.info.config(text=f'Capa {name} · Elegí una tecla. El 0 sigue.' if name else 'Capa cerrada')
         self.update_hud()
@@ -432,7 +439,7 @@ class App:
             return
         action=self.actions.get(key,FREE)
         if action in layers.data['repetir'] or action==FREE:
-            self.layer_until=time.monotonic()+layers.data['cierre_s']
+            self.layer_until=time.monotonic()+layers.seconds(self.layer)
             self.act(key,simulate,action)
         else:
             # Se cierra antes de enviar para no salir en un recorte de pantalla.
@@ -450,7 +457,10 @@ class App:
             self.hud.show(f'{LABELS.get(name,name)} · {max(0,int(self.until-now)+1)} s',
                           f'Repetí Num {self.last} para soltar las teclas')
         elif self.layer:
-            self.hud.show(f'Capa {self.layer}',f'{max(0,int(self.layer_until-now)+1)} s',self.actions)
+            title=f'Capa {self.layer}'
+            if self.layer=='NUX' and self.pedal_state:
+                title='NUX · '+nux.describe(self.pedal_state)
+            self.hud.show(title,f'{max(0,int(self.layer_until-now)+1)} s',self.actions)
         else:
             self.hud.hide()
 
@@ -494,6 +504,8 @@ class App:
             finally:
                 self.release()
             self.info.config(text=f'Num {key} · {LABELS.get(action,action)} · Atajo enviado')
+        elif action in layers.data['nux']:
+            pedal.send(*layers.data['nux'][action])
         elif action in cfg['programas']:
             exe=Path(os.path.expandvars(cfg['programas'][action]))
             if not exe.is_file() or exe.suffix.lower()!='.exe':
@@ -513,6 +525,10 @@ class App:
                 if kind=='error':
                     self.disable()
                     self.info.config(text=value)
+                elif kind=='nux':
+                    text,state=value
+                    self.pedal_state=state or self.pedal_state
+                    self.info.config(text='NUX   /   '+text)
                 elif kind=='ok':
                     self.info.config(text='Activo · Los clics siguen siendo de prueba.')
                 elif not stop.is_set():

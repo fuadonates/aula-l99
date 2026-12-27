@@ -6,6 +6,7 @@ import server as s
 import botonera as b
 import datos
 import capas as c
+import nux
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -161,6 +162,8 @@ class Test(unittest.TestCase):
         a.press('0')
         self.assertEqual(a.layer,'Windows')
         a.press('0')
+        self.assertEqual(a.layer,'NUX')
+        a.press('0')
         self.assertIsNone(a.layer)
         self.assertEqual(self.layered('notepad.exe').layer,'Windows')
         self.assertEqual(self.layered('msedge.exe').layer,'Navegador')
@@ -207,6 +210,94 @@ class Test(unittest.TestCase):
             a.press('0')
             self.assertFalse(a.held)
             self.assertIsNone(a.pending)
+
+    def pedalera(self,slot=0,scene=0,mute=False,busy=False):
+        """Puertos MIDI falsos que responden como la MG-50Li."""
+        replies,sent,state=[],[],dict(slot=slot,scene=scene,bank=0)
+        def send(data):
+            sent.append(list(data))
+            if data==nux.ASK and not mute:
+                replies.append(([*nux.REPLY,2,state['slot']&127,state['slot']>>7,state['scene'],0,0,0,0,0xF7],0))
+            elif data[:2]==[0xBF,84]:
+                state['bank']=data[2]
+            elif data[:2]==[0xBF,85]:
+                state['slot']=state['bank']*3+data[2]
+            elif data[:2]==[0xBF,93]:
+                state['scene']=data[2]
+        midi=Mock()
+        for side in (midi.MidiIn(),midi.MidiOut()):
+            side.get_ports.return_value=['Otro','MG-50Li MIDI 1']
+        midi.MidiIn().get_message.side_effect=lambda:replies.pop(0) if replies else None
+        midi.MidiOut().send_message.side_effect=send
+        if busy:
+            midi.MidiOut().open_port.side_effect=SystemError('ocupado')
+        midi.sent=sent
+        return midi
+
+    def test_nux_actions(self):
+        for start,job,sent,text in [
+            ((0,0),('mover',-1),[[0xBF,84,98],[0xBF,85,2]],'99C · Escena 1'),
+            ((296,0),('mover',3),[[0xBF,84,0],[0xBF,85,2]],'01C · Escena 1'),
+            ((291,1),('mover',1),[[0xBF,84,97],[0xBF,85,1]],'98B · Escena 2'),
+            ((0,0),('preset','90A'),[[0xBF,84,89],[0xBF,85,0]],'90A · Escena 1'),
+            ((291,0),('escena',3),[[0xBF,93,2]],'98A · Escena 3'),
+            ((0,0),('afinador',0),[[0xB0,6,37]],'Afinador enviado'),
+            ((291,0),('leer',0),[],'98A · Escena 1')]:
+            with self.subTest(job=job):
+                midi=self.pedalera(*start)
+                self.assertEqual(nux.Port(midi).run(*job)[0],text)
+                self.assertEqual([m for m in midi.sent if m!=nux.ASK],sent)
+
+    def test_nux_failures(self):
+        midi=self.pedalera(mute=True)
+        with patch.object(nux.time,'sleep'):
+            self.assertRaises(RuntimeError,nux.Port(midi).run,'mover',1)
+        self.assertEqual(midi.sent,[nux.ASK])
+        midi=self.pedalera(busy=True)
+        self.assertRaisesRegex(RuntimeError,'ocupada',nux.Port,midi)
+        midi.MidiIn().close_port.assert_called()
+        midi=self.pedalera()
+        midi.MidiOut().get_ports.return_value=['Otro']
+        self.assertRaisesRegex(RuntimeError,'No encuentro',nux.Port,midi)
+        for bad in (['preset','00A'],['preset','9A'],['preset',5],['escena',4],['mover',0],['mover',True],['otro',1]):
+            self.assertRaises(ValueError,nux.check,bad)
+
+    def test_nux_thread(self):
+        midi,out=self.pedalera(),queue.Queue()
+        pedal=nux.Pedal(lambda *a:out.put(a),lambda:midi)
+        with patch.object(nux,'IDLE',.1):
+            for _ in range(3):
+                pedal.send('mover',1)
+            self.assertEqual([out.get(timeout=5)[1] for _ in range(3)],[(1,1),(2,1),(3,1)])
+            nux.time.sleep(.4)
+        midi.MidiIn().open_port.assert_called_once()
+        midi.MidiOut().close_port.assert_called_once()
+
+    @patch.object(b,'pedal')
+    @patch.object(b,'keyevent')
+    def test_nux_layer(self,send,pedal):
+        with patch.object(b,'foreground',return_value='notepad.exe'):
+            a=self.app()
+            for simulate in (True,False):
+                for _ in range(6 if simulate else 3):
+                    if a.layer!='NUX':
+                        a.press('0',simulate)
+                self.assertEqual(a.layer,'NUX')
+                a.press('8',simulate)
+                a.press('6',simulate)
+                self.assertEqual(a.layer,'NUX')
+                if simulate:
+                    pedal.send.assert_not_called()
+                    a.press('0',True)
+                    self.assertIsNone(a.layer)
+            self.assertEqual(pedal.send.call_args_list,[call('leer'),call('escena',2),call('mover',1)])
+            self.assertGreater(a.layer_until,b.time.monotonic()+15)
+            b.events.put(('nux',('98A · Escena 2',(291,2))))
+            a.tick()
+            self.assertEqual(a.pedal_state,(291,2))
+            a.disable()
+            pedal.clear.assert_called_once()
+        send.assert_not_called()
 
     def test_layer_editor(self):
         with tempfile.TemporaryDirectory() as folder:
