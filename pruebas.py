@@ -406,6 +406,29 @@ class Test(unittest.TestCase):
         for bad in (['preset','00A'],['preset','9A'],['preset',5],['escena',4],['mover',0],['mover',True],['otro',1]):
             self.assertRaises(ValueError,nux.check,bad)
 
+    def test_nux_back(self):
+        pedal=nux.Pedal(None)
+        with patch.object(nux.time,'monotonic') as now:
+            # Usa 41B, pasa rápido por otros y se queda en 45A. Vuelve a 41B, no al de paso.
+            for at,slot in ((0,121),(10,122),(11,123),(12,132)):
+                now.return_value=at
+                pedal.note(slot)
+            self.assertEqual(nux.label(pedal.last()),'41B')
+            # Alterna entre los dos, aunque la vuelta sea inmediata.
+            for at,slot,back in ((20,121,132),(21,132,121),(30,121,132)):
+                now.return_value=at
+                pedal.note(slot)
+                self.assertEqual(pedal.last(),back)
+        midi,out=self.pedalera(121),queue.Queue()
+        pedal=nux.Pedal(lambda *a:out.put(a),lambda:midi)
+        with patch.object(nux,'STAY',0):
+            pedal.send('volver')
+            self.assertEqual(out.get(timeout=5),('Todavía no hay un preset anterior',None))
+            self.assertEqual([m for m in midi.sent if m!=nux.ASK],[])
+            pedal.send('mover',5)
+            pedal.send('volver')
+            self.assertEqual([out.get(timeout=5)[1] for _ in range(2)],[(126,1),(121,1)])
+
     def test_nux_thread(self):
         midi,out=self.pedalera(),queue.Queue()
         pedal=nux.Pedal(lambda *a:out.put(a),lambda:midi)

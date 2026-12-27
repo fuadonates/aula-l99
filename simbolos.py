@@ -42,7 +42,7 @@ ACTIONS={
     'VS Code':'code-xml','REAPER':'audio-lines','Calculadora':'calculator',
     'Voz Claude':'mic','Chat Claude':'message-square',
     'Antigravity':'rocket','Codex':'terminal','DSH':'bot',
-    'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge',
+    'Preset ←':'chevron-left','Preset →':'chevron-right','Banco ←':'chevrons-left','Banco →':'chevrons-right','Afinador':'gauge','Último preset':'undo-2',
 }
 # Teclas y capas de una herramienta: su logo, con sus colores y proporciones.
 LOGOS={

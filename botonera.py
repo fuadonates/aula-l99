@@ -620,6 +620,11 @@ class App:
             elif key and self.layer_app:
                 looks[key]=dict(texto=program_name(self.layer_app))
             active=self.flash[0] if self.flash and now<self.flash[1] else None
+            slot=pedal.last() if self.layer=='NUX' else None
+            if slot is not None:
+                for key,name in self.actions.items():
+                    if layers.data['nux'].get(name,[''])[0]=='volver':
+                        looks[key]=looks.get(key,{})|dict(texto=f'Volver a {nux.label(slot)}')
             if self.layer=='NUX' and self.pedal_state and not active:
                 # La escena en uso queda marcada.
                 active=next((k for k,v in self.actions.items() if v==f'Escena {self.pedal_state[1]}'),None)
@@ -776,6 +781,9 @@ class App:
                     text,state=value
                     self.pedal_state=state or self.pedal_state
                     self.info.config(text='NUX   /   '+text)
+                    if not state and text!='Afinador enviado':
+                        # Un fallo o una acción sin efecto se ve en el aviso, no solo en la ventana.
+                        self.notice=('NUX',text,time.monotonic()+4)
                 elif kind=='nombre':
                     self.pedal_name=value
                 elif kind=='visor':

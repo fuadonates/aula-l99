@@ -9,6 +9,7 @@ REPLY=bytes([0xF0,0x00,0x21,0x7A,0x70,0x15,0x02])
 STORED=[0xF0,0x00,0x21,0x7A,0x70,0x0B]
 SLOTS=297
 IDLE=3
+STAY=5 # Segundos en un preset para contarlo como usado y no de paso.
 
 def label(slot):
     return f'{slot//3+1:02d}{"ABC"[slot%3]}'
@@ -24,7 +25,7 @@ def check(action):
     if kind=='preset':
         parse(value)
     elif not (type(value) is int and (kind=='escena' and 1<=value<=3 or
-              kind=='mover' and 0<abs(value)<SLOTS or kind=='afinador' and value==0)):
+              kind=='mover' and 0<abs(value)<SLOTS or kind in ('afinador','volver') and value==0)):
         raise ValueError(f'{kind} {value}')
 
 def describe(state,name=''):
@@ -51,7 +52,7 @@ class Port:
             for side in (self.input,self.output):
                 found=[i for i,n in enumerate(side.get_ports()) if 'MG-50' in n.upper() or 'MG50' in n.upper()]
                 if not found:
-                    raise RuntimeError('No encuentro la NUX. Conectala por USB y encendela.')
+                    raise RuntimeError('No encuentro la NUX. Conéctala por USB y enciéndela.')
                 if side is self.input:
                     side.ignore_types(sysex=False,timing=True,active_sense=True)
                 try:
@@ -138,6 +139,32 @@ class Pedal:
         self.load=load or self.library
         self.jobs=queue.Queue()
         self.thread=None
+        self.slot=None
+        self.since=0
+        self.used=[]
+
+    def note(self,slot):
+        """Recuerda los presets usados, del más nuevo al más viejo. Los de paso no cuentan."""
+        now=time.monotonic()
+        if slot==self.slot:
+            return
+        if self.slot is not None and now-self.since>=STAY:
+            self.used=[self.slot,*(s for s in self.used if s!=self.slot)][:8]
+        self.slot,self.since=slot,now
+
+    def last(self):
+        """Preset al que vuelve, o None si todavía no hay otro."""
+        return next((s for s in self.used if s!=self.slot),None)
+
+    def target(self,port):
+        """Lee el preset actual, que pudo cambiar con los pulsadores, y elige el anterior."""
+        now=port.state()
+        if not now:
+            raise RuntimeError('La NUX no informa su preset. No envié nada.')
+        self.note(now[0])
+        if self.last() is None:
+            raise LookupError('Todavía no hay un preset anterior')
+        return 'preset',label(self.last())
 
     @staticmethod
     def library():
@@ -171,11 +198,17 @@ class Pedal:
                 continue
             try:
                 port=port or Port(self.load())
+                if job[0]=='volver':
+                    job=self.target(port)
                 text,now=port.run(*job)
+                if now:
+                    self.note(now[0])
                 self.report(text,now)
                 if now and self.named and self.jobs.empty():
                     # Después del cambio, para no demorar los toques seguidos.
                     self.named(now[0],port.name(now[0]))
+            except LookupError as exc:
+                self.report(str(exc),None)
             except Exception as exc:
                 # Tras un fallo, los toques en espera ya no parten del preset esperado.
                 self.clear()

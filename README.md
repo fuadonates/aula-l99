@@ -164,12 +164,14 @@ Tocá el 0 dos veces y después el 2. Controla la NUX MG-50Li por USB, sin impor
 | 4 / 6 | Preset anterior / siguiente |
 | 1 / 3 | Banco anterior / siguiente, con la misma letra |
 | 5 | Abrir o cerrar el afinador |
-| 2 | Libre |
+| 2 | Volver al último preset usado |
 
 - La capa queda abierta 20 segundos desde el último toque (`cierre_s`). El 0 vuelve al menú.
 - El aviso muestra el preset, su nombre y la escena que informa la pedalera después de cada cambio. El nombre se lee del preset guardado, sin escribir nada. Si no llega, queda solo el número. Comprobado con la pedalera el 27 de diciembre de 2026.
 - Windows entrega el puerto MIDI a un solo programa. Cerrá NUX Audio antes de usarla. La app lo suelta 3 segundos después del último cambio.
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
+- El 2 alterna entre dos presets. Cuenta como usado el que estuvo 5 segundos o más, así no vuelve a los que pasaste de largo. La tecla muestra a cuál vuelve, por ejemplo **Volver a 41B**. Empieza sin historial cada vez que se abre la app, y lo que cambies con los pulsadores lo nota al abrir la capa. **Pendiente**: probarlo con la pedalera.
+- Si la pedalera no responde, el aviso muestra el motivo.
 - Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.
 
 **Prueba del 27 de diciembre de 2026**. Fuad confirmó que la capa funciona con la pedalera conectada y que el 5 abre el afinador.

@@ -8,9 +8,11 @@ parte después de la 1.0.0.
 ### Nuevo
 
 - Capa Terminal, para Windows Terminal. Ninguna tecla ejecuta comandos (PR 18).
+- En la capa NUX, el 2 vuelve al último preset usado (PR 19).
 
 ### Mejoras
 
+- El aviso muestra el motivo si la NUX no responde (PR 19).
 - El menú muestra nombres legibles de los programas, como Bloc de notas (PR 18).
 - El 7 del menú ya no queda vacío: vuelve a la última aplicación con capa, o
   muestra el nombre del programa al frente (PR 17).

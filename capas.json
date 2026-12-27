@@ -134,7 +134,7 @@
         "5": "Afinador",
         "6": "Preset →",
         "1": "Banco ←",
-        "2": "Libre",
+        "2": "Último preset",
         "3": "Banco →"
       }
     },
@@ -302,7 +302,8 @@
     "Preset →": ["mover", 1],
     "Banco ←": ["mover", -3],
     "Banco →": ["mover", 3],
-    "Afinador": ["afinador", 0]
+    "Afinador": ["afinador", 0],
+    "Último preset": ["volver", 0]
   },
   "acciones": {
     "Antigravity": ["acceso", "Antigravity"],
@@ -355,6 +356,7 @@
     "Banco ←",
     "Banco →",
     "Afinador",
+    "Último preset",
     "Maximizar",
     "Achicar",
     "Ventana ←",
