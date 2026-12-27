@@ -86,7 +86,7 @@ class Library:
         if action=='open' and uid=='aula':
             if existing('AULA L99  |  Gemelo 3D') or existing('AULA L99  |  Mini 1.2'):
                 return
-            subprocess.Popen([str(AULA/'.venv/Scripts/pythonw.exe'),str(p)],cwd=AULA)
+            subprocess.Popen([str(AULA/'.venv/Scripts/pythonw.exe'),str(p),'--gemelo'],cwd=AULA)
         elif action=='open' and uid=='scarlett':
             subprocess.Popen([str(AULA/'.venv/Scripts/pythonw.exe'),str(p.parent/'solo.py')],cwd=p.parent)
         elif action=='open' and uid=='nux':

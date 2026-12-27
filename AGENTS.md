@@ -9,7 +9,7 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
 | Archivo | Función |
 | --- | --- |
 | `botonera.py`, `gemelo.py`, `visor/` | Gemelo 3D y atajos del Mini Numpad |
-| `bandeja.py`, `iconos/` | Ícono junto al reloj, inicio con Windows y estado recordado en `estado.json`, fuera de Git |
+| `bandeja.py`, `iconos/` | Ícono junto al reloj, inicio con Windows y confirmación guardada en `estado.json`, fuera de Git |
 | `perfiles.json` | Equipos, perfiles, programas y teclas |
 | `capas.py`, `capas.json` | Capas del doble 0, aviso flotante y atajos de cada capa |
 | `nux.py` | Preset, escena y afinador de la NUX MG-50Li por USB MIDI |

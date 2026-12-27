@@ -283,7 +283,7 @@ class App:
             if not error:
                 self.hide()
                 return
-            self.disable(keep=True)
+            self.disable()
             self.r.deiconify()
             self.info.config(text='Error 3D. Revisá preview/gemelo.log')
             return
@@ -301,7 +301,7 @@ class App:
             self.previous=data
 
     def probe(self):
-        self.disable(keep=True)
+        self.disable()
         window=tk.Toplevel(self.r)
         window.title('AULA L99 | Prueba local')
         tk.Label(window,text='Con Bloq Num encendido, tocá 7 en el Mini Numpad.\nSolo se muestran números y teclas de navegación.\nSin atajos globales ni activación de voz.',padx=22,pady=14).pack()
@@ -355,10 +355,7 @@ class App:
                 self.reserve_home(False)
         self.info.config(text=f'Num {self.last} · Teclas liberadas' if getattr(self,'last',None) else 'Teclas liberadas')
 
-    def disable(self,keep=False):
-        # keep conserva lo recordado: cerrar o fallar no es una orden de apagar.
-        if not keep:
-            state.set(activo=False)
+    def disable(self):
         stop.set()
         pedal.clear()
         self.pending=None
@@ -381,7 +378,7 @@ class App:
             self.set_layer(None)
         if not confirmed and not messagebox.askokcancel('Activar atajos globales','Se reservarán las teclas asignadas del numpad de todos los teclados, también con Ctrl o Ctrl+Mayús. Durante la voz del 7, Ctrl+Inicio y Ctrl+Mayús+Inicio también la detienen. Los atajos de voz pueden activar el micrófono. Usá Bloq Num encendido.'):
             return
-        state.set(aceptado=True,activo=True)
+        state.set(aceptado=True)
         stop.clear()
         self.commands=queue.Queue()
         self.worker=threading.Thread(target=listen,args=(list(self.actions),self.commands),daemon=True)
@@ -553,7 +550,7 @@ class App:
             while not events.empty():
                 kind,value,*when=events.get_nowait()
                 if kind=='error':
-                    self.disable(keep=True)
+                    self.disable()
                     self.info.config(text=value)
                     if self.tray:
                         self.tray.notify(value+'. El Mini Numpad quedó apagado.')
@@ -591,7 +588,7 @@ class App:
             self.close()
 
     def close(self):
-        self.disable(keep=True)
+        self.disable()
         if self.tray:
             self.tray.stop()
         if getattr(self,'viewer',None):
@@ -619,12 +616,19 @@ def main():
         except OSError:
             app.tray.notify('No se pudo configurar el inicio con Windows.')
     app.tray.start_on=autostart()
-    if hidden and app.tray.window:
-        root.withdraw()
+    accepted=state['aceptado']
+    if '--gemelo' in sys.argv or not app.tray.window or not (accepted or hidden):
+        if '--mini' not in sys.argv:
+            app.open_viewer()
     elif '--mini' not in sys.argv:
-        app.open_viewer()
-    if state['aceptado'] and state['activo']:
+        root.withdraw()
+    if accepted:
+        # Arranca activo, pero solo si ya se aceptó una vez el aviso del micrófono.
         app.switch(confirmed=True)
+        if not win32api.GetKeyState(144)&1:
+            app.tray.notify('Bloq Num está apagado. Encendelo para usar el Mini Numpad.')
+        elif not hidden:
+            app.tray.notify('Mini Numpad activo en segundo plano. Clic derecho en el ícono para abrir el gemelo.')
     root.mainloop()
 
 if __name__=='__main__':

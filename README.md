@@ -1,6 +1,6 @@
 # AULA L99 para Windows
 
-Abrí [Iniciar.cmd](Iniciar.cmd). El programa arranca en el gemelo Three.js en simulación. Elegí Vivobook o Escritorio. El equipo queda guardado en [perfiles.json](perfiles.json). El modo Auto sigue la ventana activa, con Música en REAPER y Trabajo en las demás aplicaciones.
+Abrí [Iniciar.cmd](Iniciar.cmd). La primera vez arranca en el gemelo Three.js en simulación. Después de activar una vez el Mini Numpad, arranca activo y en segundo plano. Elegí Vivobook o Escritorio. El equipo queda guardado en [perfiles.json](perfiles.json). El modo Auto sigue la ventana activa, con Música en REAPER y Trabajo en las demás aplicaciones.
 
 ## Gemelo 3D para Windows
 
@@ -34,8 +34,9 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 - **Clic:** apaga o activa el Mini Numpad. Mientras está activado, los numpads no escriben números.
 - **Clic derecho:** abre el gemelo 3D o el modo mini, cambia **Iniciar con Windows** y permite **Salir**.
 - La primera vez que se abre, la app se agrega al inicio de Windows del usuario actual. Arranca sin ventana.
-- Recuerda en `estado.json` si quedó activado, incluso al salir o reiniciar. Solo lo hace después de aceptar una vez el aviso del micrófono.
-- Abrir la app por segunda vez muestra la que ya está en marcha.
+- Siempre arranca con el Mini Numpad activado y sin ventana, aunque lo hayas apagado antes de salir. La primera vez hay que aceptar el aviso del micrófono. Esa aceptación se guarda en `estado.json`.
+- Bloq Num tiene que estar encendido. Si está apagado al arrancar, la app avisa.
+- Abrir la app cuando ya está en marcha muestra el gemelo 3D. `botonera.py --gemelo` lo abre desde el arranque.
 
 **Pendiente**: probar la bandeja y el inicio automático en Windows.
 

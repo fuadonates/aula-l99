@@ -307,11 +307,11 @@ class Test(unittest.TestCase):
     def test_state(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'estado.json'
-            for text in ('','{','[]','{"activo":"sí"}'):
+            for text in ('','{','[]','{"aceptado":"sí"}'):
                 path.write_text(text,encoding='utf8')
-                self.assertFalse(bandeja.State(path)['activo'])
-            bandeja.State(path).set(activo=True)
-            self.assertTrue(bandeja.State(path)['activo'])
+                self.assertFalse(bandeja.State(path)['aceptado'])
+            bandeja.State(path).set(aceptado=True)
+            self.assertTrue(bandeja.State(path)['aceptado'])
 
     @patch.object(b.threading,'Thread')
     @patch.object(b,'foreground',return_value='')
@@ -329,7 +329,6 @@ class Test(unittest.TestCase):
                 a.tray.clicks.put('alternar')
                 a.tick()
                 self.assertEqual(b.stop.is_set(),not active)
-                self.assertEqual(b.state['activo'],active)
                 a.tray.show.assert_called_with(active)
             ask.assert_called_once()
             a.hide()
@@ -338,20 +337,23 @@ class Test(unittest.TestCase):
             a.tray.clicks.put('salir')
             a.tick()
             self.assertTrue(b.stop.is_set())
-            self.assertTrue(b.state['activo'])
+            self.assertTrue(b.state['aceptado'])
             a.r.destroy.assert_called_once()
 
     def test_start(self):
-        for argv,accepted,first in [([],True,True),(['--bandeja'],True,False),(['--bandeja'],False,False)]:
+        for argv,accepted,first,viewer in [([],False,True,True),([],True,False,False),(['--gemelo'],True,False,True),
+                (['--bandeja'],True,False,False),(['--bandeja'],False,False,False),(['--mini'],True,False,False)]:
             with self.subTest(argv=argv,accepted=accepted), tempfile.TemporaryDirectory() as folder:
                 state=bandeja.State(Path(folder)/'e.json')
-                state.set(aceptado=accepted,activo=True,inicio=not first)
+                state.set(aceptado=accepted,inicio=not first)
                 with patch.object(b,'state',state),patch.object(sys,'argv',['botonera.py',*argv]), \
                         patch.object(b,'first_instance',return_value=True),patch.object(b,'set_autostart') as auto, \
-                        patch.object(b,'autostart'),patch.object(b,'Tray'),patch.object(b.tk,'Tk'),patch.object(b,'App') as App:
+                        patch.object(b.win32api,'GetKeyState',return_value=1),patch.object(b,'autostart'), \
+                        patch.object(b,'Tray'),patch.object(b.tk,'Tk') as Tk,patch.object(b,'App') as App:
                     b.main()
                 self.assertEqual(auto.called,first)
-                self.assertEqual(App().open_viewer.called,not argv)
+                self.assertEqual(App().open_viewer.called,viewer)
+                self.assertEqual(Tk().withdraw.called,not viewer and argv!=['--mini'])
                 self.assertEqual(App().switch.called,accepted)
         with patch.object(sys,'argv',['botonera.py']),patch.object(b,'first_instance',return_value=False),patch.object(b.tk,'Tk') as Tk:
             b.main()
