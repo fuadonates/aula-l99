@@ -68,7 +68,7 @@ Tocá el 0 dos veces y seguí tocándolo hasta llegar a **Capa NUX**. Controla l
 - No guarda nada en la pedalera. Cambiar de preset descarta las ediciones sin guardar, igual que con los pulsadores.
 - Para un preset fijo, agregá en la sección `nux` de capas.json una línea como `"Solo": ["preset", "90A"]` y asignala desde **Editar capas**.
 
-**Pendiente con la pedalera**: probar la capa completa. Los mensajes de preset, escena y lectura de estado se comprobaron en el proyecto nux-mg50li-mcp con firmware V1.1.1. El del afinador sale de la lista MIDI oficial y no se ha comprobado.
+**Prueba del 27 de diciembre de 2026**. Fuad confirmó que la capa funciona con la pedalera conectada. Pendiente confirmar el afinador: su mensaje sale de la lista MIDI oficial.
 
 Si capas.json tiene un error, las capas se desactivan y los atajos directos siguen funcionando.
 
