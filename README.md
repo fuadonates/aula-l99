@@ -36,7 +36,8 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 - La primera vez que se abre, la app se agrega al inicio de Windows del usuario actual. Arranca sin ventana.
 - Siempre arranca con el Mini Numpad activado y sin ventana, aunque lo hayas apagado antes de salir. La primera vez hay que aceptar el aviso del micrófono. Esa aceptación se guarda en `estado.json`.
 - Bloq Num tiene que estar encendido. Si está apagado al arrancar, la app avisa.
-- Abrir la app cuando ya está en marcha muestra el gemelo 3D. `botonera.py --gemelo` lo abre desde el arranque.
+- Después de un `git pull`, `Iniciar.cmd` cierra la copia abierta, suelta sus teclas y arranca la versión nueva. También reinicia si cambió capas.json. **Pendiente**: comprobarlo en Windows.
+- Si no hay cambios, abrir la app cuando ya está en marcha muestra el gemelo 3D. `botonera.py --gemelo` lo abre desde el arranque.
 
 **Pendiente**: probar la bandeja y el inicio automático en Windows.
 

@@ -372,6 +372,42 @@ class Test(unittest.TestCase):
             b.main()
             Tk.assert_not_called()
 
+    def test_replace_old_copy(self):
+        api,gui,event,proc=Mock(),Mock(),Mock(),Mock()
+        proc.GetWindowThreadProcessId.return_value=(1,77)
+        old=Mock()
+        old.create_time.return_value=100
+        old.cmdline.return_value=['pythonw.exe','botonera.py']
+        timeout=bandeja.psutil.TimeoutExpired(4)
+        with patch.dict(sys.modules,win32api=api,win32gui=gui,win32event=event,win32process=proc), \
+                patch.object(bandeja.psutil,'Process',return_value=old),patch.object(bandeja.time,'sleep'), \
+                patch.object(bandeja,'outdated') as outdated:
+            def run(show,stale,errors,wait=None,name='botonera.py'):
+                gui.reset_mock()
+                old.kill.reset_mock()
+                api.keybd_event.reset_mock()
+                api.GetLastError.side_effect=errors
+                outdated.return_value=stale
+                old.wait.side_effect=wait
+                old.cmdline.return_value=['pythonw.exe',name]
+                return bandeja.first_instance(show),[c[0][1] for c in gui.PostMessage.call_args_list],old.kill.called
+            self.assertEqual(run(True,True,[0]),(True,[],False))
+            self.assertEqual(run(True,False,[183]),(False,[bandeja.WM_OPEN],False))
+            self.assertEqual(run(False,True,[183]),(False,[],False))
+            self.assertEqual(run(True,True,[183,183,0]),(True,[bandeja.WM_EXIT],False))
+            self.assertTrue(bandeja.first_instance.replaced)
+            api.keybd_event.assert_not_called()
+            self.assertEqual(run(True,True,[183,0],[timeout,None]),(True,[bandeja.WM_EXIT],True))
+            self.assertTrue(all(c[0][2]&2 for c in api.keybd_event.call_args_list))
+            self.assertEqual(run(True,True,[183],[timeout],'otra.py')[::2],(False,False))
+        newest=max(p.stat().st_mtime for p in bandeja.app_files())
+        self.assertTrue(bandeja.outdated(newest-1))
+        self.assertFalse(bandeja.outdated(newest))
+        t=bandeja.Tray.__new__(bandeja.Tray)
+        t.clicks=queue.Queue()
+        t.on_exit()
+        self.assertEqual(t.clicks.get(),'salir')
+
     def test_tray_icon(self):
         t=bandeja.Tray.__new__(bandeja.Tray)
         t.clicks,t.gui,t.window,t.icons=queue.Queue(),Mock(error=OSError),5,[10,11]
