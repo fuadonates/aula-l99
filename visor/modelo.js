@@ -192,7 +192,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>press(e.code,false))
 window.addEventListener('blur',()=>{
  for(const k of down)press(k,false)
- if(!state.held?.length)el('event').textContent='Enfocá el visor para probar'
+ if(!state.held?.length)el('event').textContent='Enfoca el visor para probar'
 })
 const ray=new T.Raycaster(),pointer=new T.Vector2()
 let start
@@ -222,14 +222,16 @@ function fit(){
  renderer.setSize(r.width,r.height,false)
  camera.aspect=r.width/r.height;camera.updateProjectionMatrix()
  const close=view==='display',angled=view==='perspective'
- const dist=Math.max(close?6.6:angled?10.4:9,(close?5.2:23.4)/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360))
- controls.target.set(close?sx:0,close?sy:0,.2)
+ const dist=Math.max(close?5.9:angled?10.4:9,(close?5.2:23.4)/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360))
+ // De cerca, el borde derecho del teclado queda junto al de la ventana si sobra ancho.
+ const half=dist*Math.tan(camera.fov*Math.PI/360)*camera.aspect
+ controls.target.set(close?Math.min(sx,Math.max(0,sx+2.3-half)):0,close?sy:0,.2)
  camera.position.set(angled?1.25:0,angled?-8:-.01,angled?13:10).setLength(dist).add(controls.target)
  controls.update();draw()
 }
 new ResizeObserver(fit).observe(canvas.parentElement)
 document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{
- view=btn.dataset.view
+ view=btn.dataset.view;document.body.classList.toggle('close',view==='display')
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
  fit()
 })

@@ -312,6 +312,18 @@ class Test(unittest.TestCase):
             a.act('1',False,'Recorte')
             self.assertIsNone(a.notice)
 
+    def test_viewer_deck_memory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'estado.json'
+            state=bandeja.State(path)
+            self.assertTrue(state['capas'])
+            with patch.object(b,'state',state):
+                a=self.app()
+                a.handle_view('vista','teclado')
+                self.assertFalse(bandeja.State(path)['capas'])
+                a.handle_view('vista','capas')
+                self.assertTrue(bandeja.State(path)['capas'])
+
     def test_practice_memory(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'estado.json'
