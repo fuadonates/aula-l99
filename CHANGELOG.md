@@ -5,6 +5,11 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Mejoras
+
+- El aviso dice cuándo se apaga Bloq Num, que deja sin efecto el Mini Numpad
+  (PR 37).
+
 ## 1.0.2 (27-12-2026)
 
 Reúne los PR 27 a 36. Pendiente: probarla en el PC antes de crear la etiqueta.

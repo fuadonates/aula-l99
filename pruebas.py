@@ -296,6 +296,20 @@ class Test(unittest.TestCase):
             self.assertEqual((a.layer,practice.on,practice.ends),(None,False,None))
             practice.play.assert_called_with(None)
 
+    def test_num_lock(self):
+        a=self.app()
+        b.stop.clear()
+        self.addCleanup(b.stop.set)
+        with patch.object(b.win32api,'GetKeyState') as lock:
+            def read(value):
+                lock.return_value,a.notice=value,None
+                a.watch_lock()
+                return bool(a.notice)
+            # Apagado desde el principio ya lo avisa el arranque.
+            self.assertEqual([read(v) for v in (0,1,1,0,0,1,-127,-128)],[False,False,False,True,False,False,False,True])
+            b.stop.set()
+            self.assertEqual([read(1),read(0)],[False,False])
+
     def test_sheet_key(self):
         a=self.layered('')
         a.open_sheet=Mock()
