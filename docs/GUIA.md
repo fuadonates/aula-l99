@@ -307,7 +307,7 @@ Las muestras locales de `preview/demo` son una tarjeta para foto, un fondo y una
 
 ## Manual y fotos
 
-El manual del fabricante y las fotos de la unidad no están en el repositorio. Si los tienes, guárdalos como `docs/AULA_L99_Manual.pdf` y en `docs/fotos/`: el menú **•••** del gemelo los abre desde ahí.
+El manual del fabricante y las fotos de la unidad no están en el repositorio. Si los tienes, guárdalos como `docs/AULA_L99_Manual.pdf` y en `docs/fotos/`: el menú **•••** del gemelo los abre desde ahí. Si falta alguno, la app dice dónde va.
 
 ## Procedencia
 

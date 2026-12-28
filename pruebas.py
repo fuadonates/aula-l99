@@ -1415,6 +1415,18 @@ class Test(unittest.TestCase):
         for bad in ('','..\\x','c:x'):
             self.assertRaises(ValueError,acciones.check,['acceso',bad])
 
+    def test_missing_document(self):
+        a=self.app()
+        with tempfile.TemporaryDirectory() as folder,patch.object(b,'ROOT',Path(folder)),\
+                patch.object(b.os,'startfile',create=True) as start:
+            a.open_document('Manual')
+            start.assert_not_called()
+            self.assertIn('docs/AULA_L99_Manual.pdf',a.notice[1])
+            (Path(folder)/'docs').mkdir()
+            (Path(folder)/'docs/AULA_L99_Manual.pdf').touch()
+            a.open_document('Manual')
+            start.assert_called_once_with(Path(folder)/'docs/AULA_L99_Manual.pdf')
+
     def test_action_details(self):
         api=Mock()
         api.SendInput.side_effect=lambda n,inputs,size:n

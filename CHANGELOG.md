@@ -38,6 +38,8 @@ parte después de la 1.0.0.
 
 ### Correcciones
 
+- Los botones Manual, Fotos y Vista previa dicen dónde va el archivo si no está en el PC.
+  Antes mostraban "Algo falló".
 - Cerrar o reiniciar la app ya no deja un error inofensivo en el registro.
 - Si una ventana se cierra justo cuando la app la consulta, ya no aparece "Algo
   falló". El error se encontró al correr las pruebas en el Windows de Fuad.
