@@ -1658,6 +1658,11 @@ class Test(unittest.TestCase):
             self.assertFalse(s.mostrar_imagen('test.png')['enviado'])
             self.assertFalse(s.subir_gif('test.gif')['enviado'])
             self.assertRaises(ValueError,s.source,'../server.py')
+            # Windows puede nombrar la misma carpeta de otra forma, como RUNNER~1.
+            (s.MEDIA/'sub').mkdir()
+            with patch.object(s,'MEDIA',s.MEDIA/'sub'/'..'):
+                self.assertEqual(s.source('test.png').name,'test.png')
+                self.assertRaises(ValueError,s.source,'../server.py')
             with patch.dict(os.environ,L99_FLASH='0',L99_RTC='0'):
                 self.assertRaises(PermissionError,s.mostrar_texto,'Test',enviar=True)
                 self.assertRaises(PermissionError,s.sync_hora,True)

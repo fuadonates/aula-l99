@@ -40,7 +40,7 @@ class SinRespuesta(IOError):
 
 def guard(kind):
     if os.getenv('L99_'+kind) != '1':
-        raise PermissionError(f'Envío desactivado. Revisá L99_{kind} en README.md')
+        raise PermissionError(f'Envío desactivado. Revisá L99_{kind} en docs/GUIA.md')
 
 @mcp.tool()
 def estado() -> dict:
@@ -51,7 +51,7 @@ def estado() -> dict:
 
 def source(name):
     path=(MEDIA/name).resolve()
-    if path.parent!=MEDIA or name!=path.name or ':' in name or not path.is_file():
+    if path.parent!=MEDIA.resolve() or name!=path.name or ':' in name or not path.is_file():
         raise ValueError('Usá un nombre de archivo de la carpeta media')
     if path.stat().st_size>25_000_000:
         raise ValueError('Máximo 25 MB')
