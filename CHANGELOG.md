@@ -5,6 +5,12 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Mejoras
+
+- Editar capas muestra una lista con el nombre de cada capa, agrupada por página
+  del menú y con el número que la abre. Antes era una fila de íconos sin nombre.
+  El teclado 3D ya no sale cortado y los colores quedan a la vista.
+
 ### Correcciones
 
 - Práctica vuelve a sonar a tempo fijo. Si Entrenador recordaba una subida, el
