@@ -5,8 +5,15 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+## 1.0.3 (27-12-2026)
+
+Reúne los PR 37 a 47, menos el 41, que se cerró sin fusionar. Pendiente: probarla
+en el PC antes de crear la etiqueta.
+
 ### Correcciones
 
+- Si un cambio propio de las capas deja de servir, se conservan los demás. Antes
+  se dejaban de usar todos y el motivo solo se veía en la ventana mini (PR 47).
 - Desconectar la NUX justo después de usarla ya no deja la capa NUX sin respuesta
   hasta reiniciar la app (PR 46).
 - Si otro programa ocupa un número, el resto del Mini Numpad sigue funcionando y

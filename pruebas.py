@@ -330,6 +330,32 @@ class Test(unittest.TestCase):
             path.write_text('{"aceptado":true,"practica":[1]}')
             self.assertEqual((bandeja.State(path)['practica'],bandeja.State(path)['aceptado']),({},True))
 
+    def test_rescue(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_bytes((b.ROOT/'capas.json').read_bytes())
+            own=path.with_name('capas.propias.json')
+            own.write_text(json.dumps({
+                'capas':{'Textos':{'teclas':{'7':'Saludo','8':'Ya no existe'}},'Mía':{'app':'','teclas':{'7':'Recorte'}},'NUX':{'fija':True}},
+                'acciones':{'Saludo':['texto','Hola']},'estilo':{'NUX':{'color':'#ffffff'},'Vieja':{'icono':'star'}}}),encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            self.assertIsNone(l.error)
+            self.assertEqual((l.actions('Textos')['7'],l.actions('Textos')['8']),('Saludo',c.FREE))
+            self.assertEqual((l.actions('Mía')['7'],l.pinned('NUX'),l.look('NUX')[1]),('Recorte',True,'#ffffff'))
+            self.assertIn('Textos teclas 8, Vieja icono',l.warning)
+            # Archivo ilegible: vale la copia más nueva que se pueda leer.
+            own.write_bytes(b'\0'*40)
+            path.with_name('capas.propias.2026-12-25.json').write_text('{"capas":{"NUX":{"fija":true}}}')
+            path.with_name('capas.propias.2026-12-26.json').write_text('{')
+            l=c.Layers(path,b.cfg)
+            self.assertTrue(l.pinned('NUX'))
+            self.assertIn('copia 2026-12-25',l.warning)
+            path.with_name('capas.propias.2026-12-25.json').unlink()
+            l=c.Layers(path,b.cfg)
+            self.assertIn('ni sus copias',l.error)
+            self.assertEqual(l.menu()['8'],'Windows')
+            self.assertRaises(ValueError,l.hold,'NUX',0)
+
     def test_nux_unplugged(self):
         midi,out=self.pedalera(),b.queue.Queue()
         midi.MidiIn().close_port.side_effect=OSError('sin USB')
@@ -1393,10 +1419,13 @@ class Test(unittest.TestCase):
             own=l.own_path
             own.write_text('{"menu":{"8":"Nada"}}',encoding='utf8')
             broken=c.Layers(path,b.cfg)
-            self.assertIn('capas.propias.json',broken.error)
+            self.assertIn('No se pudo usar: 8.',broken.warning)
             self.assertEqual(broken.menu()['8'],'Windows')
-            self.assertRaises(ValueError,broken.style,'Apps','2','star')
+            # Mirar no cambia el archivo, y al editar queda el anterior aparte.
             self.assertIn('Nada',own.read_text(encoding='utf8'))
+            broken.style('Apps','2','star')
+            self.assertIn('Nada',own.with_name('capas.propias.con-error.json').read_text(encoding='utf8'))
+            self.assertFalse(c.Layers(path,b.cfg).warning)
 
     def test_second_page(self):
         with patch.object(b,'foreground',return_value='notepad.exe'),patch.object(b.time,'monotonic',return_value=10) as now, \

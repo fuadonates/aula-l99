@@ -254,8 +254,8 @@ class App:
         self.build()
         r.protocol('WM_DELETE_WINDOW',self.hide)
         self.hud=Hud(r,user)
-        if layers.error:
-            self.info.config(text=layers.error)
+        if layers.error or layers.warning:
+            self.info.config(text=layers.error or layers.warning)
         self.tick()
 
     def build(self):
@@ -940,6 +940,7 @@ class App:
             threading.Thread(target=self.open_sheet,daemon=True).start()
         elif name=='revisar':
             items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load,autostart())
+            items.insert(0,(not (layers.error or layers.warning),'Tus capas',layers.error or layers.warning))
             messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items,not stop.is_set()))
         elif name=='reiniciar':
             # La copia nueva carga primero y después cierra esta. Si no puede abrir, esta sigue.
@@ -1114,6 +1115,9 @@ def main():
         except OSError:
             app.tray.notify('No se pudo configurar el inicio con Windows.')
     update_autostart()
+    if layers.error or layers.warning:
+        # Si queda escondido, parece que las capas se borraron solas.
+        app.tray.notify(layers.error or layers.warning)
     accepted=state['aceptado']
     if '--gemelo' in sys.argv or not app.tray.window or not (accepted or hidden):
         if '--mini' not in sys.argv:
