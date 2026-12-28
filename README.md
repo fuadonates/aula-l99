@@ -5,6 +5,7 @@ Abrí [Iniciar.cmd](Iniciar.cmd). La primera vez arranca en el gemelo Three.js e
 ## Gemelo 3D para Windows
 
 - Arrastrá para rotar y usá la rueda para acercar. **3D** restablece el encuadre. **Superior** muestra la distribución. **Panel** acerca el Mini Numpad virtual. Los clics son de prueba. El 0 cambia el perfil.
+- Bajo el teclado se ven las teclas en uso y todas las capas con el número que las abre. Un clic en una capa la muestra ahí y en el teclado 3D, sin abrirla en el numpad. **Volver**, o un toque real, muestra otra vez lo que está en uso. **Pendiente**: probar en el PC el tamaño inicial de la ventana, que se ajusta al alto de la pantalla.
 - **Probar teclas** desactiva los atajos y muestra códigos VK en la ventana enfocada. Las teclas comunes se iluminan mientras el visor tiene foco. Pueden proceder de cualquier teclado de Windows. No se guarda un historial.
 - **Activar Mini Numpad** pide confirmación. En modo activo, las pulsaciones registradas por Windows se reflejan también con el visor en segundo plano. El 7 intenta mantener Ctrl derecho y Mayús derecha. El 9 abre el chat rápido. La indicación de teclas pulsadas no confirma que Claude esté escuchando.
 - **•••** abre el manual, las fotos, la carpeta de vistas previas o el modo mini. Volvé al gemelo con **Vista 3D**. Cerrar cualquiera de las dos ventanas deja la app junto al reloj. Para arrancar directamente en modo mini usá `.\.venv\Scripts\pythonw.exe botonera.py --mini`.

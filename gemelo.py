@@ -38,14 +38,24 @@ def symbols():
     return dict(font=encode(s.FOLDER/'simbolos.ttf'),codes=s.CODES,actions=s.ACTIONS,layers=s.LAYERS,text=s.TEXT,
         logos=s.LOGOS,white=[*s.WHITE],files={n:encode(s.FOLDER/'logos'/n) for n in set(s.LOGOS.values())},default=s.DEFAULT)
 
+def size():
+    """Medida inicial de la ventana. En un portátil al 175 % la de siempre no cabía de alto."""
+    import pantalla
+    try:
+        width,height=pantalla.room()
+    except (AttributeError,OSError):
+        return 1080,800
+    return max(640,min(1080,width-16)),max(480,min(800,height-16))
+
 def run():
     import webview
     class Controls:
         def command(self,cmd,arg=''):
             if isinstance(cmd,str) and isinstance(arg,str) and len(arg)<=2000:
                 print('L99:'+json.dumps([cmd,arg]),flush=True)
+    width,height=size()
     window=webview.create_window('Mini Numpad L99  |  Gemelo 3D',str(ROOT/'visor/index.html'),
-        js_api=Controls(),width=1000,height=800,min_size=(640,480),background_color='#e9dcc4')
+        js_api=Controls(),width=width,height=height,min_size=(640,480),background_color='#e9dcc4')
     closed=threading.Event()
     window.events.closed+=closed.set
 
