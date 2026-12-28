@@ -296,6 +296,22 @@ class Test(unittest.TestCase):
             self.assertEqual((a.layer,practice.on,practice.ends),(None,False,None))
             practice.play.assert_called_with(None)
 
+    def test_admin_window(self):
+        a=self.layered('')
+        a.set_layer(None)
+        with patch.object(b.win32gui,'GetForegroundWindow',return_value=5) as front, \
+                patch.object(acciones,'shielded',return_value=True) as look:
+            b.shielded.last=None,False
+            self.addCleanup(setattr,b.shielded,'last',(None,False))
+            for action,warned in (('Recorte',True),('Fecha',True),('GitHub',False),('5 min',False)):
+                with patch.object(a,'run_action',return_value=''):
+                    a.act('1',False,action)
+                self.assertEqual(bool(a.notice),warned,action)
+            look.assert_called_once()
+            front.return_value,look.side_effect=6,OSError
+            a.act('1',False,'Recorte')
+            self.assertIsNone(a.notice)
+
     def test_late_press(self):
         a=self.app()
         b.stop.clear()

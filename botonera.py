@@ -47,6 +47,19 @@ def foreground():
 
 foreground.last=None,''
 
+def shielded():
+    """La ventana al frente no recibe atajos de esta app. Se consulta una vez por ventana."""
+    window=win32gui.GetForegroundWindow()
+    if shielded.last[0]!=window:
+        try:
+            pid=win32process.GetWindowThreadProcessId(window)[1]
+            shielded.last=window,bool(pid) and acciones.shielded(pid)
+        except Exception:
+            # Es solo un aviso: si no se puede saber, no se dice nada.
+            shielded.last=window,False
+    return shielded.last[1]
+shielded.last=None,False
+
 def front_title():
     try:
         return win32gui.GetWindowText(win32gui.GetForegroundWindow())
@@ -846,6 +859,10 @@ class App:
             self.info.config(text=f'Prueba · Num {key}   /   {action}')
             return
         self.info.config(text=f'Num {key}   /   {action}')
+        kind=layers.data['acciones'].get(action,[''])[0]
+        if (action in cfg['mantener'] or action in cfg['atajos'] or action in layers.data['atajos'] or
+                kind in (*acciones.WRITES,'pasos','reunion')) and shielded():
+            self.notice=('Puede que no llegue','Esta ventana está abierta como administrador',time.monotonic()+4)
         if action in cfg['mantener']:
             if key=='7' and 161 in cfg['mantener'][action]:
                 self.reserve_home(True)

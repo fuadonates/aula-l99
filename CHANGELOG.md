@@ -12,6 +12,8 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- El aviso dice cuándo la ventana al frente está abierta como administrador y
+  Windows puede descartar el atajo (PR 39).
 - El aviso dice cuándo se apaga Bloq Num, que deja sin efecto el Mini Numpad
   (PR 37).
 
