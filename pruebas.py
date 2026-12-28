@@ -22,6 +22,41 @@ b.state=bandeja.State(Path(tempfile.mkdtemp())/'estado.json')
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+def setUpModule():
+    """Ninguna prueba teclea, abre programas, suena ni cambia Windows. Si una lo intenta, falla."""
+    import importlib, subprocess, webbrowser
+    def block(name):
+        def stop(*args,**kw):
+            # La app atrapa algunos errores: se anota para fallar igual al final.
+            import traceback
+            tried.append(name+' en '+next((f.name for f in traceback.extract_stack() if f.name.startswith('test_')),'?'))
+            raise AssertionError('Una prueba intentó usar '+name)
+        return stop
+    tried=[]
+    popen=subprocess.Popen
+    class Launch(popen):
+        def __init__(self,args,*rest,**kw):
+            if 'server.py' not in str(args):
+                block('Popen '+str(args)[:80])()
+            super().__init__(args,*rest,**kw)
+    targets=[(os,'startfile'),(webbrowser,'open')]
+    for module,names in (('win32api',['keybd_event','mouse_event']),('win32gui',['SetForegroundWindow','Shell_NotifyIcon']),
+            ('winsound',['PlaySound','Beep']),('rtmidi',['MidiIn','MidiOut']),('winreg',['CreateKey','SetValueEx','DeleteValue'])):
+        try:
+            module=importlib.import_module(module)
+        except ImportError:
+            continue
+        targets+=[(module,name) for name in names]
+    targets+=[(b.user,name) for name in ('RegisterHotKey','SendInput','MessageBoxW','keybd_event')]
+    def verdict():
+        if tried:
+            raise AssertionError('Las pruebas intentaron usar: '+', '.join(sorted(set(tried))))
+    unittest.addModuleCleanup(verdict)
+    guards=[patch.object(subprocess,'Popen',Launch)]+[patch.object(o,n,block(n),create=True) for o,n in targets]
+    for guard in guards:
+        guard.start()
+        unittest.addModuleCleanup(guard.stop)
+
 class Test(unittest.TestCase):
     def app(self):
         a=b.App.__new__(b.App)
@@ -667,7 +702,7 @@ class Test(unittest.TestCase):
             self.assertIn('✗ DSH: No hay un acceso llamado DeepSeek Harness',text)
             self.assertIn('NUX MG-50Li',text.splitlines()[-1])
             with patch.object(b.messagebox,'showinfo') as show:
-                with patch.object(b,'autostart',return_value=True):
+                with patch.object(b,'autostart',return_value=True),patch.object(b.pedal,'load',load):
                     self.app().tray_command('revisar')
             self.assertIn('Falta revisar',show.call_args.args[1])
             start.assert_not_called()

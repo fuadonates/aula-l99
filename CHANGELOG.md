@@ -21,6 +21,8 @@ parte después de la 1.0.0.
 - La hoja con todas las capas va por grupos y dice qué toques abren cada una.
 - En Entrenador, los compases y las metas se ven como números. En Práctica, la
   tecla Compás muestra el compás en uso. La capa YouTube usa su logo.
+- Las pruebas no pueden teclear, abrir programas, sonar, usar la NUX ni cambiar
+  Windows. Si una lo intenta, falla. Así se pueden correr con la app abierta.
 
 ### Correcciones
 
