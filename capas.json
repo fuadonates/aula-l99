@@ -20,7 +20,19 @@
     "5": "Sistema",
     "6": "Entrenador",
     "3": "Ver todas",
-    "1": "Parar"
+    "1": "Parar",
+    "2": "Por app"
+  },
+  "menu3": {
+    "7": "VS Code",
+    "8": "Código",
+    "9": "Terminal",
+    "4": "REAPER",
+    "5": "Edición",
+    "6": "YouTube",
+    "1": "Antigravity",
+    "2": "Navegador",
+    "3": "Carpetas"
   },
   "carpeta": "C:\\dev\\Codex\\aula-l99",
   "capas": {

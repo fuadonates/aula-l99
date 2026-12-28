@@ -132,7 +132,7 @@ el('probe').onclick=()=>{
  el('event').textContent=on?'Toca un número del Mini Numpad':'Prueba finalizada'
 }
 let editable='',combo=[],chosen='7',art=null
-const MENU='Menú',MORE='Más capas',PAGES={[MENU]:'menu',[MORE]:'menu2'},FREE='Libre',APPS={'App':'App al frente','App 2':'Segunda de la app'},MINT='#72e4c3'
+const MENU='Menú',MORE='Más capas',PLACES='Por app',PAGES={[MENU]:'menu',[MORE]:'menu2',[PLACES]:'menu3'},FREE='Libre',APPS={'App':'App al frente','App 2':'Segunda de la app'},MINT='#72e4c3'
 const COLORS=['#72e4c3','#6cb6ff','#8fd3e8','#c9a4ff','#ff8fb8','#ff9c9c','#ff9d7a','#ffa264','#ffd166','#8be28b','#eef3fa']
 window.symbols=async a=>{
  art=a
@@ -168,7 +168,7 @@ function deep(c){
 const paint=(node,c)=>{node.style.setProperty('--tint',c);node.style.setProperty('--deep',deep(c));return node}
 /** Lo que se ve en una tecla: nombre, aspecto propio, si abre una capa y su color. */
 function legend(layer,k,actions){
- const s=window.current,menu=layer in PAGES,name=(actions||(menu?s[PAGES[layer]]:s.layers[layer]))[k]||FREE,isLayer=menu&&name in s.layers
+ const s=window.current,menu=layer in PAGES,name=(actions||(menu?s[PAGES[layer]]:s.layers[layer]))[k]||FREE,isLayer=menu&&(name in s.layers||name===PLACES)
  const look=isLayer?own(name):menu?{}:own(layer,k)
  return {name,look,isLayer,tint:isLayer?layerColor(name):look.color||(menu?MINT:layerColor(layer))}
 }
@@ -197,8 +197,9 @@ function entry(n,touch,top,on,run){
 }
 /** Cada página del menú con sus capas y el número que las abre. Después, las que dependen de la app al frente. */
 function groups(selected,run){
- const s=window.current,listed=new Set(),rest=document.createElement('h3');rest.textContent='Según la app'
- const list=[[MENU,'00'],[MORE,'00 00']].map(([n,touch])=>[entry(n,touch,true,n===selected,run),...'789456123'.split('').map(k=>[k,s[PAGES[n]][k]])
+ const s=window.current,listed=new Set(),rest=document.createElement('h3');rest.textContent='Con su app'
+ const at=(m,touch)=>{const k=Object.keys(m).find(k=>m[k]===PLACES);return k&&touch+' '+k}
+ const list=[[MENU,'00'],[MORE,'00 00'],[PLACES,at(s.menu,'00')||at(s.menu2,'00 00')||'']].map(([n,touch])=>[entry(n,touch,true,n===selected,run),...'789456123'.split('').map(k=>[k,s[PAGES[n]][k]])
   .filter(([,v])=>v in s.layers&&!listed.has(v)&&listed.add(v)).map(([k,v])=>entry(v,k,false,v===selected,run))])
  const apps=Object.keys(s.layers).filter(n=>!listed.has(n)).map(n=>entry(n,'',false,n===selected,run))
  return apps.length?[...list,[rest,...apps]]:list
@@ -213,12 +214,12 @@ function look(n){
 function touchKey(k){
  if(!peek)return window.tapKey?.(k)
  const name=k==='0'?MENU:peek in PAGES?window.current[PAGES[peek]][k]:''
- if((name in window.current.layers||name===MENU)&&name!==peek)look(name)
+ if((name in window.current.layers||name in PAGES)&&name!==peek)look(name)
 }
 function tray(on=''){
  const s=window.current
  if(!s?.layers||!el('layers').hidden)return
- const layer=peek||s.layer,actions=peek?null:s.actions,fresh=JSON.stringify([peek,!!art,s.layer,s.profile,s.actions,s.menu,s.menu2,s.style,s.layers,on])
+ const layer=peek||s.layer,actions=peek?null:s.actions,fresh=JSON.stringify([peek,!!art,s.layer,s.profile,s.actions,s.menu,s.menu2,s.menu3,s.style,s.layers,on])
  if(fresh===listed)return
  listed=fresh
  const note=document.createElement('small'),head=paint(el('nowHead'),layer?layerColor(layer):MINT)
@@ -263,7 +264,7 @@ function editor(){
  el('what').textContent=whole?'Capa '+layer:'Tecla '+chosen
  el('actionField').hidden=whole;el('actionLabel').textContent=menu?'Lo que abre':'Acción'
  const placed=[...Object.values(s.menu),...Object.values(s.menu2)]
- const list=menu?[...(action===FREE?[FREE]:[]),...Object.keys(APPS),...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&!(n in APPS)&&n!==FREE)]:s.options
+ const list=layer===PLACES?Object.values(s.menu3):menu?[...(action===FREE?[FREE]:[]),...Object.keys(APPS),...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&!(n in APPS)&&n!==FREE)]:s.options
  el('action').replaceChildren(...list.map(v=>new Option(menu&&APPS[v]||v,v)))
  el('action').value=action
  el('findField').hidden=whole||menu
@@ -391,7 +392,7 @@ window.panelState=s=>{
  el('toggle').title=s.active?'Desactivar y soltar teclas':'Activar Mini Numpad'
  el('toggle').setAttribute('aria-label',el('toggle').title)
  el('profile').textContent=(s.layer?'Capa '+s.layer:s.profile)+' · '+(s.active?'Activo':'Simulación')
- const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.menu2,s.style,s.routines,s.texts,s.close])
+ const names=Object.keys(s.layers||{}),fresh=JSON.stringify([s.layers,s.options,s.menu,s.menu2,s.menu3,s.style,s.routines,s.texts,s.close])
  el('edit').disabled=!names.length;el('undo').disabled=!s.undo
  if(names.length&&fresh!==editable){
   editable=fresh

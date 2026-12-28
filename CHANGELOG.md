@@ -5,6 +5,12 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Nuevo
+
+- **Por app**, en el 2 de Más capas: reúne las capas de VS Code, REAPER, YouTube y
+  las demás aplicaciones. Al elegir una, trae su ventana al frente y abre la capa.
+  Si no está abierta, lo dice.
+
 ### Mejoras
 
 - El gemelo 3D aprovecha el espacio bajo el teclado: muestra las teclas en uso en

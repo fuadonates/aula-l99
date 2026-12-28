@@ -10,7 +10,7 @@ DEFAULT='keyboard'
 # Capa: ícono y color.
 LAYERS={
     'Entrenador':('trophy','#ffb0c8'),'Sistema':('settings','#a9c7e8'),'YouTube':('circle-play','#ff8a80'),'Código':('code','#6cb6ff'),'Edición':('scissors','#ff9d7a'),'Carpetas':('folder','#ffd27a'),
-    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Práctica':('music','#f2a7d8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
+    'Menú':('layout-grid',MINT),'Más capas':('layers',MINT),'Por app':('picture-in-picture-2',MINT),'Antigravity':('rocket','#8ab4f8'),'Terminal':('square-terminal','#9db8d9'),'Práctica':('music','#f2a7d8'),'Textos':('file-text','#b7e07a'),'VS Code':('code-xml','#6cb6ff'),'REAPER':('audio-lines','#ff9d7a'),
     'Navegador':('globe','#7fd0ff'),'Windows':('app-window','#6fb3ff'),'Ventanas':('panels-top-left','#8fd3e8'),
     'IA':('sparkles','#c9a4ff'),'Multimedia':('circle-play','#ff8fb8'),'Reuniones':('video','#8be28b'),
     'Git':('git-branch','#ffa264'),'Apps':('rocket','#ff9c9c'),'NUX':('guitar','#ffd166'),'Claude':('message-square','#e39a7b'),

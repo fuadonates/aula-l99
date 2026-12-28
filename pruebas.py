@@ -1,4 +1,4 @@
-import asyncio, json, os, queue, sys, tempfile, threading, unittest
+import asyncio, gc, json, os, queue, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock, Mock, call
 from PIL import Image
@@ -275,6 +275,56 @@ class Test(unittest.TestCase):
             self.assertEqual(a.hud.show.call_args.args[7]['7'],{'texto':'Bloc de notas'})
             self.assertIsNone(a.last_app)
             self.send.assert_not_called()
+
+    def test_places(self):
+        with patch.object(b,'find_window') as find,patch.object(b,'raise_window') as lift:
+            a=self.layered('notepad.exe')
+            a.hud=Mock()
+            for key in '00':
+                a.press(key)
+            self.assertEqual(a.layer,c.MORE)
+            a.press('2')
+            self.assertEqual(a.layer,c.PLACES)
+            # Están todas las capas de app, menos Claude, que no cabe.
+            self.assertEqual({v for k,v in a.actions.items() if k!='0'},{n for n in b.layers.data['capas'] if b.layers.apps(n)}-{'Claude'})
+            # Cerrada: avisa, no la abre y el menú sigue.
+            find.return_value=None
+            a.press('8')
+            self.assertEqual((a.layer,a.notice[0]),(c.PLACES,'VS Code · Sin ventana abierta'))
+            a.press('6')
+            self.assertIn('pestaña',a.notice[1])
+            lift.assert_not_called()
+            # Abierta: la trae y abre la capa solo cuando ya está al frente.
+            find.return_value=5
+            a.press('8')
+            lift.assert_called_once_with(5)
+            self.assertEqual(a.layer,c.PLACES)
+            self.assertTrue(find.call_args.args[0]('code.exe'))
+            self.assertFalse(find.call_args.args[0]('chrome.exe'))
+            self.fg.return_value='code.exe'
+            a.tick()
+            self.assertEqual(a.layer,'Código')
+            # Ya al frente: entra directo.
+            a.set_layer(c.PLACES)
+            a.press('7')
+            self.assertEqual(a.layer,'VS Code')
+            lift.assert_called_once()
+            self.send.assert_not_called()
+
+    def test_find_window(self):
+        names={1:'code.exe',2:'code.exe',3:'explorer.exe',4:'explorer.exe',5:'chrome.exe',6:'chrome.exe',7:'Code.exe'}
+        titles={1:'',2:'Oculta',3:'Barra',4:'Proyectos',5:'Correo - Google Chrome',6:'Solo - YouTube - Google Chrome',7:'server.py'}
+        gui=b.win32gui
+        with patch.object(gui,'EnumWindows',side_effect=lambda f,x:[f(w,x) for w in names]), \
+                patch.object(gui,'GetWindowText',side_effect=titles.get),patch.object(gui,'IsWindowVisible',side_effect=lambda w:w!=2), \
+                patch.object(gui,'GetWindow',return_value=0) as owner, \
+                patch.object(gui,'GetClassName',side_effect=lambda w:'CabinetWClass' if w==4 else 'Otra'), \
+                patch.object(b.win32process,'GetWindowThreadProcessId',side_effect=lambda w:(0,w)), \
+                patch.object(b.psutil,'Process',side_effect=lambda pid:Mock(**{'name.return_value':names[pid]})):
+            found={n:b.find_window(lambda app,n=n:n in b.layers.available(app)) for n in ('VS Code','Código','Carpetas','YouTube','Navegador','REAPER')}
+            self.assertEqual(found,{'VS Code':7,'Código':7,'Carpetas':4,'YouTube':6,'Navegador':5,'REAPER':None})
+            owner.return_value=9
+            self.assertIsNone(b.find_window(lambda app:True))
 
     def test_second_app_layer(self):
         for app,first,second in [('code.exe','VS Code','Código'),('reaper.exe','REAPER','Edición'),
@@ -654,10 +704,10 @@ class Test(unittest.TestCase):
     def test_sheet(self):
         how=[v for _,part in hoja.groups(b.layers) for v in part]
         names=[n for n,_ in how]
-        self.assertEqual(sorted(names),sorted([c.MENU,c.MORE,*b.layers.data['capas']]))
+        self.assertEqual(sorted(names),sorted([*c.PAGES,*b.layers.data['capas']]))
         how=dict(how)
         self.assertEqual([how[n] for n in (c.MENU,'Windows','Práctica','VS Code','Código','YouTube','Carpetas')],
-                         ['00','00 8','00 00 9','00 7','00 00 4','00 7','00 7'])
+                         ['00','00 8','00 00 9','00 00 2 7','00 00 2 8','00 00 2 6','00 00 2 3'])
         with tempfile.TemporaryDirectory() as folder,patch.object(b,'ROOT',Path(folder)), \
                 patch.object(b.os,'startfile',create=True) as start:
             self.app().open_sheet()
@@ -1412,6 +1462,8 @@ class Test(unittest.TestCase):
             self.assertGreater((light('#f0e0c4')+.05)/(light(simbolos.deep(color))+.05),4)
 
     def test_notice_scale(self):
+        # Tk debe liberarse en este hilo: si lo hace otro, Python se cierra.
+        self.addCleanup(gc.collect)
         root=b.tk.Tk()
         self.addCleanup(root.destroy)
         root.withdraw()
@@ -1451,6 +1503,8 @@ class Test(unittest.TestCase):
         b.foreground.last=None,''
 
     def test_mini_scale(self):
+        # Tk debe liberarse en este hilo: si lo hace otro, Python se cierra.
+        self.addCleanup(gc.collect)
         root=b.tk.Tk()
         self.addCleanup(root.destroy)
         with patch.object(b.App,'tick'),patch.object(pantalla,'window',return_value=1):
@@ -1571,9 +1625,11 @@ class Test(unittest.TestCase):
             self.assertNotIn('Saludo',l.options())
             # Una capa puede pasar de una página a otra.
             l.place(c.MORE,'2','Git')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['2']),(c.FREE,'Git'))
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['2']),(c.PLACES,'Git'))
             l.place(c.MENU,'1','Textos')
-            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.FREE))
+            self.assertEqual((l.menu()['1'],l.menu(None,c.MORE)['7']),('Textos',c.PLACES))
+            self.assertEqual(dict(hoja.groups(l)[2][1])['REAPER'],'00 00 7 4')
+            self.assertRaises(ValueError,l.place,c.PLACES,'1','Windows')
             l.restore(c.MORE)
             self.assertEqual((l.menu()['1'],l.data['menu2']),('Git',l.base['menu2']))
 
