@@ -30,6 +30,7 @@ class Layers:
         self.cfg=cfg
         self.own_path=path.with_name('capas.propias.json')
         self.error=None
+        self.warning=''
         self.own={}
         self.past=[]
         self.data=dict(doble_ms=350,cierre_s=6,capas={},menu={},menu2={},atajos={},nux={},acciones={},estilo={},carpeta='',repetir=[])
@@ -49,8 +50,44 @@ class Layers:
             self.check(data)
             self.own,self.data=own,data
         except bad as exc:
-            # Las capas originales siguen. No se guarda encima para no perder lo propio.
+            self.rescue(exc)
+
+    def rescue(self,exc):
+        """Conserva lo que se pueda de los cambios propios. El archivo original queda aparte.
+
+        Pasa si se daña el archivo o si una versión nueva ya no trae una acción que se usaba.
+        """
+        bad=(OSError,ValueError,TypeError,KeyError,AttributeError)
+        failed=self.own_path.with_name('capas.propias.con-error.json')
+        try:
+            failed.write_bytes(self.own_path.read_bytes())
+        except OSError:
+            # Sin poder guardarlo aparte no se toca: siguen las capas originales.
             self.error=f'Sin tus cambios de capas. Revisa capas.propias.json: {exc}'
+            return
+        copies=sorted(self.own_path.parent.glob('capas.propias.????-??-??.json'),reverse=True)
+        for path in (self.own_path,*copies):
+            try:
+                own=json.loads(path.read_text(encoding='utf-8-sig'))
+                parts=list(leaves(own,self.base))
+            except bad:
+                continue
+            lost=[]
+            for part,value in parts:
+                trial=json.loads(json.dumps(self.own))
+                branch(trial,*part[:-1])[part[-1]]=value
+                try:
+                    data=merge(self.base,trial)
+                    self.check(data)
+                except bad:
+                    lost.append(' '.join(part[1:]))
+                else:
+                    self.own,self.data=trial,data
+            source='' if path==self.own_path else f' Son los de la copia {path.stem[14:]}.'
+            self.warning=('No se pudo usar: '+', '.join(lost[:3])+(f' y {len(lost)-3} más' if len(lost)>3 else '')+'.' if lost else
+                          'Se recuperaron tus cambios de capas.')+source+' El archivo anterior quedó en capas.propias.con-error.json.'
+            return
+        self.error='Sin tus cambios de capas. No se pudo leer capas.propias.json ni sus copias.'
 
     def check(self,data):
         if not (150<=data['doble_ms']<=1000 and 2<=data['cierre_s']<=60):
@@ -337,6 +374,16 @@ class Layers:
         if not valid_keys(keys):
             raise ValueError('Combinación no válida')
         self.change(lambda own:branch(own,'atajos').update({name:keys}))
+
+def leaves(own,base,path=()):
+    """Cada cambio propio por separado, con las acciones antes que las teclas que las usan."""
+    order=('acciones','atajos','nux')
+    for key,value in sorted(own.items(),key=lambda v:not path and v[0] not in order):
+        here=(*path,key)
+        if isinstance(value,dict) and value and not (len(here)==2 and here[0]=='capas' and key not in base['capas']):
+            yield from leaves(value,base,here)
+        else:
+            yield here,value
 
 def branch(data,*names):
     for name in names:
