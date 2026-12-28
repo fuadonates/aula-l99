@@ -7,6 +7,10 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- El gemelo 3D aprovecha el espacio bajo el teclado: muestra las teclas en uso en
+  tamaño legible y todas las capas con el número que las abre. Un clic en una capa
+  la muestra ahí y en el teclado 3D, sin abrirla en el numpad.
+- La ventana del gemelo se ajusta al alto de la pantalla al abrirse.
 - Editar capas muestra una lista con el nombre de cada capa, agrupada por página
   del menú y con el número que la abre. Antes era una fila de íconos sin nombre.
   El teclado 3D ya no sale cortado y los colores quedan a la vista.

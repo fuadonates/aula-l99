@@ -118,8 +118,8 @@ function mark(name,look,isLayer,x,y,size,color,light){
  }
 }
 function display(){
- const edit=!el('layers').hidden,layer=edit?layerName():state.layer,on=edit?chosen:active
- const actions=edit?null:state.actions||{},color=layer?layerColor(layer):MINT
+ const edit=!el('layers').hidden,layer=edit?layerName():peek||state.layer,on=edit?chosen:active
+ const actions=edit||peek?null:state.actions||{},color=layer?layerColor(layer):MINT
  fill(0,0,320,480,0,'#d8c4a5','#bfa885')
  fill(12,10,296,42,9,'#a48e6e');fill(12,10,296,41,9,'#15171c')
  const title=layer||state.profile||'Mini Numpad'
@@ -127,7 +127,7 @@ function display(){
  write(title,layer?55:26,32,22,color,240,'left')
  for(const {k,x,y,w,h} of spots){
   const zero=k==='0',pressed=k===on
-  const {name,look,isLayer,tint}=zero?{name:edit?'Menú':actions[k]||'Libre',look:{},tint:color}:layer?legend(layer,k,actions):{name:actions[k]||'Libre',look:{},tint:MINT}
+  const {name,look,isLayer,tint}=zero?{name:!actions?'Menú':actions[k]||'Libre',look:{},tint:color}:layer?legend(layer,k,actions):{name:actions[k]||'Libre',look:{},tint:MINT}
   const free=name==='Libre',dark=deep(tint)
   const [side,top,bottom,ink,number]=pressed?[dark,dark,dark,'#fff','#fff']:zero?['#0d0e11','#34363d','#292b31','#fbf0dc','#c9bfae']:
    free?['#b39c79','#cbb594','#c6b08e','#5c4b31','#5c4b31']:['#9b8462','#fbf0dc','#f0e0c4','#27242a','#75654d']
@@ -155,11 +155,15 @@ function pulse(code){
  press(code,true);clearTimeout(timers.get(code))
  timers.set(code,setTimeout(()=>press(code,false),240))
 }
+window.tapKey=k=>{
+ num(k,'Simulación')
+ if(window.current)send('tap',JSON.stringify([k,performance.now()]))
+}
 let release
 function num(k,source,hold=false){
- active=k;display();clearTimeout(release)
+ active=k;display();tray(k);clearTimeout(release)
  el('event').textContent=source+' · '+k+' · '+(state.actions?.[k]||'Numpad')
- if(!hold)release=setTimeout(()=>{active='';display()},390)
+ if(!hold)release=setTimeout(()=>{active='';display();tray()},390)
 }
 window.refresh=s=>{
  state=s
@@ -169,7 +173,7 @@ window.refresh=s=>{
   if(!s.held.length&&!s.sim&&['7','4'].includes(s.key))el('event').textContent='Modificadores liberados'
  }
  for(const [vk,code] of [[163,'ControlRight'],[161,'ShiftRight']])press(code,s.held.includes(vk))
- if(!s.held.length&&active&&!s.sim){clearTimeout(release);release=setTimeout(()=>{active='';display()},390)}
+ if(!s.held.length&&active&&!s.sim){clearTimeout(release);release=setTimeout(()=>{active='';display();tray()},390)}
  display()
 }
 if(window.current)window.refresh(window.current);else display()
@@ -205,8 +209,7 @@ canvas.onpointerup=e=>{
   const key=spots.find(s=>x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)?.k
   if(!key)return
   if(!el('layers').hidden){if(key!=='0')pick(key);return}
-  num(key,'Simulación')
-  if(window.current)send('tap',JSON.stringify([key,e.timeStamp]))
+  touchKey(key)
  }else{
   const data=hit.object.parent.userData
   pulse(data.code);el('event').textContent='Simulación · '+data.label

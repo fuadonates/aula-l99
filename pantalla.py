@@ -29,6 +29,15 @@ def scale(monitor):
         return 1
     return x.value/96
 
+def room():
+    """Ancho y alto libres del monitor principal, sin la barra de tareas y en medidas al 100 %."""
+    api,area=ct.WinDLL('user32'),w.RECT()
+    if not api.SystemParametersInfoW(0x30,0,ct.byref(area),0):
+        raise OSError('Sin medidas de pantalla')
+    # Las dos medidas dependen de si este proceso declaró la escala: juntas siempre calzan.
+    dpi=api.GetDpiForSystem()
+    return (area.right-area.left)*96//dpi,(area.bottom-area.top)*96//dpi
+
 def front():
     """Escala del monitor de la ventana al frente y sus bordes: izquierda, arriba, derecha y abajo."""
     api=ct.WinDLL('user32')

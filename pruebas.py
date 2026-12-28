@@ -734,6 +734,14 @@ class Test(unittest.TestCase):
             looks=a.hud.show.call_args.args[7]
             self.assertEqual([k for k,v in looks.items() if v.get('marcada')],['5','1'])
 
+    def test_viewer_fits(self):
+        import gemelo
+        for room,size in (((1097,637),(1080,621)),((1920,1040),(1080,800)),((600,400),(640,480))):
+            with patch.object(pantalla,'room',return_value=room):
+                self.assertEqual(gemelo.size(),size)
+        with patch.object(pantalla,'room',side_effect=OSError):
+            self.assertEqual(gemelo.size(),(1080,800))
+
     def test_steady_and_rising(self):
         """Práctica suena siempre a tempo fijo, aunque Entrenador recuerde una subida."""
         with patch.object(b,'practice',practica.Practice(Mock())) as p,patch.object(b,'state',Mock()):
