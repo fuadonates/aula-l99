@@ -926,7 +926,7 @@ class App:
             threading.Thread(target=self.open_sheet,daemon=True).start()
         elif name=='revisar':
             items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load,autostart())
-            messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items))
+            messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items,not stop.is_set()))
         elif name=='inicio':
             on=not autostart()
             try:
