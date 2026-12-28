@@ -760,6 +760,9 @@ class App:
                         looks[key]=looks.get(key,{})|dict(texto=f'Volver a {nux.label(slot)}')
             if self.layer in ('Práctica','Entrenador'):
                 title=practice.describe()
+                for k,v in self.actions.items():
+                    if layers.data['acciones'].get(v)==['metronomo','compas']:
+                        looks[k]=looks.get(k,{})|dict(cifra=practice.meter())
                 if self.layer=='Entrenador':
                     # Quedan a la vista los compases y la meta elegidos.
                     for k,v in self.actions.items():

@@ -10,6 +10,12 @@ parte después de la 1.0.0.
 - Editar capas muestra una lista con el nombre de cada capa, agrupada por página
   del menú y con el número que la abre. Antes era una fila de íconos sin nombre.
   El teclado 3D ya no sale cortado y los colores quedan a la vista.
+<<<<<<< Updated upstream
+=======
+- La hoja con todas las capas va por grupos y dice qué toques abren cada una.
+- En Entrenador, los compases y las metas se ven como números. En Práctica, la
+  tecla Compás muestra el compás en uso. La capa YouTube usa su logo.
+>>>>>>> Stashed changes
 
 ### Correcciones
 

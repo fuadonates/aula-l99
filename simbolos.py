@@ -62,12 +62,14 @@ ACTIONS={
 LOGOS={
     'Claude':'claude.png','Chat Claude':'claude.png','Claude app':'claude.png','Claude rápido':'claude.png','Claude web':'claude.png','ChatGPT':'chatgpt.png',
     'VS Code':'vscode.png','REAPER':'reaper.png','GitHub':'github.png','PowerShell':'powershell.png',
-    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png','Hub':'hub.png',
+    'Antigravity':'antigravity.png','Codex':'codex.png','DSH':'deepseek.png','Hub':'hub.png','YouTube':'youtube.png',
 }
-# Las escenas se distinguen mejor por su número.
-TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3','5 min':'5','25 min':'25'}
+# Las escenas, los minutos y los compases se distinguen mejor por su número.
+TEXT={'Escena 1':'1','Escena 2':'2','Escena 3':'3','5 min':'5','25 min':'25',
+      '2 compases':'2','4 compases':'4','8 compases':'8','Meta +20':'+20','Meta +40':'+40'}
 # Colores del L99: base arena, teclas crema, y tecla 0 y pantalla oscuras.
 BG,DARK,INK,CREAM='#cbb594','#15171c','#27242a','#fbf0dc'
+SAND='#e9dcc4'
 FONTS=Path(__file__).resolve().parent/'visor'/'fuentes'
 TEXTFONT,BOLD='BarlowSemiCondensed-Medium.ttf','BarlowSemiCondensed-SemiBold.ttf'
 # Logos blancos: sobre una tecla clara se dibujan oscuros.
@@ -122,9 +124,9 @@ def gradient(size,radius,top,bottom):
 
 class Sheet:
     """Lienzo en medidas al 100 %. Las formas se suavizan y los textos van encima, a la escala final."""
-    def __init__(self,size,scale):
+    def __init__(self,size,scale,back=BG):
         self.size,self.k=[round(v*scale) for v in size],scale
-        self.im=Image.new('RGB',[v*S for v in self.size],BG)
+        self.im=Image.new('RGB',[v*S for v in self.size],back)
         self.d=ImageDraw.Draw(self.im)
 
     def area(self,x,y,w,h):
@@ -186,7 +188,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
     """Imagen del aviso. Sin celdas muestra un título y una línea de detalle.
 
     size va en medidas al 100 % y la imagen sale multiplicada por scale.
-    Sin icon usa el logo del título. looks trae el ícono o el color propio de cada tecla.
+    Sin icon usa el logo del título. looks trae el ícono, la cifra o el color propio de cada tecla.
     """
     w,h=size
     p=Sheet(size,scale)
@@ -213,7 +215,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
         p.box(x,y+2,bw,bh,10,side if free else '#7e6b50')
         p.box(x,y,bw,bh,10,side)
         p.shade(x+3,y+1,bw-6,bh-7,8,top,bottom)
-        keys.append((key,action,look.get('texto'),look.get('icono'),x,y,bw,bh,ink,number,tint,on))
+        keys.append((key,action,look.get('texto'),look.get('icono'),look.get('cifra') or TEXT.get(action),x,y,bw,bh,ink,number,tint,on))
     p.finish()
     own=LOGOS.get(title.removeprefix('Capa ')) if icon is None else None
     middle=30 if cells else h/2
@@ -227,7 +229,7 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
     p.label(56,30,title,22,mix(color,'#ffffff',.25),(w-82)*(.45 if detail else 1),left=True)
     if detail:
         p.label(w-26,30,detail,15,'#c9bfae',(w-82)*.5,right=True)
-    for key,action,text,custom,x,y,bw,bh,ink,number,tint,on in keys:
+    for key,action,text,custom,figure,x,y,bw,bh,ink,number,tint,on in keys:
         name=custom or ACTIONS.get(action,DEFAULT)
         if key=='0':
             middle=y+bh/2-2
@@ -243,11 +245,18 @@ def render(size,title,detail='',icon=DEFAULT,color=MINT,cells=None,active=None,l
                 p.label(x+bw/2,y+bh-18,text,15,number,bw-12)
             continue
         paint,mark='#ffffff' if on else tint,LOGOS.get(action)
-        if action in TEXT and not custom:
-            p.label(x+bw/2,y+30,TEXT[action],34,paint,40)
+        if figure and not custom:
+            p.label(x+bw/2,y+30,figure,34,paint,48)
         elif custom or not mark or not p.logo(x+bw/2,y+30,mark,30,('#ffffff' if on else INK) if mark in WHITE else None):
             p.symbol(x+bw/2,y+30,name,30,paint)
         p.label(x+bw/2,y+bh-18,text or action,16,ink,bw-12)
+    return p.im
+
+def heading(width,height,text,scale):
+    """Título de un grupo en la hoja de capas."""
+    p=Sheet((width,height),scale,SAND)
+    p.finish()
+    p.label(4,height/2-4,text,30,INK,width,left=True)
     return p.im
 
 MENU_TITLE='Elige una capa'
