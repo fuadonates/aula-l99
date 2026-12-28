@@ -51,6 +51,7 @@ dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-w
 #icons button{padding:0;height:36px;font:21px/1 Simbolos}
 #colors{display:flex;flex-wrap:wrap;gap:9px;padding:4px}#colors button{width:27px;height:27px;padding:0;border-radius:50%;box-shadow:none;background:linear-gradient(135deg,var(--c) 50%,var(--deep) 50%)}
 #colors button[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:2.5px}
+#find{width:100%}#found{display:grid;gap:6px}#found:empty{display:none}#found button{display:flex;gap:10px;align-items:baseline;text-align:left;font-weight:600}#found small{margin-left:auto;color:var(--mut);font-weight:500;text-align:right}#found p{margin:0}
 #stepList{display:grid;gap:7px;margin:0;padding:0;list-style:none}#stepList li{display:flex;align-items:center;gap:10px;min-height:40px;background:var(--key);box-shadow:var(--edge);border-radius:8px;padding:0 6px 0 12px;color:var(--ink)}#stepList .glyph{width:22px;height:22px;font-size:22px}#stepList button{margin-left:auto;background:none;box-shadow:none;font:19px/1 Simbolos;color:var(--mut);padding:8px}
 #layers p{margin:0;color:var(--mut);font-size:15px}#layers details>div{display:grid;gap:9px;padding-top:12px}#layers summary{width:max-content}
 #layers .more{width:100%;max-width:420px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:start}.more details[open]{width:100%}
@@ -78,6 +79,7 @@ dialog{color:var(--ink);background:var(--sand);border:0;border-radius:12px;max-w
 <p>Se escribe donde esté el cursor, sin enviarlo. {fecha} y {hora} se cambian por las del momento. Se guarda sin cifrar en este PC: no la uses para claves.</p></div></details></div></div>
 <div id="panel"><div class="head"><h2 id="what"></h2><button id="whole" aria-pressed="false">Toda la capa</button></div>
 <label id="actionField"><span id="actionLabel">Acción</span><select id="action"></select></label>
+<div class="field" id="findField"><input id="find" type="search" placeholder="Buscar una acción" aria-label="Buscar una acción" autocomplete="off"><div id="found" aria-live="polite"></div></div>
 <div class="field" id="routine"><span>Abre, en este orden</span><ol id="stepList"></ol><select id="step" aria-label="Agregar a la rutina"></select></div>
 <div class="field" id="textField"><label for="text" id="textLabel">Texto que escribe</label><textarea id="text" maxlength="500" rows="4"></textarea><div class="row"><button id="textSave">Guardar texto</button><button id="textForget">Eliminar frase</button></div></div>
 <label id="closeField"><span>Al abrirla</span><select id="close"></select></label>
@@ -198,6 +200,7 @@ function editor(){
  const list=menu?[...(action===FREE?[FREE]:[]),...Object.keys(APPS),...Object.keys(s.layers).filter(n=>placed.includes(n)),...placed.filter(n=>!(n in s.layers)&&!(n in APPS)&&n!==FREE)]:s.options
  el('action').replaceChildren(...list.map(v=>new Option(menu&&APPS[v]||v,v)))
  el('action').value=action
+ el('findField').hidden=whole||menu
  el('closeField').hidden=!whole||menu
  if(whole&&!menu){
   const now=s.close[layer],times=[...new Set([6,10,20,40,60,...(now?[now]:[])])].sort((a,b)=>a-b)
@@ -240,6 +243,25 @@ const style=change=>{
  send('estilo',JSON.stringify([layerName(),chosen,look.icono||null,look.color||null]))
 }
 el('whole').onclick=()=>{chosen=chosen?'':'7';editor()}
+// Busca sin tildes ni mayúsculas y dice en qué tecla está cada acción.
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const search=()=>{
+ const s=window.current,words=plain(el('find').value).split(/\s+/).filter(Boolean)
+ const hits=words.length?s.options.filter(v=>v!==FREE&&words.every(w=>plain(v).includes(w))):[]
+ hits.sort((a,b)=>plain(b).startsWith(words[0])-plain(a).startsWith(words[0]))
+ el('found').replaceChildren(...hits.slice(0,6).map(v=>{
+  const places=Object.entries(s.layers).flatMap(([n,keys])=>Object.entries(keys).filter(([,a])=>a===v).map(([k])=>`${n} ${k}`))
+  const b=button(v,`Poner ${v} en la tecla ${chosen}`,()=>{el('find').value='';search();send('capa',JSON.stringify([layerName(),chosen,v]))})
+  const where=document.createElement('small')
+  where.textContent=places.length>2?`${places[0]} y ${places.length-1} más`:places.join(', ')
+  b.append(where);return b
+ }))
+ if(words.length&&!hits.length||hits.length>6){
+  const p=document.createElement('p');p.textContent=hits.length?`Hay ${hits.length-6} más. Escribe otra palabra.`:'No hay acciones con ese nombre.'
+  el('found').append(p)
+ }
+}
+el('find').oninput=search
 el('action').onchange=()=>layerName() in PAGES?send('menu',JSON.stringify([layerName(),chosen,el('action').value])):send('capa',JSON.stringify([layerName(),chosen,el('action').value]))
 el('undo').onclick=()=>send('deshacer')
 el('close').onchange=()=>send('cierre',JSON.stringify([layerName(),+el('close').value]))
