@@ -12,6 +12,11 @@ parte después de la 1.0.0.
 - La ventana de Revisar accesos ya no detiene el numpad. Si el PC se traba, los
   toques que esperaron más de 2 segundos se descartan (PR 38).
 
+### Nuevo
+
+- **Reiniciar**, en el menú del ícono, y un aviso cuando hay una versión nueva
+  descargada (PR 44).
+
 ### Mejoras
 
 - Práctica y Entrenador recuerdan el tempo, el compás y la subida al volver a

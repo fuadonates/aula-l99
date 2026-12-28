@@ -11,7 +11,7 @@ RUN=r'Software\Microsoft\Windows\CurrentVersion\Run'
 APPROVED=r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
 OLD_NAME='AULA L99'
 WM_TRAY,WM_SHOW,WM_NOTE,WM_OPEN,WM_EXIT=0x8001,0x8002,0x8003,0x8004,0x8005
-MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir',6:'revisar',7:'hoja',8:'grande'}
+MENU={1:'alternar',2:'abrir',3:'mini',4:'inicio',5:'salir',6:'revisar',7:'hoja',8:'grande',9:'reiniciar'}
 
 class State:
     """estado.json queda fuera de Git. Si falta o está dañado, se vuelve a pedir la confirmación."""
@@ -145,10 +145,10 @@ def replace(window,process):
         time.sleep(.1)
     return False
 
-def first_instance(show):
+def first_instance(show,force=False):
     """Dos copias pelearían por las mismas teclas. La segunda muestra la primera y termina.
 
-    Si la primera quedó con una versión anterior de los archivos, la reemplaza.
+    Si la primera quedó con una versión anterior de los archivos, o con force, la reemplaza.
     """
     import win32gui, win32process
     first_instance.replaced=False
@@ -159,7 +159,7 @@ def first_instance(show):
         return False
     try:
         process=psutil.Process(win32process.GetWindowThreadProcessId(window)[1])
-        if outdated(process.create_time()):
+        if force or outdated(process.create_time()):
             first_instance.replaced=replace(window,process)
             return first_instance.replaced
     except psutil.NoSuchProcess:
@@ -287,7 +287,7 @@ class Tray:
                 (1,'Apagar Mini Numpad' if self.wanted else 'Activar Mini Numpad',0),(0,'',0x800),
                 (2,'Abrir gemelo 3D',0),(3,'Abrir modo mini',0),
                 (7,'Ver todas las capas',0),(6,'Revisar accesos',0),
-                (8,'Aviso grande',8 if self.large else 0),(4,'Iniciar con Windows',8 if self.start_on else 0),(0,'',0x800),(5,'Salir',0)]:
+                (8,'Aviso grande',8 if self.large else 0),(4,'Iniciar con Windows',8 if self.start_on else 0),(0,'',0x800),(9,'Reiniciar',0),(5,'Salir',0)]:
             self.gui.AppendMenu(menu,flags,ident,text)
         try:
             # Sin foco, el menú no se cierra al hacer clic afuera.

@@ -11,7 +11,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, hoja, marca, nux, pantalla, practica, revision, simbolos
-from bandeja import State, Tray, autostart, blocked, first_instance, set_autostart, update_autostart
+from bandeja import State, Tray, autostart, blocked, first_instance, outdated, set_autostart, update_autostart
 from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
 
 ROOT=Path(__file__).resolve().parent
@@ -226,6 +226,7 @@ class App:
     pedal_name=None
     closed=None
     lock=None
+    next_look=0
     viewer_exe=sys.executable
     notice=None
     flash=None
@@ -940,6 +941,13 @@ class App:
         elif name=='revisar':
             items=revision.collect(cfg,layers.data,bool(win32api.GetKeyState(144)&1),pedal.load,autostart())
             messagebox.showinfo('Mini Numpad L99 · Revisar accesos',revision.report(items,not stop.is_set()))
+        elif name=='reiniciar':
+            # La copia nueva carga primero y después cierra esta. Si no puede abrir, esta sigue.
+            try:
+                subprocess.Popen([str(marca.executable()),str(ROOT/'botonera.py'),'--reiniciar'],cwd=ROOT)
+            except OSError as exc:
+                registro.write(exc)
+                self.tray.notify('No se pudo reiniciar. Abre Iniciar.cmd.')
         elif name=='inicio':
             on=not autostart()
             try:
@@ -959,6 +967,15 @@ class App:
             self.notice=('Algo falló',text,now+6)
         self.release()
         self.info.config(text=text)
+
+    def watch_files(self):
+        """Avisa una vez si un git pull dejó archivos más nuevos que esta copia."""
+        now=time.monotonic()
+        if self.tray and now>=self.next_look:
+            self.next_look=now+60
+            if outdated(psutil.Process().create_time()):
+                self.next_look=float('inf')
+                self.tray.notify('Hay una versión nueva. Clic derecho en este ícono y Reiniciar para usarla.')
 
     def watch_lock(self):
         """Sin Bloq Num el numpad manda flechas y los atajos callan. Se avisa al apagarse."""
@@ -1020,6 +1037,7 @@ class App:
                     if self.held or not mods and not late:
                         self.press(key,False,*when)
             self.watch_lock()
+            self.watch_files()
             if not stop.is_set():
                 self.remember()
             if self.returning:
@@ -1073,7 +1091,7 @@ class App:
 
 def main():
     test,hidden='--prueba' in sys.argv,'--bandeja' in sys.argv
-    if not test and not first_instance(not hidden):
+    if not test and not first_instance(not hidden,'--reiniciar' in sys.argv):
         return
     pantalla.declare()
     root=tk.Tk()
