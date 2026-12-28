@@ -5,6 +5,11 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Correcciones
+
+- La ventana de Revisar accesos ya no detiene el numpad. Si el PC se traba, los
+  toques que esperaron más de 2 segundos se descartan (PR 38).
+
 ### Mejoras
 
 - El aviso dice cuándo se apaga Bloq Num, que deja sin efecto el Mini Numpad
