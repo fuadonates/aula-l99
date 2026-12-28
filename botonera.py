@@ -12,7 +12,7 @@ from tkinter import ttk, messagebox
 import psutil, win32process, win32gui, win32api
 import acciones, hoja, marca, nux, pantalla, practica, revision, simbolos
 from bandeja import State, Tray, autostart, blocked, first_instance, outdated, set_autostart, update_autostart
-from capas import APP, FREE, MENU, MORE, PAGES, Hud, Layers, program_name
+from capas import APP, FREE, MENU, MORE, PAGES, PLACES, Hud, Layers, program_name
 
 ROOT=Path(__file__).resolve().parent
 config=ROOT/'perfiles.json'
@@ -71,16 +71,37 @@ def front_title():
 def front_place():
     """Programa al frente, con el sitio o la ventana que tiene capa propia: chrome.exe#youtube."""
     app=foreground()
-    if app in acciones.BROWSERS and acciones.site(app,front_title(),('YouTube',)):
+    return place(app,front_title() if app in acciones.BROWSERS else '',win32gui.GetForegroundWindow())
+
+def place(app,title,window):
+    if app in acciones.BROWSERS and acciones.site(app,title,('YouTube',)):
         return app+'#youtube'
     # El escritorio y la barra de tareas también son explorer.exe.
     try:
-        if app=='explorer.exe' and win32gui.GetClassName(win32gui.GetForegroundWindow())=='CabinetWClass':
+        if app=='explorer.exe' and win32gui.GetClassName(window)=='CabinetWClass':
             return app+'#carpeta'
     except win32gui.error:
         # La ventana se cerró justo ahora.
         pass
     return app
+
+def find_window(fits):
+    """Ventana abierta más reciente que cumple, o None. fits recibe lo mismo que informa front_place."""
+    windows=[]
+    # Windows las entrega de adelante hacia atrás.
+    win32gui.EnumWindows(lambda window,_:windows.append(window) or True,None)
+    for window in windows:
+        try:
+            title=win32gui.GetWindowText(window)
+            # Con dueña es un cuadro de diálogo o una ventana flotante de otra.
+            if not title or not win32gui.IsWindowVisible(window) or win32gui.GetWindow(window,4):
+                continue
+            app=psutil.Process(win32process.GetWindowThreadProcessId(window)[1]).name().lower()
+            if fits(place(app,title,window)):
+                return window
+        except (psutil.Error,OSError,ValueError,win32gui.error):
+            continue
+    return None
 
 def front_window():
     return win32gui.GetForegroundWindow()
@@ -447,7 +468,7 @@ class App:
             mode=self.mode.get(),teams=list(cfg['equipos']),modes=['Auto',*cfg['perfiles']],
             info=self.info.cget('text'),seq=self.sequence,key=self.last,sim=self.simulated,
             layer=self.layer,layers={n:c['teclas'] for n,c in layers.data['capas'].items()},
-            menu=layers.data['menu'],menu2=layers.data['menu2'],close={n:0 if layers.pinned(n) else layers.seconds(n) for n in layers.data['capas']},style=layers.data['estilo'],steps=layers.steps(),
+            menu=layers.data['menu'],menu2=layers.data['menu2'],menu3=layers.data['menu3'],close={n:0 if layers.pinned(n) else layers.seconds(n) for n in layers.data['capas']},style=layers.data['estilo'],steps=layers.steps(),
             routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
             texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0] in acciones.WRITES},prompts=[n for n,a in layers.data['acciones'].items() if a[0]=='pedido'],mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
             undo=len(layers.past),deck=state['capas'],options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
@@ -558,7 +579,7 @@ class App:
         self.redraw(self.profile)
         self.tune()
         self.info.config(text='Capa cerrada' if not name else 'Elige una capa con un número. El 0 sale y dos veces muestra más capas.' if name==MENU
-                         else 'Elige una capa con un número. El 0 vuelve al menú.' if name==MORE
+                         else 'Elige una capa con un número. El 0 vuelve al menú.' if name in PAGES
                          else f'Capa {name} · Elige una tecla. El 0 vuelve al menú.')
         if name and name not in PAGES and not any(v!=FREE for k,v in self.actions.items() if k!='0'):
             self.notice=(f'Capa {name} vacía','Agrega teclas desde Editar capas',time.monotonic()+4)
@@ -605,6 +626,23 @@ class App:
             self.notice=(f'No se pudo volver a {name}','Pasa a esa ventana y toca el número otra vez',time.monotonic()+4)
             self.layer_until=time.monotonic()+layers.seconds(self.layer)
             self.info.config(text=self.notice[0])
+
+    def bring(self,name,window):
+        raise_window(window)
+        self.returning=(name,time.monotonic()+1)
+        self.layer_until=time.monotonic()+layers.seconds(self.layer)
+        self.come_back()
+
+    def go_to(self,name):
+        """Trae al frente la aplicación de esa capa. Si no está abierta, avisa y no la abre."""
+        window=find_window(lambda app:name in layers.available(app))
+        if window:
+            self.bring(name,window)
+            return
+        self.layer_until=time.monotonic()+layers.seconds(self.layer)
+        self.notice=(f'{layers.owner(name)} · Sin ventana abierta','Deja el video en la pestaña a la vista' if '#youtube' in layers.apps(name) else
+                     'Ábrela y toca el número otra vez',time.monotonic()+4)
+        self.info.config(text=self.notice[0])
 
     def leave(self):
         """Cambió la app al frente. Una capa fija vuelve sola cuando vuelva su app."""
@@ -685,7 +723,9 @@ class App:
         action=self.actions.get(key,FREE)
         if self.layer in PAGES:
             self.mark(key,simulate)
-            if action in layers.data['capas']:
+            if self.layer==PLACES and action!=FREE and not simulate and not self.layer_sim and action not in layers.available(self.layer_app):
+                self.go_to(action)
+            elif action in layers.data['capas'] or action==PLACES:
                 self.set_layer(action)
             elif layers.data['acciones'].get(action,[''])[0]=='parar' and not practice.running():
                 # Sin nada en marcha es una tecla libre.
@@ -695,10 +735,7 @@ class App:
                 self.act(key,simulate,action)
             elif not simulate and key==(back:=self.way_back())[0] and back[1]:
                 name,window=back[1]
-                raise_window(window)
-                self.returning=(name,time.monotonic()+1)
-                self.layer_until=time.monotonic()+layers.seconds(self.layer)
-                self.come_back()
+                self.bring(name,window)
             elif not simulate and layers.data[PAGES[self.layer]].get(key)==APP:
                 # Con el nombre a la vista se sabe qué ventana está al frente y qué poner en capas.json.
                 self.layer_until=time.monotonic()+layers.seconds(self.layer)
