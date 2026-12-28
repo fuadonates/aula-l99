@@ -1093,7 +1093,7 @@ class Test(unittest.TestCase):
                 b.stop.clear()
                 try:
                     # Un error que se repite se anota y se avisa una vez, y la app sigue.
-                    with patch.object(a,'remember',side_effect=RuntimeError('fallo raro')):
+                    with patch.object(a,'remember',side_effect=RuntimeError('fallo raro')),patch.object(b,'foreground',return_value='code.exe'):
                         for _ in range(3):
                             a.tick()
                     self.assertEqual(path.read_text(encoding='utf8').count('RuntimeError: fallo raro'),1)
@@ -1436,13 +1436,14 @@ class Test(unittest.TestCase):
 
     def test_front_app(self):
         b.foreground.last=None,''
-        with patch.object(b.win32gui,'GetForegroundWindow',side_effect=[1,1,2,2,1]), \
-                patch.object(b.win32process,'GetWindowThreadProcessId',side_effect=[(0,5),(0,5),(0,6),(0,6),(0,5)]), \
+        with patch.object(b.win32gui,'GetForegroundWindow',side_effect=[1,1,2,2,3,1]), \
+                patch.object(b.win32process,'GetWindowThreadProcessId',side_effect=[(0,5),(0,5),(0,6),(0,6),(0,-551746320),(0,5)]), \
                 patch.object(b.psutil,'Process') as process:
             process.return_value.name.side_effect=['Code.exe',b.psutil.AccessDenied(6),'reaper.exe','Code.exe']
+            process.side_effect=lambda pid:process.return_value if pid>0 else (_ for _ in ()).throw(ValueError('pid must be a positive integer'))
             # Se busca al cambiar de ventana. Un fallo no queda guardado.
-            self.assertEqual([b.foreground() for _ in range(5)],['code.exe','code.exe','','reaper.exe','code.exe'])
-            self.assertEqual(process.call_count,4)
+            self.assertEqual([b.foreground() for _ in range(6)],['code.exe','code.exe','','reaper.exe','','code.exe'])
+            self.assertEqual(process.call_count,5)
         b.foreground.last=None,''
 
     def test_mini_scale(self):
