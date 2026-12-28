@@ -330,6 +330,30 @@ class Test(unittest.TestCase):
             path.write_text('{"aceptado":true,"practica":[1]}')
             self.assertEqual((bandeja.State(path)['practica'],bandeja.State(path)['aceptado']),({},True))
 
+    def test_restart(self):
+        a=self.app()
+        a.tray=Mock(clicks=b.queue.Queue())
+        with patch.object(b,'outdated',side_effect=[False,True]) as look,patch.object(b.time,'monotonic',return_value=100) as now:
+            for value in (100,130,161,300):
+                now.return_value=value
+                a.watch_files()
+            self.assertEqual(look.call_count,2)
+            a.tray.notify.assert_called_once()
+        with patch.object(b.subprocess,'Popen') as run:
+            a.tray_command('reiniciar')
+            self.assertEqual(run.call_args.args[0][-1],'--reiniciar')
+            run.side_effect=OSError('no')
+            with patch.object(b.registro,'write'):
+                a.tray_command('reiniciar')
+            self.assertIn('Iniciar.cmd',a.tray.notify.call_args.args[0])
+        with patch.object(bandeja,'take_turn',return_value=False),patch.object(bandeja,'outdated',return_value=False), \
+                patch.object(bandeja,'replace',return_value=True) as replace,patch.object(bandeja.psutil,'Process'), \
+                patch.dict(sys.modules,win32gui=Mock(),win32process=Mock()):
+            sys.modules['win32process'].GetWindowThreadProcessId.return_value=(1,77)
+            self.assertFalse(bandeja.first_instance(True))
+            replace.assert_not_called()
+            self.assertTrue(bandeja.first_instance(True,True))
+
     def test_taken_key(self):
         def run(busy):
             held=set()
@@ -355,7 +379,7 @@ class Test(unittest.TestCase):
         self.assertEqual(run({(4,0),(7,6)}),(('ok',['4','7']),[24]))
         self.assertEqual(run({(0,0)}),(('error','Otro programa usa Num 0'),[]))
         a=self.app()
-        a.tray=Mock(clicks=b.queue.Queue())
+        a.tray,a.next_look=Mock(clicks=b.queue.Queue()),float('inf')
         b.events.put(('ok',['4']))
         a.tick()
         self.assertEqual(a.notice[0],'Otro programa usa Num 4')
