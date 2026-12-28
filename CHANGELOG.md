@@ -5,6 +5,13 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+Nada todavía.
+
+## 1.0.4 (27-12-2026)
+
+Reúne los PR 48 a 60. No cuentan el 51, el 58 y el 59, que son de documentación.
+Pendiente: probarla en el PC antes de crear la etiqueta.
+
 ### Documentación
 
 - El repositorio se prepara para ser público: README con pantallazos, guía completa
