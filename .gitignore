@@ -8,7 +8,8 @@ estado.json
 estado.tmp
 perfiles.tmp
 docs/fotos/
-# Manual del fabricante: no tenemos permiso para redistribuirlo
+# Manual y capturas del software del fabricante: no tenemos permiso para redistribuirlos
+docs/capturas/
 docs/AULA_L99_Manual.pdf
 *.pyc
 
