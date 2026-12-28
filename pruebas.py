@@ -605,9 +605,12 @@ class Test(unittest.TestCase):
             self.assertEqual(text.call_args.args[0],'27-12-2026')
 
     def test_sheet(self):
-        names=hoja.pages(b.layers)
+        how=[v for _,part in hoja.groups(b.layers) for v in part]
+        names=[n for n,_ in how]
         self.assertEqual(sorted(names),sorted([c.MENU,c.MORE,*b.layers.data['capas']]))
-        self.assertEqual(names[2],'Windows')
+        how=dict(how)
+        self.assertEqual([how[n] for n in (c.MENU,'Windows','Práctica','VS Code','Código','YouTube','Carpetas')],
+                         ['00','00 8','00 00 9','00 7','00 00 4','00 7','00 7'])
         with tempfile.TemporaryDirectory() as folder,patch.object(b,'ROOT',Path(folder)), \
                 patch.object(b.os,'startfile',create=True) as start:
             self.app().open_sheet()
@@ -784,6 +787,7 @@ class Test(unittest.TestCase):
             self.addCleanup(b.stop.set)
             a.update_hud()
             self.assertEqual(a.hud.show.call_args.args[0],'100 BPM · 4/4')
+            self.assertEqual(a.hud.show.call_args.args[7]['4']['cifra'],'4/4')
             self.assertEqual(a.hud.show.call_args.args[3],'8')
             a.set_layer(None)
             self.assertTrue(p.on)

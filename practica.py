@@ -165,9 +165,12 @@ class Practice:
         """Lo que está en marcha, para la tecla que lo detiene."""
         return 'Parar todo' if self.on and self.ends else 'Parar metrónomo' if self.on else 'Parar tiempo' if self.ends else ''
 
+    def meter(self):
+        return f'{self.beats}/{8 if self.beats==6 else 4}'
+
     def describe(self):
         rise=f' a {self.top()}' if self.climbs() else ''
-        text=f'{self.current()}{rise} BPM · {self.beats}/{8 if self.beats==6 else 4}'
+        text=f'{self.current()}{rise} BPM · {self.meter()}'
         if self.ends:
             left=max(0,math.ceil(self.ends-time.monotonic()))
             text+=f' · {left//60}:{left%60:02d}'
