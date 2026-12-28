@@ -1241,6 +1241,10 @@ class Test(unittest.TestCase):
         t=bandeja.Tray.__new__(bandeja.Tray)
         t.clicks=queue.Queue()
         t.on_exit()
+        t.gui=Mock()
+        t.gui.DestroyWindow.return_value=None
+        self.assertEqual(t.on_close(7,0x10,0,0),0)
+        t.gui.DestroyWindow.assert_called_once_with(7)
         self.assertEqual(t.clicks.get(),'salir')
 
     def test_tray_icon(self):
