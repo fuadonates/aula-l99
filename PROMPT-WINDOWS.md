@@ -4,10 +4,10 @@ Priorizá que el Mini Numpad funcione de forma confiable y que se pueda probar e
 Conservá el simulador, los perfiles, el servidor MCP y los cambios locales de Fuad.
 
 # Punto de partida
-Leé README.md, PROMPT.md, perfiles.json, botonera.py, server.py y pruebas.py.
-Consultá el manual, las fotos y las capturas de docs para identificar los controles de esta unidad.
+Leé docs/GUIA.md, PROMPT.md, perfiles.json, botonera.py, server.py y pruebas.py.
+Consultá el manual y las fotos de docs, si están en tu copia, para identificar los controles de esta unidad.
 Usá https://github.com/gavindi/Aula_L99_Linux como referencia de protocolo.
-Compará panel_protocol.py y rtc_protocol.py con la revisión citada en README.md antes de proponer cambios. Conservá la atribución y la licencia GPL v2.
+Compará panel_protocol.py y rtc_protocol.py con la revisión citada en docs/GUIA.md antes de proponer cambios. Conservá la atribución y la licencia GPL v2.
 
 # Diagnóstico sin escrituras
 1. Ejecutá `.\.venv\Scripts\python.exe pruebas.py` y registrá el resultado inicial.
@@ -31,5 +31,5 @@ No cambies firmware, arranque de Windows ni configuración de clientes MCP.
 
 # Criterios de aceptación
 Corregí los fallos reproducibles con cambios acotados y agregá pruebas de regresión. Repetí pruebas.py y compará con el resultado inicial.
-Actualizá README.md con los resultados y los pasos para repetir las pruebas. Separá simulación, USB, receptor de 2,4 GHz y Bluetooth. Marcá como pendiente lo que no se haya comprobado.
+Actualizá docs/GUIA.md con los resultados y los pasos para repetir las pruebas. Separá simulación, USB, receptor de 2,4 GHz y Bluetooth. Marcá como pendiente lo que no se haya comprobado.
 Entregá en español un resumen de cambios, pruebas, limitaciones y el próximo paso concreto. Si necesitás una pulsación física, indicá una sola acción por vez y qué resultado esperás observar.

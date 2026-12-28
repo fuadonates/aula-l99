@@ -8,6 +8,8 @@ estado.json
 estado.tmp
 perfiles.tmp
 docs/fotos/
+# Manual del fabricante: no tenemos permiso para redistribuirlo
+docs/AULA_L99_Manual.pdf
 *.pyc
 
 # Registros y adjuntos locales
