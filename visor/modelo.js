@@ -219,7 +219,7 @@ function fit(){
  renderer.setSize(r.width,r.height,false)
  camera.aspect=r.width/r.height;camera.updateProjectionMatrix()
  const close=view==='display',angled=view==='perspective'
- const dist=Math.max(close?6.6:angled?9.4:9,(close?5.2:23.4)/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360))
+ const dist=Math.max(close?6.6:angled?10.4:9,(close?5.2:23.4)/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360))
  controls.target.set(close?sx:0,close?sy:0,.2)
  camera.position.set(angled?1.25:0,angled?-8:-.01,angled?13:10).setLength(dist).add(controls.target)
  controls.update();draw()
