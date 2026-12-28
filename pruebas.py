@@ -296,6 +296,31 @@ class Test(unittest.TestCase):
             self.assertEqual((a.layer,practice.on,practice.ends),(None,False,None))
             practice.play.assert_called_with(None)
 
+    def test_late_press(self):
+        a=self.app()
+        b.stop.clear()
+        self.addCleanup(b.stop.set)
+        a.press,a.r.after=Mock(),Mock()
+        now=b.time.monotonic()
+        for wait in (0,1,3):
+            b.events.put(('key',('4',0),now-wait))
+        a.tick()
+        self.assertEqual([v.args[2] for v in a.press.call_args_list],[now,now-1])
+        # Soltar las teclas de la voz no se descarta nunca.
+        a.press.reset_mock()
+        a.held,a.until=[17],now+45
+        b.events.put(('key',('7',0),now-3))
+        a.tick()
+        a.press.assert_called_once()
+        a.held=[]
+        a.tray=Mock()
+        a.tray.clicks=b.queue.Queue()
+        a.tray.clicks.put('revisar')
+        a.tray_command=Mock()
+        a.tick()
+        a.tray_command.assert_not_called()
+        a.r.after.assert_any_call(1,a.tray_command,'revisar')
+
     def test_num_lock(self):
         a=self.app()
         b.stop.clear()

@@ -28,6 +28,9 @@ pedal=nux.Pedal(lambda text,state:events.put(('nux',(text,state))),
 
 practice=practica.Practice()
 
+# Segundos que un toque puede esperar si el PC se traba.
+LATE=2
+
 def mapping(equipo,perfil):
     return cfg['base'] | cfg['equipos'][equipo] | cfg['perfiles'][perfil]
 
@@ -940,7 +943,11 @@ class App:
                 if name=='salir':
                     self.close()
                     return
-                self.tray_command(name)
+                if name=='revisar':
+                    # Una ventana de Windows retiene a quien la abre: aparte, el numpad sigue andando.
+                    self.r.after(1,self.tray_command,name)
+                else:
+                    self.tray_command(name)
             if self.tray:
                 self.tray.show(not stop.is_set())
             if self.held and time.monotonic()>=self.until:
@@ -973,7 +980,9 @@ class App:
                     self.info.config(text='Activo · Los clics siguen siendo de prueba.')
                 elif not stop.is_set():
                     key,mods=value
-                    if self.held or not mods:
+                    late=time.monotonic()-when[0]>LATE if when else False
+                    # Un toque que esperó demasiado iría a otra ventana. Soltar teclas sí se atiende siempre.
+                    if self.held or not mods and not late:
                         self.press(key,False,*when)
             self.watch_lock()
             if not stop.is_set():
