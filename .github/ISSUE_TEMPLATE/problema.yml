@@ -1,0 +1,27 @@
+name: Problema
+description: Algo no funciona como esperabas
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasó y qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para repetirlo
+    validations:
+      required: true
+  - type: dropdown
+    id: conexion
+    attributes:
+      label: Conexión del teclado
+      options: [Bluetooth, Cable, Receptor 2.4G, "Sin teclado, solo simulación"]
+  - type: textarea
+    id: accesos
+    attributes:
+      label: Texto de Revisar accesos
+      description: Clic derecho en el ícono junto al reloj, Revisar accesos, Ctrl + C. Quita rutas o datos personales.
+      render: text

@@ -1,7 +1,8 @@
 # AULA L99 en Windows
 
-Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
-[README.md](README.md). El plan de pruebas físicas está en
+Guía para Claude Code, Codex, Antigravity y DSH. El [README](README.md) es
+la portada pública y el detalle de cada función está en
+[docs/GUIA.md](docs/GUIA.md): actualizá ahí los cambios. El plan de pruebas físicas está en
 [PROMPT-WINDOWS.md](PROMPT-WINDOWS.md).
 
 ## Qué es cada parte
@@ -36,7 +37,9 @@ Guía para Claude Code, Codex, Antigravity y DSH. El detalle está en
   bloquear el panel y no hay una copia verificada de su contenido actual.
 - El modo real de la botonera reserva teclas en todos los numpads de Windows.
   Trabajá en simulación y avisá antes de activarlo.
-- `mcp.local.json`, las fotos, `media/` y `preview/` quedan fuera de Git.
+- El repositorio es público: no subas claves, correos, rutas con tu usuario ni
+  datos personales, tampoco en commits, PR o pantallazos.
+- `mcp.local.json`, el manual del fabricante, las fotos, `media/` y `preview/` quedan fuera de Git.
 - Marcá como pendiente lo que no se haya comprobado en el equipo.
 
 ## Pruebas

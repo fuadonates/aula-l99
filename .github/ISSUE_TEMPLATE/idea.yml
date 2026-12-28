@@ -1,0 +1,11 @@
+name: Idea
+description: Una capa, un atajo o una mejora
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué te gustaría hacer
+      description: Cuenta para qué lo usarías, no solo la tecla.
+    validations:
+      required: true

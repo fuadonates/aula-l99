@@ -5,6 +5,12 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Documentación
+
+- El repositorio se prepara para ser público: README con pantallazos, guía completa
+  en `docs/GUIA.md`, avisos de terceros, y guías para contribuir y reportar fallos
+  de seguridad. El manual del fabricante deja de incluirse.
+
 ### Nuevo
 
 - **Por app**, en el 2 de Más capas: reúne las capas de VS Code, REAPER, YouTube y
@@ -149,7 +155,7 @@ cada función.
 
 Reúne los PR 1 a 15 sobre el gemelo 3D, los atajos físicos, la voz y el conector
 del panel que ya existían. Fuad confirmó la prueba en su PC, sin detallar cada
-tecla. Lo que falta comprobar está marcado como pendiente en el [README](README.md).
+tecla. Lo que falta comprobar está marcado como pendiente en la [guía](docs/GUIA.md).
 
 ### Nuevo
 
