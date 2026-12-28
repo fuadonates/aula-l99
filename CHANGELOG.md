@@ -5,7 +5,10 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
-Nada todavía.
+### Mejoras
+
+- Las pruebas corren solas en un Windows de GitHub con cada PR y cada cambio en
+  `main`, sin teclado ni pedalera.
 
 ## 1.0.4 (27-12-2026)
 
