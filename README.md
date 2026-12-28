@@ -1,48 +1,52 @@
 # Mini Numpad L99
 
-Convierte la pantalla táctil del teclado **AULA L99** en una botonera para Windows: capas de atajos que cambian según el programa, un aviso flotante con las teclas y un gemelo 3D para probar y editar todo.
+**English** | [Español](README.es.md)
 
-[![Licencia: GPL v2](https://img.shields.io/badge/licencia-GPL_v2-blue.svg)](LICENSE)
-![Windows](https://img.shields.io/badge/plataforma-Windows-0078D6)
+Turns the touchscreen on the **AULA L99** keyboard into a shortcut deck for Windows: shortcut layers that change with the program you're using, a floating overlay that shows what each key does, and a 3D twin for trying and editing everything.
+
+[![Tests](https://github.com/fuadonates/aula-l99/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/fuadonates/aula-l99/actions/workflows/pruebas.yml)
+[![License: GPL v2](https://img.shields.io/badge/license-GPL_v2-blue.svg)](LICENSE)
+![Windows](https://img.shields.io/badge/platform-Windows-0078D6)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB)
 
-*In English: a Windows shortcut deck and 3D twin for the AULA L99 keyboard's touchscreen numpad. The app and its docs are in Spanish.*
+![3D twin of the keyboard, with the keys in use and the list of layers](docs/imagenes/gemelo.png)
 
-![Gemelo 3D del teclado, con las teclas en uso y la lista de capas](docs/imagenes/gemelo.png)
+> [!NOTE]
+> The app itself, its screenshots and the detailed guide are in Spanish. Where this page names a button, the Spanish label comes first.
 
 > [!WARNING]
-> Este proyecto incluye un conector que puede escribir en la pantalla del teclado. **Un envío cortado puede bloquear el panel** y no hay una forma comprobada de recuperarlo. Los envíos vienen desactivados y todavía no se han probado en el equipo del autor. La botonera no los necesita. Si los activas, es bajo tu responsabilidad.
+> This project includes a connector that can write to the keyboard's screen. **An interrupted transfer can brick the panel**, and there is no proven way to recover it. Transfers are off by default and have not yet been tested on the author's keyboard. The shortcut deck doesn't need them. If you turn them on, you do so at your own risk.
 
-## Qué hace
+## What it does
 
-- **Capas de atajos.** Dos toques en el 0 abren un menú y un número elige la capa: Windows, Ventanas, IA, Multimedia, Reuniones, Git, Apps y más.
-- **Capas por programa.** VS Code, REAPER, el navegador, YouTube, la terminal y otros tienen su propia capa.
-- **Editor visual.** Cambia acciones, íconos y colores sin tocar archivos.
-- **Música.** Metrónomo, entrenador de tempo y control de una pedalera NUX MG-50Li por USB.
-- **Conector MCP.** Prepara textos, imágenes y GIF para la pantalla del teclado y muestra una vista previa. Por defecto solo simula.
+- **Shortcut layers.** Double-tap 0 to open a menu, then tap a number to pick a layer: Windows, window management, AI, media, meetings, Git, apps and more.
+- **Layers per program.** VS Code, REAPER, the browser, YouTube, the terminal and others each have their own layer.
+- **Visual editor.** Change actions, icons and colors without editing files.
+- **Music.** A metronome, a tempo trainer and control of a NUX MG-50Li pedalboard over USB.
+- **MCP connector.** Prepares text, images and GIFs for the keyboard's screen and shows a preview. By default it only simulates.
 
-Los atajos llegan como teclas de un numpad normal, así que funcionan por cable o Bluetooth.
+The keyboard sends taps as ordinary numpad keys, so the shortcuts work over a cable or Bluetooth.
 
-## Pantallazos
+## Screenshots
 
-**Aviso flotante.** Aparece sobre lo que estés haciendo y muestra qué hace cada tecla.
+**Floating overlay.** Appears on top of whatever you're doing and shows what each key does.
 
-![Aviso con el menú, la capa IA y la capa NUX](docs/imagenes/aviso.png)
+![Overlay with the menu, the AI layer and the NUX layer](docs/imagenes/aviso.png)
 
-**Editor de capas.**
+**Layer editor.**
 
-![Editor con la capa de REAPER abierta](docs/imagenes/editor.png)
+![Editor with the REAPER layer open](docs/imagenes/editor.png)
 
 <details>
-<summary><b>Ver todas las capas</b></summary>
+<summary><b>See every layer</b></summary>
 
-![Hoja con todas las capas y los toques que las abren](docs/imagenes/capas.png)
+![Sheet with every layer and the taps that open it](docs/imagenes/capas.png)
 
 </details>
 
-## Instalación
+## Installation
 
-Necesitas Windows, [Python 3.11](https://www.python.org/downloads/) en el PATH y [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), que ya viene con Windows 11.
+You need Windows, [Python 3.11](https://www.python.org/downloads/) on your PATH and [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), which comes with Windows 11.
 
 ```powershell
 git clone https://github.com/fuadonates/aula-l99.git
@@ -50,46 +54,46 @@ cd aula-l99
 .\Iniciar.cmd
 ```
 
-La primera vez crea un entorno en `.venv` e instala las dependencias. Después se abre el gemelo 3D en simulación, así que puedes probarlo sin tener el teclado.
+The first run creates an environment in `.venv` and installs the dependencies. The 3D twin then opens in simulation, so you can try it without the keyboard.
 
-## Primeros pasos
+## Getting started
 
-1. Abre **Mini Numpad** en la pantalla del teclado y enciende Bloq Num.
-2. Activa el interruptor de la app y acepta el aviso.
-3. Toca el 0 dos veces y elige una capa.
+1. Open **Mini Numpad** on the keyboard's screen and turn Num Lock on.
+2. Turn on the switch in the app and accept the prompt.
+3. Double-tap 0 and pick a layer.
 
-Ten en cuenta:
+Keep in mind:
 
-- Mientras está activa, la app reserva los números de **todos** los teclados numéricos del PC. Un clic en su ícono, junto al reloj, la apaga.
-- Se agrega al inicio de Windows la primera vez que se abre. Se quita con clic derecho en el ícono, **Iniciar con Windows**.
-- El 7 y el 4 pueden encender el micrófono de Claude, si lo tienes configurado.
+- While it's on, the app takes over the number keys of **every** numpad connected to the PC. Click its icon next to the clock to turn it off.
+- It adds itself to Windows startup the first time it opens. To undo that, right-click the icon and uncheck **Iniciar con Windows** (Start with Windows).
+- Keys 7 and 4 can turn on Claude's microphone, if you have that set up.
 
-## Adáptalo a tu equipo
+## Make it yours
 
-Los atajos que vienen son los del autor. Lo más probable es que quieras cambiar:
+The included shortcuts are the author's own. You will most likely want to change:
 
-| Qué | Dónde |
+| What | Where |
 | --- | --- |
-| Teclas, íconos y colores de las capas | **Editar capas**, en el gemelo 3D |
-| Carpeta de la capa Git y enlaces a GitHub | `carpeta` y `acciones`, en [capas.json](capas.json) |
-| Rutas de programas y equipos | [perfiles.json](perfiles.json) |
+| Layer keys, icons and colors | **Editar capas** (Edit layers), in the 3D twin |
+| Folder for the Git layer and GitHub links | `carpeta` and `acciones`, in [capas.json](capas.json) |
+| Program paths and computers | [perfiles.json](perfiles.json) |
 
-Lo que cambias en el editor queda en `capas.propias.json`, fuera de Git, y una actualización no lo pisa.
+Your changes in the editor are saved to `capas.propias.json`, outside Git, so an update won't overwrite them.
 
-## Estado
+## Status
 
-El autor lo usa en su PC. Parte de las funciones se probó solo en simulación, y la [guía completa](docs/GUIA.md) marca como **Pendiente** lo que falta comprobar en un equipo real. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
+The author uses it on their own PC. Some features have only been tested in simulation, and the [full guide](docs/GUIA.md) (in Spanish) marks as **Pendiente** (pending) whatever still needs checking on real hardware. The [changelog](CHANGELOG.md), also in Spanish, lists what changed in each version.
 
-## Envíos al teclado
+## Sending data to the keyboard
 
-El servidor MCP (`server.py`) y `datos.py` preparan los datos sin escribir. Un envío exige a la vez pedirlo en la llamada (`enviar=true` o `--enviar`) y activar una variable de entorno: `L99_RTC=1` para hora y datos, o `L99_FLASH=1` para imágenes. Lee antes [Antes de enviar](docs/GUIA.md#antes-de-enviar). El proyecto no instala firmware.
+The MCP server (`server.py`) and `datos.py` prepare data without writing it. A transfer requires both asking for it in the call (`enviar=true` or `--enviar`) and setting an environment variable: `L99_RTC=1` for the clock and live data, or `L99_FLASH=1` for images. First read [Antes de enviar](docs/GUIA.md#antes-de-enviar) (Before sending). The project does not install firmware.
 
-## Contribuir
+## Contributing
 
-Los reportes y mejoras son bienvenidos. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md). Para un problema de seguridad, sigue [SECURITY.md](SECURITY.md).
+Bug reports and improvements are welcome, in English or Spanish. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For a security issue, follow [SECURITY.md](SECURITY.md).
 
-## Créditos y licencia
+## Credits and license
 
-Código bajo [GPL v2](LICENSE). El protocolo del teclado viene de [Aula_L99_Linux](https://github.com/gavindi/Aula_L99_Linux), de gavindi. Las fuentes, los íconos y las bibliotecas incluidas están en [AVISOS.md](AVISOS.md).
+Code under [GPL v2](LICENSE). The keyboard protocol comes from [Aula_L99_Linux](https://github.com/gavindi/Aula_L99_Linux), by gavindi. The bundled fonts, icons and libraries are listed in [AVISOS.md](AVISOS.md).
 
-Proyecto personal, sin relación con AULA ni con las demás marcas que aparecen. Sus nombres y logos pertenecen a sus dueños.
+This is a personal project, not affiliated with AULA or any other brand shown. Names and logos belong to their owners.

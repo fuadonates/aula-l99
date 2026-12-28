@@ -1,6 +1,6 @@
 # Guía completa
 
-Detalle de cada función, con lo probado y lo pendiente. Para empezar, lee el [README](../README.md).
+Detalle de cada función, con lo probado y lo pendiente. Para empezar, lee el [README](../README.es.md).
 
 Abrí [Iniciar.cmd](../Iniciar.cmd). La primera vez arranca en el gemelo Three.js en simulación. Después de activar una vez el Mini Numpad, arranca activo y en segundo plano. Elegí Vivobook o Escritorio. El equipo queda guardado en [perfiles.json](../perfiles.json). El modo Auto sigue la ventana activa, con Música en REAPER y Trabajo en las demás aplicaciones.
 

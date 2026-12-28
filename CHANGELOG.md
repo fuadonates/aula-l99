@@ -5,6 +5,10 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Documentación
+
+- El README está en inglés y en español.
+
 ### Mejoras
 
 - Las pruebas corren solas en un Windows de GitHub con cada PR y cada cambio en

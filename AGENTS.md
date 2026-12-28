@@ -1,7 +1,8 @@
 # AULA L99 en Windows
 
-Guía para Claude Code, Codex, Antigravity y DSH. El [README](README.md) es
-la portada pública y el detalle de cada función está en
+Guía para Claude Code, Codex, Antigravity y DSH. La portada pública
+está en inglés en [README.md](README.md) y en español en [README.es.md](README.es.md):
+actualizá las dos juntas. El detalle de cada función está en
 [docs/GUIA.md](docs/GUIA.md): actualizá ahí los cambios. El plan de pruebas físicas está en
 [PROMPT-WINDOWS.md](PROMPT-WINDOWS.md).
 
