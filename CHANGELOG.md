@@ -14,6 +14,8 @@ parte después de la 1.0.0.
 
 ### Mejoras
 
+- Práctica y Entrenador recuerdan el tempo, el compás y la subida al volver a
+  abrir la app (PR 43).
 - Revisar accesos muestra la versión en uso, el estado y el último error (PR 40).
 - El aviso dice cuándo la ventana al frente está abierta como administrador y
   Windows puede descartar el atajo (PR 39).

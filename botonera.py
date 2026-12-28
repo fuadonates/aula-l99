@@ -27,6 +27,7 @@ pedal=nux.Pedal(lambda text,state:events.put(('nux',(text,state))),
                 named=lambda slot,name:events.put(('nombre',(slot,name))))
 
 practice=practica.Practice()
+practice.restore(state['practica'])
 
 # Segundos que un toque puede esperar si el PC se traba.
 LATE=2
@@ -807,7 +808,9 @@ class App:
             acciones.open_terminal(layers.data['carpeta'],value)
             return 'PowerShell abierto'
         if kind in ('tempo','tiempo','metronomo','subida','meta','parar'):
-            return practice.run(kind,value,self.tapped)
+            result=practice.run(kind,value,self.tapped)
+            state.set(practica=practice.saved())
+            return result
         if kind=='hoja':
             # Dibujar todas las capas toma alrededor de un segundo: va aparte para no frenar las teclas.
             threading.Thread(target=self.open_sheet,daemon=True).start()

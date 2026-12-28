@@ -173,6 +173,8 @@ Tocá el 0 dos veces, otra vez dos veces y después el 9. Sirve para practicar g
 - El sonido sale por el dispositivo de audio de Windows, no por la NUX ni por el metrónomo de REAPER. Se genera en `practica.py`, en tramos de un minuto que se repiten.
 - **Pendiente**: escucharlo en el PC, sobre todo la unión de cada minuto, y probarlo con la Focusrite y REAPER abiertos.
 
+El tempo, el compás y la subida del Entrenador se guardan en `estado.json`. El metrónomo siempre parte detenido.
+
 ### Entrenador
 
 En el 6 de Más capas. Sube el tempo solo, para llevar un ejercicio de lento a rápido sin soltar la guitarra.
