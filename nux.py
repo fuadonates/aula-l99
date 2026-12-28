@@ -65,7 +65,11 @@ class Port:
 
     def close(self):
         for side in (self.input,self.output):
-            side.close_port()
+            try:
+                side.close_port()
+            except Exception:
+                # Si se desconectó el USB, Windows puede rechazar el cierre. El puerto ya no existe.
+                pass
 
     def state(self,timeout=.6):
         """Preset (0 a 296) y escena (1 a 3), o None si la pedalera no responde."""
@@ -176,7 +180,7 @@ class Pedal:
 
     def send(self,kind,value=0):
         self.jobs.put((kind,value))
-        if not self.thread:
+        if not (self.thread and self.thread.is_alive()):
             self.thread=threading.Thread(target=self.work,daemon=True)
             self.thread.start()
 

@@ -330,6 +330,18 @@ class Test(unittest.TestCase):
             path.write_text('{"aceptado":true,"practica":[1]}')
             self.assertEqual((bandeja.State(path)['practica'],bandeja.State(path)['aceptado']),({},True))
 
+    def test_nux_unplugged(self):
+        midi,out=self.pedalera(),b.queue.Queue()
+        midi.MidiIn().close_port.side_effect=OSError('sin USB')
+        pedal=nux.Pedal(lambda *a:out.put(a),lambda:midi)
+        with patch.object(nux,'IDLE',.05):
+            pedal.send('leer')
+            out.get(timeout=5)
+            nux.time.sleep(.3)
+            self.assertTrue(pedal.thread.is_alive())
+            pedal.send('leer')
+            self.assertTrue(out.get(timeout=5)[1])
+
     def test_restart(self):
         a=self.app()
         a.tray=Mock(clicks=b.queue.Queue())

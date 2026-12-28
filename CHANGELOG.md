@@ -7,6 +7,8 @@ parte después de la 1.0.0.
 
 ### Correcciones
 
+- Desconectar la NUX justo después de usarla ya no deja la capa NUX sin respuesta
+  hasta reiniciar la app (PR 46).
 - Si otro programa ocupa un número, el resto del Mini Numpad sigue funcionando y
   el aviso dice cuál es. Antes se apagaba completo (PR 42).
 - La ventana de Revisar accesos ya no detiene el numpad. Si el PC se traba, los
