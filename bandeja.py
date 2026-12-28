@@ -17,10 +17,10 @@ class State:
     """estado.json queda fuera de Git. Si falta o está dañado, se vuelve a pedir la confirmación."""
     def __init__(self,path):
         self.path=path
-        self.data=dict(aceptado=False,inicio=False,grande=False,practica={})
+        self.data=dict(aceptado=False,inicio=False,grande=False,capas=True,practica={})
         try:
             data=json.loads(path.read_text(encoding='utf8'))
-            self.data.update({k:data[k] is True for k in ('aceptado','inicio','grande') if k in data})
+            self.data.update({k:data[k] is True for k in ('aceptado','inicio','grande','capas') if k in data})
             if isinstance(data,dict) and isinstance(data.get('practica'),dict):
                 self.data['practica']=data['practica']
         except (OSError,ValueError,TypeError):

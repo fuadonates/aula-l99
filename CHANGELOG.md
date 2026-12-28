@@ -10,6 +10,10 @@ parte después de la 1.0.0.
 - El gemelo 3D aprovecha el espacio bajo el teclado: muestra las teclas en uso en
   tamaño legible y todas las capas con el número que las abre. Un clic en una capa
   la muestra ahí y en el teclado 3D, sin abrirla en el numpad.
+- **Teclas y capas** oculta o muestra esa parte del gemelo. Sin ella, el teclado 3D
+  usa todo el alto. La app recuerda la elección.
+- La vista Panel aprovecha todo el ancho y se acerca más. En ventanas angostas, el
+  botón de más opciones ya no baja a otra línea.
 - La ventana del gemelo se ajusta al alto de la pantalla al abrirse.
 - Editar capas muestra una lista con el nombre de cada capa, agrupada por página
   del menú y con el número que la abre. Antes era una fila de íconos sin nombre.

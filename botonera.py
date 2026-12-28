@@ -361,6 +361,8 @@ class App:
             self.r.deiconify()
         elif cmd=='disable':
             self.disable()
+        elif cmd=='vista':
+            state.set(capas=arg=='capas')
         elif cmd=='enable' and stop.is_set():
             self.switch(confirmed=True)
         elif cmd=='simulate' and arg in self.actions:
@@ -447,7 +449,7 @@ class App:
             menu=layers.data['menu'],menu2=layers.data['menu2'],close={n:0 if layers.pinned(n) else layers.seconds(n) for n in layers.data['capas']},style=layers.data['estilo'],steps=layers.steps(),
             routines={n:a[1] for n,a in layers.data['acciones'].items() if a[0]=='rutina'},
             texts={n:a[1] for n,a in layers.data['acciones'].items() if a[0] in acciones.WRITES},prompts=[n for n,a in layers.data['acciones'].items() if a[0]=='pedido'],mine=[*layers.own.get('acciones',{}).keys()-layers.base['acciones'].keys()],
-            undo=len(layers.past),options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
+            undo=len(layers.past),deck=state['capas'],options=layers.options(),shortcuts=layers.data['atajos'],held=self.held,actions={k:LABELS.get(v,v) for k,v in self.actions.items()}))
         if data!=self.previous and not self.outbox.full():
             self.outbox.put_nowait(data)
             self.previous=data
