@@ -312,6 +312,24 @@ class Test(unittest.TestCase):
             a.act('1',False,'Recorte')
             self.assertIsNone(a.notice)
 
+    def test_practice_memory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'estado.json'
+            state=bandeja.State(path)
+            with patch.object(b,'state',state),patch.object(b,'practice',practica.Practice(Mock())):
+                a=self.app()
+                for kind,value in (('tempo',5),('metronomo','compas'),('subida',4),('meta',40)):
+                    a.run_action(kind,value)
+            p=practica.Practice(Mock())
+            p.restore(bandeja.State(path)['practica'])
+            self.assertEqual((p.bpm,p.beats,p.bars,p.goal,p.on),(95,3,4,40,False))
+            for bad in ({'tempo':9999,'compas':'4','tramo':True,'meta':None},{}):
+                p=practica.Practice(Mock())
+                p.restore(bad)
+                self.assertEqual(p.saved(),practica.Practice(Mock()).saved())
+            path.write_text('{"aceptado":true,"practica":[1]}')
+            self.assertEqual((bandeja.State(path)['practica'],bandeja.State(path)['aceptado']),({},True))
+
     def test_taken_key(self):
         def run(busy):
             held=set()

@@ -45,6 +45,20 @@ class Practice:
         self.bars,self.goal=0,20
         self.since=0
 
+    def saved(self):
+        """Lo que conviene recordar al cerrar. El metrónomo y el tiempo parten detenidos."""
+        return dict(tempo=self.bpm,compas=self.beats,tramo=self.bars,meta=self.goal)
+
+    def restore(self,data):
+        """Toma lo guardado. Un valor que no corresponde se ignora."""
+        def pick(name,valid,default):
+            value=data.get(name)
+            return value if type(value) is int and value in valid else default
+        self.bpm=pick('tempo',range(LOW,HIGH+1),self.bpm)
+        self.beats=pick('compas',BARS,self.beats)
+        self.bars=pick('tramo',(0,2,4,8),self.bars)
+        self.goal=pick('meta',(20,40,60),self.goal)
+
     def sound(self,data):
         """Repite el sonido hasta el próximo. None lo corta."""
         import winsound
