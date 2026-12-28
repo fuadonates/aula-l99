@@ -312,6 +312,37 @@ class Test(unittest.TestCase):
             a.act('1',False,'Recorte')
             self.assertIsNone(a.notice)
 
+    def test_taken_key(self):
+        def run(busy):
+            held=set()
+            def register(window,ident,mods,vk):
+                if (vk-96,mods&6) in busy:
+                    return False
+                held.add(ident)
+                return True
+            with patch.object(b,'user') as user,patch.object(b.ct,'windll'):
+                user.RegisterHotKey.side_effect=register
+                user.UnregisterHotKey.side_effect=lambda window,ident:held.remove(ident)
+                user.PeekMessageW.return_value=0
+                user.MsgWaitForMultipleObjects.side_effect=lambda *_:(registered.append(len(held)),b.stop.set())
+                registered=[]
+                b.stop.clear()
+                try:
+                    b.listen(list('0123456789'),b.queue.Queue())
+                finally:
+                    b.stop.set()
+            self.assertFalse(held)
+            return b.events.get_nowait(),registered
+        self.assertEqual(run(set()),(('ok',[]),[30]))
+        self.assertEqual(run({(4,0),(7,6)}),(('ok',['4','7']),[24]))
+        self.assertEqual(run({(0,0)}),(('error','Otro programa usa Num 0'),[]))
+        a=self.app()
+        a.tray=Mock(clicks=b.queue.Queue())
+        b.events.put(('ok',['4']))
+        a.tick()
+        self.assertEqual(a.notice[0],'Otro programa usa Num 4')
+        a.tray.notify.assert_called_once()
+
     def test_late_press(self):
         a=self.app()
         b.stop.clear()
@@ -897,17 +928,17 @@ class Test(unittest.TestCase):
                 finally:
                     b.stop.set()
                 path.write_bytes(b'x'*(registro.LIMIT+1))
-                with patch.object(registro.sys,'stderr',None):
+                # Sin esto, en Windows se abriría la ventana de verdad y la prueba quedaría esperando.
+                with patch.object(registro,'ct') as ct,patch.object(registro.sys,'stderr',None):
+                    box=ct.windll.user32.MessageBoxW
                     registro.fatal(ImportError,ImportError('x',name='psutil'),None)
-                self.assertLess(path.stat().st_size,registro.LIMIT)
-                box=registro.ct.windll.user32.MessageBoxW
-                self.assertIn('Iniciar.cmd',box.call_args.args[1])
-                try:
-                    json.loads('{\n"a":')
-                except ValueError as exc:
-                    with patch.object(registro.sys,'stderr',None):
+                    self.assertLess(path.stat().st_size,registro.LIMIT)
+                    self.assertIn('Iniciar.cmd',box.call_args.args[1])
+                    try:
+                        json.loads('{\n"a":')
+                    except ValueError as exc:
                         registro.fatal(type(exc),exc,None)
-                self.assertIn('línea 2',box.call_args.args[1])
+                    self.assertIn('línea 2',box.call_args.args[1])
             self.assertEqual(registro.explain(ValueError('normal')),'normal')
 
     def test_state(self):

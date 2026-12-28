@@ -117,14 +117,24 @@ def listen(keys,commands):
         # PeekMessage crea la cola de mensajes del hilo. Desde ahí se lo puede despertar.
         user.PeekMessageW(ct.byref(msg),None,0,0,0)
         listen.thread=ct.windll.kernel32.GetCurrentThreadId()
+        taken=[]
         for key in keys:
             for mod in (0,2,6):
                 ident=100+mod*10+int(key)
-                if not user.RegisterHotKey(None,ident,0x4000|mod,96+int(key)):
-                    events.put(('error',f'Conflicto de atajo en Num {key}'))
-                    return
-                ids[ident]=(key,mod)
-        events.put(('ok',None))
+                if user.RegisterHotKey(None,ident,0x4000|mod,96+int(key)):
+                    ids[ident]=(key,mod)
+                    continue
+                # Completa o nada: con Ctrl o Mayús a medias, la voz no se podría soltar.
+                for done in [n for n in ids if ids[n][0]==key]:
+                    user.UnregisterHotKey(None,done)
+                    del ids[done]
+                taken.append(key)
+                break
+        if '0' in taken or not ids:
+            # Sin el 0 no hay menú de capas.
+            events.put(('error','Otro programa usa Num '+', '.join(taken)))
+            return
+        events.put(('ok',taken))
         while not stop.is_set():
             # Duerme hasta que llegue un atajo o una orden. El límite cubre un aviso perdido.
             user.MsgWaitForMultipleObjects(0,None,False,100,0x4FF)
@@ -995,6 +1005,11 @@ class App:
                     self.open_viewer()
                 elif kind=='ok':
                     self.info.config(text='Activo · Los clics siguen siendo de prueba.')
+                    if value:
+                        text='Otro programa usa Num '+', '.join(value)
+                        self.notice=(text,'Los demás números funcionan',time.monotonic()+6)
+                        if self.tray:
+                            self.tray.notify(text+'. Los demás números funcionan.')
                 elif not stop.is_set():
                     key,mods=value
                     late=time.monotonic()-when[0]>LATE if when else False
