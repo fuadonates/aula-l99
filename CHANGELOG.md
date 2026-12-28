@@ -5,6 +5,16 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
+### Correcciones
+
+- Práctica vuelve a sonar a tempo fijo. Si Entrenador recordaba una subida, el
+  metrónomo de Práctica también subía solo y ahí no había tecla para evitarlo.
+- Al recuperar tus cambios de capas, una rutina que depende de otra acción tuya
+  ya no se descarta por el orden en que se guardaron.
+- YouTube y las IA web se reconocen aunque el navegador muestre el nombre del
+  perfil al final del título.
+- Cerrar una carpeta justo al tocar el numpad ya no muestra "Algo falló".
+
 ## 1.0.3 (27-12-2026)
 
 Reúne los PR 37 a 47, menos el 41, que se cerró sin fusionar. Pendiente: probarla

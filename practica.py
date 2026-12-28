@@ -43,6 +43,8 @@ class Practice:
         self.turn=0
         # Entrenador: compases por tramo (0 es tempo fijo) y cuánto sube en total.
         self.bars,self.goal=0,20
+        # Si el próximo metrónomo sube solo. Lo decide la capa desde la que se inicia.
+        self.rising=True
         self.since=0
 
     def saved(self):
@@ -78,8 +80,11 @@ class Practice:
 
     def refresh(self):
         if self.on:
-            self.play(ramp(self.parts(),self.beats) if self.bars else track(self.bpm,self.beats))
+            self.play(ramp(self.parts(),self.beats) if self.climbs() else track(self.bpm,self.beats))
             self.since=time.monotonic()
+
+    def climbs(self):
+        return bool(self.rising and self.bars)
 
     def top(self):
         return min(HIGH,self.bpm+self.goal)
@@ -89,7 +94,7 @@ class Practice:
 
     def current(self):
         """Tempo que suena ahora. Al llegar arriba vuelve a empezar."""
-        if not (self.on and self.bars):
+        if not (self.on and self.climbs()):
             return self.bpm
         left=(time.monotonic()-self.since)%seconds(self.parts())
         for bpm,count in self.parts():
@@ -135,14 +140,14 @@ class Practice:
         elif kind=='tiempo':
             self.minutes,self.ends=value,time.monotonic()+value*60 if value else None
         elif kind=='subida':
-            self.bars=value
+            self.bars,self.rising=value,True
             if value:
                 self.start()
             else:
                 self.refresh()
         elif kind=='meta':
             self.goal=value
-            if self.bars:
+            if self.climbs():
                 self.refresh()
         elif value=='alternar':
             if self.on:
@@ -161,7 +166,7 @@ class Practice:
         return 'Parar todo' if self.on and self.ends else 'Parar metrónomo' if self.on else 'Parar tiempo' if self.ends else ''
 
     def describe(self):
-        rise=f' a {self.top()}' if self.bars else ''
+        rise=f' a {self.top()}' if self.climbs() else ''
         text=f'{self.current()}{rise} BPM · {self.beats}/{8 if self.beats==6 else 4}'
         if self.ends:
             left=max(0,math.ceil(self.ends-time.monotonic()))

@@ -731,6 +731,45 @@ class Test(unittest.TestCase):
             looks=a.hud.show.call_args.args[7]
             self.assertEqual([k for k,v in looks.items() if v.get('marcada')],['5','1'])
 
+    def test_steady_and_rising(self):
+        """Práctica suena siempre a tempo fijo, aunque Entrenador recuerde una subida."""
+        with patch.object(b,'practice',practica.Practice(Mock())) as p,patch.object(b,'state',Mock()):
+            p.restore({'tramo':4})
+            a=self.layered('')
+            a.set_layer('Práctica')
+            a.press('8')
+            self.assertEqual((p.on,p.climbs(),p.describe()),(True,False,'90 BPM · 4/4'))
+            # Mirar otra capa no cambia lo que suena.
+            a.set_layer('Entrenador')
+            self.assertFalse(p.climbs())
+            a.press('8')
+            a.press('8')
+            self.assertEqual((p.on,p.climbs()),(True,True))
+            a.set_layer('Práctica')
+            self.assertTrue(p.climbs())
+            a.press('8')
+            a.press('8')
+            self.assertEqual((p.on,p.climbs(),p.bars),(True,False,4))
+
+    def test_rescue_order(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'capas.json'
+            path.write_bytes((b.ROOT/'capas.json').read_bytes())
+            path.with_name('capas.propias.json').write_text(json.dumps({
+                'acciones':{'Mi rutina':['rutina',['Mi web']],'Mi web':['enlace','https://example.com']},
+                'capas':{'Textos':{'teclas':{'7':'Mi rutina','8':'Ya no existe'}}}}),encoding='utf8')
+            l=c.Layers(path,b.cfg)
+            self.assertEqual(l.actions('Textos')['7'],'Mi rutina')
+            self.assertIn('No se pudo usar: Textos teclas 8.',l.warning)
+
+    def test_window_gone(self):
+        with patch.object(b,'foreground',return_value='explorer.exe'), \
+                patch.object(b.win32gui,'GetClassName',create=True,side_effect=b.win32gui.error):
+            self.assertEqual(b.front_place(),'explorer.exe')
+        for title in ('Tema - YouTube - Google Chrome – Fuad','Tema - YouTube - Google Chrome','YouTube - Google Chrome'):
+            self.assertEqual(acciones.site('chrome.exe',title,('YouTube',)),'YouTube')
+        self.assertIsNone(acciones.site('chrome.exe','YouTube - Wikipedia - Google Chrome',('YouTube',)))
+
     def test_practice_layer(self):
         with patch.object(b,'practice',practica.Practice(Mock())) as p:
             a=self.layered('')

@@ -72,17 +72,22 @@ class Layers:
                 parts=list(leaves(own,self.base))
             except bad:
                 continue
-            lost=[]
-            for part,value in parts:
-                trial=json.loads(json.dumps(self.own))
-                branch(trial,*part[:-1])[part[-1]]=value
-                try:
-                    data=merge(self.base,trial)
-                    self.check(data)
-                except bad:
-                    lost.append(' '.join(part[1:]))
-                else:
-                    self.own,self.data=trial,data
+            # Un cambio puede depender de otro, como una rutina de sus pasos: se insiste mientras alguno entre.
+            tried=None
+            while parts and len(parts)!=tried:
+                tried,rest=len(parts),[]
+                for part,value in parts:
+                    trial=json.loads(json.dumps(self.own))
+                    try:
+                        branch(trial,*part[:-1])[part[-1]]=value
+                        data=merge(self.base,trial)
+                        self.check(data)
+                    except bad:
+                        rest.append((part,value))
+                    else:
+                        self.own,self.data=trial,data
+                parts=rest
+            lost=[' '.join(part[1:] or part) for part,_ in parts]
             source='' if path==self.own_path else f' Son los de la copia {path.stem[14:]}.'
             self.warning=('No se pudo usar: '+', '.join(lost[:3])+(f' y {len(lost)-3} más' if len(lost)>3 else '')+'.' if lost else
                           'Se recuperaron tus cambios de capas.')+source+' El archivo anterior quedó en capas.propias.con-error.json.'
