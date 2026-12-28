@@ -9,6 +9,16 @@ parte después de la 1.0.0.
 
 - El README está en inglés y en español.
 
+### Mejoras
+
+- Las pruebas corren solas en un Windows de GitHub con cada PR y cada cambio en
+  `main`, sin teclado ni pedalera.
+
+### Correcciones
+
+- El conector acepta los archivos de `media` aunque Windows nombre la carpeta con su
+  ruta corta. Antes los rechazaba.
+
 ## 1.0.4 (27-12-2026)
 
 Reúne los PR 48 a 60. No cuentan el 51, el 58 y el 59, que son de documentación.

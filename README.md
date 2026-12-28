@@ -4,6 +4,7 @@
 
 Turns the touchscreen on the **AULA L99** keyboard into a shortcut deck for Windows: shortcut layers that change with the program you're using, a floating overlay that shows what each key does, and a 3D twin for trying and editing everything.
 
+[![Tests](https://github.com/fuadonates/aula-l99/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/fuadonates/aula-l99/actions/workflows/pruebas.yml)
 [![License: GPL v2](https://img.shields.io/badge/license-GPL_v2-blue.svg)](LICENSE)
 ![Windows](https://img.shields.io/badge/platform-Windows-0078D6)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB)

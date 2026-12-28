@@ -4,6 +4,7 @@
 
 Convierte la pantalla táctil del teclado **AULA L99** en una botonera para Windows: capas de atajos que cambian según el programa, un aviso flotante con las teclas y un gemelo 3D para probar y editar todo.
 
+[![Pruebas](https://github.com/fuadonates/aula-l99/actions/workflows/pruebas.yml/badge.svg?branch=main)](https://github.com/fuadonates/aula-l99/actions/workflows/pruebas.yml)
 [![Licencia: GPL v2](https://img.shields.io/badge/licencia-GPL_v2-blue.svg)](LICENSE)
 ![Windows](https://img.shields.io/badge/plataforma-Windows-0078D6)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB)
