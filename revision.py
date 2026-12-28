@@ -1,7 +1,9 @@
 """Revisa qué encuentra la app en este PC. Solo mira: no abre programas ni envía atajos."""
-import os, shutil
+import os, re, shutil
 from pathlib import Path
-import acciones
+import acciones, registro
+
+ROOT=Path(__file__).resolve().parent
 
 def protocol(name):
     """Windows tiene una app para los enlaces de ese tipo."""
@@ -36,11 +38,45 @@ def collect(cfg,data,numlock,load,start):
     items.append((pedal(load),'NUX MG-50Li','Conéctala por USB y enciéndela'))
     return items
 
-def report(items):
+def version(root=ROOT):
+    """Última versión anotada en CHANGELOG.md y commit en uso. No necesita Git instalado."""
+    try:
+        text=(root/'CHANGELOG.md').read_text(encoding='utf8')
+        name=re.search(r'^## (\d[\d.]*)',text,re.M)[1]
+        # Hay algo anotado que todavía no tiene número.
+        if re.search(r'^- ',text[:text.index('## '+name)],re.M):
+            name+=' y cambios posteriores'
+    except (OSError,TypeError):
+        name='desconocida'
+    try:
+        head=(root/'.git'/'HEAD').read_text(encoding='utf8').strip()
+        if head.startswith('ref: '):
+            ref=head[5:]
+            path=root/'.git'/ref
+            head=path.read_text(encoding='utf8').strip() if path.is_file() else next(
+                line.split()[0] for line in (root/'.git'/'packed-refs').read_text(encoding='utf8').splitlines() if line.endswith(' '+ref))
+        return f'{name} ({head[:7]})'
+    except (OSError,StopIteration):
+        return name
+
+# Se lee al abrir: después de un git pull los archivos ya son de otra versión.
+RUNNING=version()
+
+def last_error():
+    """Hora y motivo del último error anotado, sin las rutas del detalle."""
+    try:
+        entry=registro.PATH.read_text(encoding='utf8',errors='replace').strip().split('\n\n')[-1].splitlines()
+        return f'{entry[0][:19]} · {entry[-1][:160]}'
+    except (OSError,IndexError):
+        return 'ninguno'
+
+def report(items,active=None):
     bad=[(name,hint) for ok,name,hint in items if not ok]
     good=[name for ok,name,_ in items if ok]
     lines=['Todo en orden.' if not bad else f'Falta revisar {len(bad)} de {len(items)}:']
     lines+=[f'✗ {name}: {hint}' for name,hint in bad]
     if good:
         lines+=['','✓ '+', '.join(good)]
+    if active is not None:
+        lines+=['',f'Versión: {RUNNING}','Mini Numpad: '+('activo' if active else 'apagado'),f'Último error: {last_error()}']
     return '\n'.join(lines)

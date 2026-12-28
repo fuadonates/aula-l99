@@ -503,6 +503,31 @@ class Test(unittest.TestCase):
             path=start.call_args.args[0]
             self.assertGreater(path.stat().st_size,50000)
 
+    def test_review_status(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            self.assertEqual(revision.version(root),'desconocida')
+            log=root/'CHANGELOG.md'
+            log.write_text('# Cambios\n\n## Sin publicar\n\n## 1.0.2 (hoy)\n\n- Algo\n',encoding='utf8')
+            self.assertEqual(revision.version(root),'1.0.2')
+            log.write_text('# Cambios\n\n## Sin publicar\n\n- Nuevo\n\n## 1.0.2 (hoy)\n\n- Algo\n',encoding='utf8')
+            (root/'.git').mkdir()
+            (root/'.git'/'HEAD').write_text('ref: refs/heads/main\n')
+            (root/'.git'/'packed-refs').write_text('# pack\nabcdef0123456789 refs/heads/main\n')
+            self.assertEqual(revision.version(root),'1.0.2 y cambios posteriores (abcdef0)')
+            (root/'.git'/'refs'/'heads').mkdir(parents=True)
+            (root/'.git'/'refs'/'heads'/'main').write_text('1234567890\n')
+            self.assertIn('(1234567)',revision.version(root))
+            with patch.object(revision.registro,'PATH',root/'botonera.log'):
+                self.assertEqual(revision.last_error(),'ninguno')
+                for text in ('uno','dos'):
+                    try:
+                        raise ValueError(text)
+                    except ValueError as exc:
+                        revision.registro.write(exc)
+                self.assertRegex(revision.last_error(),r'^\d\d-\d\d-\d{4} \d\d:\d\d:\d\d · ValueError: dos$')
+                self.assertTrue(revision.report([(True,'Git','')],True).splitlines()[-2].endswith('activo'))
+
     def test_review(self):
         load=Mock()
         load().MidiIn().get_ports.return_value=['NUX MG-50Li MIDI 1']
