@@ -120,6 +120,26 @@ def fill(text):
     """Cambia {fecha} y {hora} por las de este momento."""
     return text.replace('{fecha}',time.strftime('%d-%m-%Y')).replace('{hora}',time.strftime('%H:%M'))
 
+def shielded(pid):
+    """Ese programa corre como administrador y esta app no: Windows descarta las teclas que le enviamos."""
+    import win32api, win32security, winerror
+    if ct.windll.shell32.IsUserAnAdmin():
+        return False
+    try:
+        # 0x1000 alcanza para consultar programas de otro nivel.
+        process=win32api.OpenProcess(0x1000,False,pid)
+        try:
+            token=win32security.OpenProcessToken(process,8)
+            try:
+                return bool(win32security.GetTokenInformation(token,win32security.TokenElevation))
+            finally:
+                token.Close()
+        finally:
+            process.Close()
+    except win32api.error as exc:
+        # Windows tampoco deja mirar los que corren con más permisos.
+        return exc.winerror==winerror.ERROR_ACCESS_DENIED
+
 def type_text(text,api):
     """Escribe como teclado Unicode. No toca el portapapeles."""
     raw=text.encode('utf-16-le')

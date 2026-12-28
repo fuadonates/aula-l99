@@ -39,6 +39,7 @@ El doble 0 necesita la app abierta y el Mini Numpad activado. La app queda en la
 - **Revisar accesos**, en el mismo menú, dice qué programas, accesos directos, carpeta y pedalera encuentra la app, sin abrir nada (`revision.py`). El aviso se copia con Ctrl + C. **Pendiente**: probarlo en el PC.
 - La primera vez que se abre, la app se agrega al inicio de Windows del usuario actual. Arranca sin ventana.
 - Siempre arranca con el Mini Numpad activado y sin ventana, aunque lo hayas apagado antes de salir. La primera vez hay que aceptar el aviso del micrófono. Esa aceptación se guarda en `estado.json`.
+- Windows no deja enviar atajos a un programa abierto como administrador, por ejemplo PowerShell. La app lo avisa. La solución es abrir ese programa sin esos permisos. **Pendiente**: comprobar el aviso en el PC.
 - Bloq Num tiene que estar encendido. Si está apagado al arrancar o se apaga con la app activa, la app avisa. **Pendiente**: comprobar el segundo caso en el PC.
 - Después de un `git pull`, `Iniciar.cmd` cierra la copia abierta, suelta sus teclas y arranca la versión nueva. También reinicia si cambió capas.json. **Pendiente**: comprobarlo en Windows.
 - Si no hay cambios, abrir la app cuando ya está en marcha muestra el gemelo 3D. `botonera.py --gemelo` lo abre desde el arranque.
