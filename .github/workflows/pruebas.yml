@@ -1,0 +1,27 @@
+name: Pruebas en Windows
+
+# Windows gasta el doble de minutos de GitHub Actions: corre solo si cambia algo que se prueba.
+on:
+  pull_request:
+    paths: ['**.py', '**.json', 'requirements.txt', 'visor/**', 'iconos/**', '.github/workflows/pruebas.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      # Sin teclado ni pedalera conectados. Los envíos están simulados.
+      - run: python -B pruebas.py
