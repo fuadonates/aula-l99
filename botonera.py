@@ -198,6 +198,7 @@ class App:
     pedal_state=None
     pedal_name=None
     closed=None
+    lock=None
     viewer_exe=sys.executable
     notice=None
     flash=None
@@ -926,6 +927,12 @@ class App:
         self.release()
         self.info.config(text=text)
 
+    def watch_lock(self):
+        """Sin Bloq Num el numpad manda flechas y los atajos callan. Se avisa al apagarse."""
+        was,self.lock=self.lock,None if stop.is_set() else bool(win32api.GetKeyState(144)&1)
+        if was and self.lock is False:
+            self.notice=('Bloq Num apagado','Enciéndelo para usar el Mini Numpad',time.monotonic()+5)
+
     def tick(self):
         try:
             while self.tray and not self.tray.clicks.empty():
@@ -968,6 +975,7 @@ class App:
                     key,mods=value
                     if self.held or not mods:
                         self.press(key,False,*when)
+            self.watch_lock()
             if not stop.is_set():
                 self.remember()
             if self.returning:
