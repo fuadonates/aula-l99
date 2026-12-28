@@ -1,0 +1,30 @@
+name: Pruebas en Windows
+
+# Usa pull_request, nunca pull_request_target: el código de un fork no debe correr con permisos.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      # Sin teclado ni pedalera conectados. Los envíos están simulados.
+      - run: python -B pruebas.py

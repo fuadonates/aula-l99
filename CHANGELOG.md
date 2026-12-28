@@ -5,7 +5,15 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
-Nada todavía.
+### Mejoras
+
+- Las pruebas corren solas en un Windows de GitHub con cada PR y cada cambio en
+  `main`, sin teclado ni pedalera.
+
+### Correcciones
+
+- El conector acepta los archivos de `media` aunque Windows nombre la carpeta con su
+  ruta corta. Antes los rechazaba.
 
 ## 1.0.4 (27-12-2026)
 
