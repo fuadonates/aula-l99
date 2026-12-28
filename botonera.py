@@ -73,8 +73,12 @@ def front_place():
     if app in acciones.BROWSERS and acciones.site(app,front_title(),('YouTube',)):
         return app+'#youtube'
     # El escritorio y la barra de tareas también son explorer.exe.
-    if app=='explorer.exe' and win32gui.GetClassName(win32gui.GetForegroundWindow())=='CabinetWClass':
-        return app+'#carpeta'
+    try:
+        if app=='explorer.exe' and win32gui.GetClassName(win32gui.GetForegroundWindow())=='CabinetWClass':
+            return app+'#carpeta'
+    except win32gui.error:
+        # La ventana se cerró justo ahora.
+        pass
     return app
 
 def front_window():
@@ -549,12 +553,19 @@ class App:
             self.pedal_name=None
             pedal.send('leer')
         self.redraw(self.profile)
+        self.tune()
         self.info.config(text='Capa cerrada' if not name else 'Elige una capa con un número. El 0 sale y dos veces muestra más capas.' if name==MENU
                          else 'Elige una capa con un número. El 0 vuelve al menú.' if name==MORE
                          else f'Capa {name} · Elige una tecla. El 0 vuelve al menú.')
         if name and name not in PAGES and not any(v!=FREE for k,v in self.actions.items() if k!='0'):
             self.notice=(f'Capa {name} vacía','Agrega teclas desde Editar capas',time.monotonic()+4)
         self.update_hud()
+
+    def tune(self):
+        """Detenido, el metrónomo queda fijo en Práctica y sube solo en la capa que elige cuánto sube."""
+        kinds={layers.data['acciones'].get(v,[''])[0] for v in self.actions.values()}
+        if self.layer and self.layer not in PAGES and 'metronomo' in kinds and not practice.on:
+            practice.rising='subida' in kinds
 
     def remember(self):
         """Guarda la última ventana al frente que tiene una capa propia."""
@@ -811,6 +822,7 @@ class App:
         if kind in ('tempo','tiempo','metronomo','subida','meta','parar'):
             result=practice.run(kind,value,self.tapped)
             state.set(practica=practice.saved())
+            self.tune()
             return result
         if kind=='hoja':
             # Dibujar todas las capas toma alrededor de un segundo: va aparte para no frenar las teclas.

@@ -47,8 +47,11 @@ def site(app,title,names):
     """Cuál de esos sitios web está al frente, o None. Se reconoce por el final del título de la pestaña."""
     title=re.sub(r' (y|and) \d+ (página|more page|pestaña|more tab).*?(?= - |$)','',title.replace('\u200b',''))
     parts=re.split(r'\s[-–—|\\]\s',title)
-    if parts[-1] in ('Google Chrome','Brave','Microsoft Edge'):
-        parts.pop()
+    # Con varios perfiles, el nombre del perfil puede ir después del navegador.
+    for i in (-1,-2):
+        if len(parts)>=-i and parts[i] in ('Google Chrome','Brave','Microsoft Edge'):
+            del parts[i:]
+            break
     # El sitio va al final. Edge agrega después el nombre del perfil.
     ends=parts[-2:] if app=='msedge.exe' else parts[-1:]
     return next((p for p in reversed(ends) if p in names),None)
