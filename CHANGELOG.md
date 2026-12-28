@@ -5,7 +5,9 @@ parte después de la 1.0.0.
 
 ## Sin publicar
 
-Nada todavía.
+### Documentación
+
+- El README está en inglés y en español.
 
 ## 1.0.4 (27-12-2026)
 
