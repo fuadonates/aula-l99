@@ -8,11 +8,13 @@ parte después de la 1.0.0.
 ### Documentación
 
 - El README está en inglés y en español.
+- El desarrollo pasa a un repositorio privado. El público tiene solo `main`, y
+  `publicar.py` le sube lo terminado en un commit.
 
 ### Mejoras
 
 - Las pruebas corren solas en un Windows de GitHub con cada PR y cada cambio en
-  `main` o `dev`, sin teclado ni pedalera.
+  `main`, sin teclado ni pedalera.
 
 ### Correcciones
 

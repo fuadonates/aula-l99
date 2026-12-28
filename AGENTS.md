@@ -27,6 +27,7 @@ actualizá las dos juntas. El detalle de cada función está en
 | `server.py` | Servidor MCP local con 6 herramientas |
 | `datos.py`, `Datos.cmd` | Datos en vivo del PC. Simula si no recibe `--enviar` |
 | `panel_protocol.py`, `rtc_protocol.py` | Protocolo de terceros. Conservar GPL v2 y atribución |
+| `publicar.py` | Pasa lo terminado del repositorio privado al público |
 | `centro/` | Lanzador de gemelos digitales |
 | `scarlett/` | Visor de la Focusrite Scarlett Solo |
 
@@ -38,7 +39,7 @@ actualizá las dos juntas. El detalle de cada función está en
   bloquear el panel y no hay una copia verificada de su contenido actual.
 - El modo real de la botonera reserva teclas en todos los numpads de Windows.
   Trabajá en simulación y avisá antes de activarlo.
-- El repositorio es público: no subas claves, correos, rutas con tu usuario ni
+- Lo que llega a `main` se publica: no subas claves, correos, rutas con tu usuario ni
   datos personales, tampoco en commits, PR o pantallazos.
 - `mcp.local.json`, el manual del fabricante, las fotos, `media/` y `preview/` quedan fuera de Git.
 - Marcá como pendiente lo que no se haya comprobado en el equipo.
@@ -52,12 +53,19 @@ actualizá las dos juntas. El detalle de cada función está en
 Los envíos están simulados. La prueba del servidor enumera los dispositivos
 conectados sin abrirlos.
 
-## Ramas
+## Repositorios y ramas
 
-- Solo hay `main`, `dev` y `feat/nombre-corto`. Nunca uses `claude/`, `astra/` ni
-  otro nombre de asistente, aunque tu herramienta lo proponga.
-- `feat/...` sale de `dev` y entra a `dev` por PR. `dev` entra a `main` por PR.
-- No subas directo a `main` ni a `dev`. No borres `dev` al fusionarla.
+- El desarrollo va en el repositorio privado `aula-l99-dev`, con `main`, `dev` y
+  `feat/nombre-corto`. `feat/...` sale de `dev` y vuelve a `dev` por PR. `dev`
+  entra a `main` por PR. No borres `dev` al fusionarla.
+- El público, `aula-l99`, tiene solo `main`. No crees ramas ni PR ahí.
+- Nunca uses `claude/`, `astra/` ni otro nombre de asistente en una rama, aunque tu
+  herramienta lo proponga.
+- Para publicar, corré las pruebas y después `python publicar.py "Versión 1.0.5"`,
+  que muestra los cambios. Con `--enviar` los sube al público en un solo commit.
+  Pedile autorización a Fuad antes de enviar.
+- Las pruebas de GitHub corren solo en el público. En el privado, corré `pruebas.py`
+  en Windows antes de fusionar.
 
 ## Versiones
 
