@@ -52,6 +52,13 @@ actualizá las dos juntas. El detalle de cada función está en
 Los envíos están simulados. La prueba del servidor enumera los dispositivos
 conectados sin abrirlos.
 
+## Ramas
+
+- Solo hay `main`, `dev` y `feat/nombre-corto`. Nunca uses `claude/`, `astra/` ni
+  otro nombre de asistente, aunque tu herramienta lo proponga.
+- `feat/...` sale de `dev` y entra a `dev` por PR. `dev` entra a `main` por PR.
+- No subas directo a `main` ni a `dev`. No borres `dev` al fusionarla.
+
 ## Versiones
 
 Cada 10 PR fusionados después de la `v1.0.0` se sube una versión: `v1.0.1`,
@@ -63,4 +70,4 @@ suben desde el PC: el entorno en la nube no tiene permiso.
 ## Para retomar
 
 Revisá `git status -sb`, `git log -3` y la ficha `aula-l99` del centro de trabajo
-compartido. Trabajá en una rama por tarea.
+compartido. Trabajá en una rama `feat/...` por tarea.
