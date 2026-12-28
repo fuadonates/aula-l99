@@ -12,7 +12,7 @@ parte después de la 1.0.0.
 ### Mejoras
 
 - Las pruebas corren solas en un Windows de GitHub con cada PR y cada cambio en
-  `main`, sin teclado ni pedalera.
+  `main` o `dev`, sin teclado ni pedalera.
 
 ### Correcciones
 
