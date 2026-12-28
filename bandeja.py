@@ -196,7 +196,7 @@ class Tray:
             wc.hInstance=win32api.GetModuleHandle(None)
             # Explorer avisa con TaskbarCreated cuando la barra aparece o se reinicia.
             wc.lpfnWndProc={WM_TRAY:self.on_tray,WM_SHOW:self.on_show,WM_NOTE:self.on_note,WM_OPEN:self.on_open,WM_EXIT:self.on_exit,
-                0x10:lambda h,*a:win32gui.DestroyWindow(h),2:self.on_destroy,
+                0x10:self.on_close,2:self.on_destroy,
                 win32gui.RegisterWindowMessage('TaskbarCreated'):self.on_restart}
             win32gui.RegisterClass(wc)
             self.icons=[win32gui.LoadImage(0,str(ROOT/'iconos'/f'{n}.ico'),1,0,0,0x10|0x40)
@@ -258,6 +258,11 @@ class Tray:
     def on_restart(self,*args):
         self.shown=None
         return self.on_show()
+
+    def on_close(self,window,*args):
+        # Windows espera un número. Sin él, cada cierre dejaba un TypeError en el registro.
+        self.gui.DestroyWindow(window)
+        return 0
 
     def on_destroy(self,*args):
         try:
