@@ -236,6 +236,9 @@ class Pad(tk.Canvas):
         self.selected=selected
         self.paint()
 
+DOCUMENTS={'Manual':'docs/AULA_L99_Manual.pdf','Fotos':'docs/fotos','Vista previa':'preview'}
+
+
 class App:
     layer=None
     layer_sim=False
@@ -309,8 +312,8 @@ class App:
                   **style).pack(side='right',padx=z(4))
         menu.add_command(label='Probar teclas',command=self.probe)
         menu.add_separator()
-        for text,path in [('Manual','docs/AULA_L99_Manual.pdf'),('Fotos','docs/fotos'),('Vista previa','preview')]:
-            menu.add_command(label=text,command=lambda p=path:os.startfile(ROOT/p))
+        for text in DOCUMENTS:
+            menu.add_command(label=text,command=lambda t=text:self.open_document(t))
         self.heading=tk.Label(bar,bg=BG,font=(FONT,-z(12),'bold'))
         self.heading.pack(side='left')
         selectors=tk.Frame(body,bg=BG)
@@ -443,9 +446,18 @@ class App:
         elif cmd=='mode' and arg in ['Auto',*cfg['perfiles']]:
             self.mode.set(arg)
             self.disable()
-        elif cmd=='document' and arg in ('Manual','Fotos','Vista previa'):
-            path={'Manual':'docs/AULA_L99_Manual.pdf','Fotos':'docs/fotos','Vista previa':'preview'}[arg]
-            os.startfile(ROOT/path)
+        elif cmd=='document' and arg in DOCUMENTS:
+            self.open_document(arg)
+
+    def open_document(self,name):
+        """Abre el manual, las fotos o las vistas previas. No vienen en el repositorio: si faltan, dice dónde van."""
+        path=ROOT/DOCUMENTS[name]
+        if path.exists():
+            os.startfile(path)
+            return
+        text=f'Falta {DOCUMENTS[name]} en la carpeta de la app'
+        self.notice=(f'{name} · No está en este PC',text,time.monotonic()+6)
+        self.info.config(text=text)
 
     def update_viewer(self):
         if not getattr(self,'viewer',None):
