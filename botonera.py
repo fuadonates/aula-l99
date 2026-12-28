@@ -43,7 +43,8 @@ def foreground():
         if foreground.last[0]!=(window,pid):
             foreground.last=(window,pid),psutil.Process(pid).name().lower()
         return foreground.last[1]
-    except (psutil.Error,OSError,win32gui.error):
+    except (psutil.Error,OSError,ValueError,win32gui.error):
+        # Si la ventana se cierra justo ahora, Windows puede dar un número de proceso inválido.
         return ''
 
 foreground.last=None,''

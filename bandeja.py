@@ -165,7 +165,7 @@ def first_instance(show,force=False):
     except psutil.NoSuchProcess:
         # Se cerró mientras tanto.
         return take_turn()
-    except (psutil.Error,OSError):
+    except (psutil.Error,OSError,ValueError):
         pass
     win32gui.PostMessage(window,WM_OPEN,0,0)
     return False

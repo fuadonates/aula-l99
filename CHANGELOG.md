@@ -26,6 +26,8 @@ parte después de la 1.0.0.
 
 ### Correcciones
 
+- Si una ventana se cierra justo cuando la app la consulta, ya no aparece "Algo
+  falló". El error se encontró al correr las pruebas en el Windows de Fuad.
 - Práctica vuelve a sonar a tempo fijo. Si Entrenador recordaba una subida, el
   metrónomo de Práctica también subía solo y ahí no había tecla para evitarlo.
 - Al recuperar tus cambios de capas, una rutina que depende de otra acción tuya
